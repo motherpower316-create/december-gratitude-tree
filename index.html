@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
-<meta name="theme-color" content="#efe7d9" />
+<meta name="theme-color" content="#08090d" />
 <title>12월의 감사 트리</title>
 <style>
   @font-face{
@@ -19,7 +19,7 @@
     --gold-deep:#b08d52;
     --wine:#7c1521;
     --line:rgba(246,241,231,.12);
-    --night:#efe7d9;   /* 낮 고정 — 예전 밤 배경(#08090d) 자리. 이름은 그대로 두고 값만 낮 톤 */
+    --night:#08090d;
     --sans:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,sans-serif;
     --disp:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,sans-serif;
     --body:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',system-ui,sans-serif;
@@ -38,10 +38,10 @@
 
   /* ================= INTRO ================= */
   /* 인트로 — 어떤 순간에도 검정이 비치지 않도록 배경은 문 안 거실 톤 */
-  .intro{position:fixed;inset:0;z-index:90;background:#e7ded0;opacity:1;transition:opacity .62s ease;}
+  .intro{position:fixed;inset:0;z-index:90;background:#4a3423;opacity:1;transition:opacity .62s ease;}
   .intro.gone{opacity:0;pointer-events:none;}
   /* 문 뒤에는 이미 거실이 '페이지와 똑같은 크기·위치'로 깔려 있다 → 페이드 순간에도 틈이 없다 */
-  .intro-fill{position:absolute;overflow:hidden;background:#e7ded0;}
+  .intro-fill{position:absolute;overflow:hidden;background:#4a3423;}
   .intro-room{width:100%;height:100%;object-fit:cover;}
   .intro-scene{position:absolute;overflow:hidden;}
   .door-stage{position:absolute;inset:0;perspective:1500px;perspective-origin:46% 50%;}
@@ -63,21 +63,21 @@
   .intro.video-on .door{visibility:hidden;}
   .intro-hint{
     position:absolute;left:0;right:0;top:60%;transform:translateY(-50%);
-    padding:0 30px;text-align:center;color:#4a2e1c;
-    transition:opacity .5s ease;pointer-events:none;text-shadow:0 1px 12px rgba(255,250,242,.85);
+    padding:0 30px;text-align:center;color:rgba(255,246,232,.88);
+    transition:opacity .5s ease;pointer-events:none;text-shadow:0 2px 12px rgba(52,26,8,.55);
   }
   .intro.open .intro-hint{opacity:0;}
   .intro-hint .en{display:block;font-family:var(--sans);font-style:normal;font-weight:500;font-size:9.5px;
-    letter-spacing:.34em;color:rgba(150,102,52,.95);margin-bottom:11px;text-transform:uppercase;}
+    letter-spacing:.34em;color:rgba(226,196,150,.82);margin-bottom:11px;text-transform:uppercase;}
   .intro-hint .kr{display:block;font-family:var(--sans);font-weight:300;font-size:15px;
     letter-spacing:.05em;line-height:1.6;}
-  .intro-hint .dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:rgba(90,62,38,.55);
+  .intro-hint .dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:rgba(246,241,231,.55);
     margin-left:9px;vertical-align:middle;animation:pulse 2.6s ease-in-out infinite;}
   @keyframes pulse{0%,100%{opacity:.22;transform:scale(.9);}50%{opacity:.9;transform:scale(1.25);}}
 
   /* ================= PAGE ================= */
   .wrap{width:100%;}
-  .room{position:relative;width:100%;height:100vh;height:100svh;height:100dvh;overflow:hidden;background:#e8dfd1;}
+  .room{position:relative;width:100%;height:100vh;height:100svh;height:100dvh;overflow:hidden;background:#2a1d16;}
   .scene{position:absolute;overflow:visible;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
   .scene img{-webkit-user-drag:none;user-drag:none;}
   .scene-img{width:100%;height:100%;object-fit:cover;}
@@ -369,14 +369,14 @@
   /* ---------- HUD ---------- */
   .hud{position:absolute;left:0;right:0;pointer-events:none;z-index:8;opacity:0;transition:opacity 1.2s ease;}
   body.entered .hud{opacity:1;}
-  /* 낮 거실 위에서도 글씨가 읽히게 — 위쪽은 검정 대신 옅은 크림 빛 */  .hud-top{top:0;padding:calc(14px + env(safe-area-inset-top)) 20px 0;
-    background:linear-gradient(180deg,rgba(253,248,240,.62) 0%,rgba(253,248,240,.30) 52%,rgba(253,248,240,0) 96%);}
+  /* 밝은 거실 위에서도 흰 글씨가 읽히게 — 위쪽만 살짝 딥 버건디 그늘 (hud-top 배경이 맡는다) */  .hud-top{top:0;padding:calc(14px + env(safe-area-inset-top)) 20px 0;
+    background:linear-gradient(180deg,rgba(26,8,12,.68) 0%,rgba(26,8,12,.30) 52%,rgba(26,8,12,0) 96%);}
   .hud-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;row-gap:6px;}
   .hud-actions{display:flex;align-items:center;gap:6px;}
   .hud-date{font-family:var(--sans);font-style:normal;font-weight:400;font-size:10px;letter-spacing:.26em;
-    text-transform:uppercase;color:rgba(138,90,42,.95);}
-  .pill{border:1px solid rgba(150,110,70,.40);background:rgba(255,250,242,.52);border-radius:999px;
-    padding:6px 13px;font-size:9.5px;font-weight:400;letter-spacing:.18em;color:rgba(74,50,32,.86);
+    text-transform:uppercase;color:rgba(226,196,150,.9);}
+  .pill{border:1px solid rgba(216,184,120,.26);background:rgba(10,9,12,.26);border-radius:999px;
+    padding:6px 13px;font-size:9.5px;font-weight:400;letter-spacing:.18em;color:rgba(246,234,212,.70);
     white-space:nowrap;
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:auto;
     transition:border-color .24s ease,color .24s ease;}
@@ -384,7 +384,7 @@
     background:rgba(72,14,24,.68);letter-spacing:.08em;padding:6px 12px;font-size:10px;
     box-shadow:inset 0 0 0 1px rgba(232,202,152,.06);}
   .pill-accent:active{border-color:rgba(246,226,186,.92);background:rgba(84,17,29,.78);}
-  .pill.on{border-color:rgba(150,100,50,.55);color:#6B3A20;}
+  .pill.on{border-color:rgba(226,196,150,.55);color:rgba(232,204,158,.95);}
   /* 상단 친구 초대 — 샴페인 골드 테두리로 먼저 눈에 띄게 */
   .invite-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;
     border-color:rgba(240,206,154,.80);color:#FFF7E8;
@@ -395,80 +395,81 @@
     stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
   .invite-pill:active{border-color:rgba(250,226,180,.95);background:rgba(124,25,38,.92);}
   .grat{font-family:var(--disp);font-weight:600;font-size:13px;line-height:1.3;letter-spacing:.02em;
-    margin:0;min-width:0;flex:1 1 auto;color:#402e1e;text-shadow:0 1px 14px rgba(255,250,242,.75);}
+    margin:0;min-width:0;flex:1 1 auto;color:rgba(246,234,212,.70);text-shadow:0 2px 14px rgba(0,0,0,.72);}
   /* 제목 — 누르면 그 자리에서 고치고, 확정할 때만 저장 */
   .grat-title{position:relative;display:block;max-width:100%;font-size:13px;line-height:1.3;}
   .grat-text{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     padding-bottom:2px;border-bottom:1px solid rgba(226,196,150,0);pointer-events:auto;
     transition:border-color .26s ease;cursor:text;-webkit-user-select:none;user-select:none;}
   .grat-text::after{content:'✎';display:inline-block;font-size:.30em;line-height:1;margin-left:.55em;
-    vertical-align:2px;color:rgba(138,90,42,.70);font-weight:400;letter-spacing:0;}
+    vertical-align:2px;color:rgba(226,196,150,.50);font-weight:400;letter-spacing:0;}
   .grat-title:active .grat-text{border-bottom-color:rgba(226,196,150,.34);}
   .grat-input{position:absolute;left:0;top:0;width:100%;display:none;margin:0;pointer-events:auto;
     font-family:inherit;font-weight:300;font-size:inherit;line-height:1.16;letter-spacing:.03em;
-    color:#402e1e;-webkit-text-fill-color:#402e1e;background:rgba(255,250,242,.72);
-    border:0;border-bottom:1px solid rgba(150,110,70,.60);border-radius:0;
-    padding:0 2px 2px;outline:none;caret-color:#8a3a22;-webkit-appearance:none;appearance:none;}
-  .grat-input::placeholder{color:rgba(74,50,32,.45);-webkit-text-fill-color:rgba(74,50,32,.45);letter-spacing:.05em;}
+    color:#fff;-webkit-text-fill-color:#fff;background:rgba(10,9,12,.52);
+    border:0;border-bottom:1px solid rgba(226,196,150,.55);border-radius:0;
+    padding:0 2px 2px;outline:none;caret-color:#e4c896;-webkit-appearance:none;appearance:none;}
+  .grat-input::placeholder{color:rgba(246,241,231,.40);-webkit-text-fill-color:rgba(246,241,231,.40);letter-spacing:.05em;}
   .grat-title.editing .grat-text{visibility:hidden;}
   .grat-title.editing .grat-input{display:block;}
   .grat small{display:block;font-family:var(--sans);font-style:normal;font-size:8.5px;letter-spacing:.36em;
-    color:rgba(138,90,42,.92);margin-bottom:9px;text-transform:uppercase;font-weight:500;
+    color:rgba(226,196,150,.78);margin-bottom:9px;text-transform:uppercase;font-weight:500;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   /* 감사 게이지 — 하단 오너먼트 줄 위 띠 안에서만. 게임처럼 차오르는 바 +
      채운 자리에 얹힌 오너먼트 아이콘 + 22일 날짜 눈금. */
   .tray-gauge{position:relative;padding:5px 18px 4px;}
   .tg-top{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
   .tg-num{flex:0 0 auto;font-family:var(--sans);font-weight:700;font-size:21px;line-height:1;
-    letter-spacing:.01em;color:#6b3a20;font-variant-numeric:tabular-nums;
-    text-shadow:0 1px 0 rgba(255,252,246,.75);}
-  .tg-num .of{font-weight:400;font-size:12px;color:rgba(107,58,32,.66);margin-left:2px;}
-  .tg-when{min-width:0;font-size:10px;letter-spacing:.02em;color:rgba(74,50,32,.82);
-    font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(255,252,246,.6);white-space:nowrap;
+    letter-spacing:.01em;color:#FFE9BA;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 14px rgba(240,190,110,.6),0 2px 6px rgba(0,0,0,.85);}
+  .tg-num .of{font-weight:400;font-size:12px;color:rgba(246,228,190,.62);margin-left:2px;}
+  .tg-when{min-width:0;font-size:10px;letter-spacing:.02em;color:rgba(246,234,212,.76);
+    font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.85);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;}
-  .tg-when b{color:#8a3a22;font-weight:600;}
+  .tg-when b{color:#FFE4AC;font-weight:600;}
   .tg-sep{margin:0 4px;opacity:.45;}
   .tg-bar{position:relative;height:10px;margin:11px 1px 0;border-radius:999px;
-    background:rgba(120,86,58,.26);border:1px solid rgba(150,110,70,.46);
-    box-shadow:inset 0 1px 3px rgba(90,60,40,.28);}
+    background:rgba(52,12,18,.72);border:1px solid rgba(235,206,158,.30);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.65);}
   .tg-bar i{display:block;height:100%;width:0;border-radius:999px;
-    background:linear-gradient(90deg,#8E2A22 0%,#B4503A 30%,#D8A055 66%,#EFD8AC 100%);
-    box-shadow:0 0 10px rgba(200,140,80,.45),inset 0 1px 0 rgba(255,250,232,.55);
+    background:linear-gradient(90deg,#A6401F 0%,#D2A055 26%,#F2D9A4 68%,#FFF8E2 100%);
+    box-shadow:0 0 14px rgba(255,206,140,.9),0 0 4px rgba(255,236,196,.8),
+      inset 0 1px 0 rgba(255,250,232,.75);
     transition:width .7s cubic-bezier(.22,.9,.3,1);}
   .tg-pins{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;}
   .tg-pin{position:absolute;bottom:-1px;width:17px;height:20px;transform:translateX(-50%);
     opacity:0;animation:pinIn .45s cubic-bezier(.2,.9,.3,1) forwards;}
   .tg-pin img{width:100%;height:100%;object-fit:contain;
-    filter:drop-shadow(0 1px 2px rgba(90,60,35,.55));}
+    filter:drop-shadow(0 0 5px rgba(255,214,150,.75)) drop-shadow(0 2px 3px rgba(0,0,0,.6));}
   @keyframes pinIn{from{opacity:0;transform:translateX(-50%) scale(.4);}
     to{opacity:1;transform:translateX(-50%) scale(1);}}
   .tg-days{position:relative;display:flex;margin:3px 1px 0;height:9px;}
   .tg-day{position:relative;flex:1 1 0;min-width:0;display:flex;justify-content:center;}
-  .tg-day::before{content:'';width:1px;height:2px;background:rgba(120,86,58,.24);}
-  .tg-day.now::before{height:4px;background:#8A3A22;box-shadow:0 0 4px rgba(140,90,50,.35);}
+  .tg-day::before{content:'';width:1px;height:2px;background:rgba(235,206,158,.16);}
+  .tg-day.now::before{height:4px;background:#F8E0B4;box-shadow:0 0 6px rgba(246,220,176,.9);}
   .tg-day b{position:absolute;top:4px;font-family:var(--sans);font-size:6.6px;font-weight:400;line-height:1;
-    letter-spacing:0;color:rgba(74,50,32,.58);font-variant-numeric:tabular-nums;white-space:nowrap;
-    text-shadow:0 1px 0 rgba(255,252,246,.6);}
-  .tg-day.now b{color:#7a2c1c;}
-  .tg-day.end b{color:rgba(74,50,32,.72);}
+    letter-spacing:0;color:rgba(246,234,212,.46);font-variant-numeric:tabular-nums;white-space:nowrap;
+    text-shadow:0 1px 4px rgba(0,0,0,.9);}
+  .tg-day.now b{color:#FFE9BE;}
+  .tg-day.end b{color:rgba(246,228,190,.62);}
 
   /* ---------- TRAY: 벨벳 위에 놓인 오너먼트 ---------- */
   .tray{position:absolute;left:0;right:0;bottom:0;z-index:9;opacity:0;transition:opacity 1.2s ease;
     padding:0 0 calc(6px + env(safe-area-inset-bottom));
-    background:linear-gradient(180deg,rgba(253,247,238,0) 0%,rgba(253,247,238,.52) 14%,rgba(253,247,237,.86) 48%,rgba(252,245,234,.95) 100%);}
+    background:linear-gradient(180deg,rgba(9,8,10,0) 0%,rgba(10,8,10,.30) 16%,rgba(12,9,10,.74) 50%,rgba(14,10,11,.90) 100%);}
   body.entered .tray{opacity:1;}
   /* 산타가 걸어 들어오는 동안 페더로 왼쪽이 비칠 때 트리 화면 글자가 새어 보이지 않게 HUD를 걷는다 */
   body.entered.santa-on .hud,body.entered.santa-on .tray{opacity:0;transition:opacity .3s ease;}
   .tray::before{content:'';position:absolute;left:20px;right:20px;top:0;height:1px;
-    background:linear-gradient(90deg,rgba(150,110,70,0),rgba(150,110,70,.35),rgba(150,110,70,0));}
+    background:linear-gradient(90deg,rgba(216,184,120,0),rgba(216,184,120,.20),rgba(216,184,120,0));}
   .tray-head{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:7px 20px 3px;}
   .tray-hint{font-family:var(--disp);font-weight:300;font-size:12.5px;letter-spacing:.06em;
-    color:#4a3320;}
-  .tray-num{font-size:9.5px;letter-spacing:.14em;color:rgba(74,50,32,.62);white-space:nowrap;
+    color:rgba(246,234,212,.82);}
+  .tray-num{font-size:9.5px;letter-spacing:.14em;color:rgba(246,234,212,.42);white-space:nowrap;
     font-variant-numeric:tabular-nums;}
-  .tray-write{border:1px solid rgba(150,110,70,.45);border-radius:999px;padding:5px 12px;
-    font-family:var(--disp);font-weight:400;font-size:10px;letter-spacing:.16em;color:#7a3a22;white-space:nowrap;
+  .tray-write{border:1px solid rgba(216,184,120,.42);border-radius:999px;padding:5px 12px;
+    font-family:var(--disp);font-weight:400;font-size:10px;letter-spacing:.16em;color:rgba(232,204,158,.95);white-space:nowrap;
     transition:border-color .24s ease;}
   .tray-row{position:relative;display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;padding:2px 14px 5px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch;}
@@ -476,15 +477,15 @@
   .chip{position:relative;flex:0 0 auto;width:54px;height:66px;border:0;background:none;border-radius:0;
     display:flex;align-items:flex-end;justify-content:center;padding:0 0 9px;}
   .chip::before{content:'';position:absolute;left:50%;bottom:5px;width:26px;height:6px;border-radius:50%;
-    transform:translateX(-50%);background:rgba(120,90,60,.30);filter:blur(3px);}
+    transform:translateX(-50%);background:rgba(0,0,0,.62);filter:blur(3px);}
   .chip::after{content:'';position:absolute;left:50%;bottom:1px;width:16px;height:1px;
     transform:translateX(-50%) scaleX(.3);transform-origin:50% 50%;
     background:rgba(226,196,150,0);transition:background .26s ease,transform .26s ease;}
   .chip img{position:relative;height:40px;width:auto;pointer-events:none;
-    filter:drop-shadow(0 4px 6px rgba(90,60,35,.45));
+    filter:drop-shadow(0 7px 9px rgba(0,0,0,.75));
     transition:transform .26s cubic-bezier(.2,.8,.3,1),filter .26s ease;}
   .chip.sel img{transform:translateY(-5px) scale(1.07);
-    filter:drop-shadow(0 7px 10px rgba(90,60,35,.5)) drop-shadow(0 0 10px rgba(230,180,110,.45));}
+    filter:drop-shadow(0 10px 14px rgba(0,0,0,.8)) drop-shadow(0 0 12px rgba(255,196,120,.30));}
   .chip.sel::after{background:rgba(226,196,150,.8);transform:translateX(-50%) scaleX(1);}
   .chip.used{opacity:.4;}
 
@@ -980,8 +981,7 @@
   .intro-guide{position:absolute;inset:0;z-index:5;
     display:flex;align-items:center;justify-content:center;
     padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 12px);
-    /* 낮: 문을 어둡게 덮지 않는다 — 아주 옅은 웜 톤만 */
-    background:radial-gradient(122% 80% at 50% 46%,rgba(255,250,243,.02) 0%,rgba(120,88,58,.10) 100%);
+    background:radial-gradient(122% 80% at 50% 46%,rgba(24,12,6,.02) 0%,rgba(24,12,6,.30) 100%);
     opacity:1;transition:opacity .62s ease;}
   .intro:not(.guide-on) .intro-guide{opacity:0;pointer-events:none;}
 
@@ -992,17 +992,16 @@
     padding:calc(var(--gw) * 0.255) calc(var(--gw) * 0.062) calc(var(--gw) * 0.078);
     border-radius:calc(var(--gw) / 2) calc(var(--gw) / 2) calc(var(--gw) * 0.072) calc(var(--gw) * 0.072);
     background:
-      radial-gradient(140% 44% at 50% -6%,rgba(255,234,200,.20) 0%,rgba(255,234,200,0) 60%),
-      /* 낮 문 앞에서도 글씨가 읽히도록 살짝 진한 스모크 글라스 */
-      linear-gradient(180deg,rgba(58,34,22,.52) 0%,rgba(44,26,18,.58) 46%,rgba(30,18,13,.66) 100%);
-    border:1px solid rgba(233,205,160,.34);
+      radial-gradient(140% 44% at 50% -6%,rgba(255,234,200,.17) 0%,rgba(255,234,200,0) 60%),
+      linear-gradient(180deg,rgba(88,53,34,.24) 0%,rgba(58,34,24,.24) 46%,rgba(36,21,15,.40) 100%);
+    border:1px solid rgba(233,205,160,.32);
     -webkit-backdrop-filter:blur(16px) saturate(1.06);backdrop-filter:blur(16px) saturate(1.06);
-    box-shadow:0 28px 64px rgba(60,36,20,.34),inset 0 1px 0 rgba(255,242,218,.24),
+    box-shadow:0 28px 64px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,242,218,.24),
       inset 0 0 80px rgba(255,214,160,.05);
     transition:box-shadow .45s ease,border-color .45s ease;}
   /* 이름을 적으면 카드 전체가 은은하게 밝아진다 */
   .guide-card.lit{border-color:rgba(250,222,172,.58);
-    box-shadow:0 28px 64px rgba(60,36,20,.38),0 0 52px rgba(200,92,68,.22),
+    box-shadow:0 28px 64px rgba(0,0,0,.52),0 0 52px rgba(200,92,68,.32),
       inset 0 1px 0 rgba(255,242,218,.34),inset 0 0 96px rgba(255,206,150,.11);}
   /* 아치 위쪽 가장자리 빛 */
   .guide-card::before{content:'';position:absolute;left:6%;right:6%;top:0;height:46%;
@@ -1016,7 +1015,7 @@
 
   .guide-bow{position:absolute;z-index:3;left:50%;top:calc(var(--gw) * -0.10);
     width:calc(var(--gw) * 0.315);height:auto;transform:translateX(-50%);
-    pointer-events:none;filter:drop-shadow(0 10px 14px rgba(60,36,20,.35));}
+    pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));}
 
   .guide-body{position:relative;z-index:2;display:flex;flex-direction:column;
     min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
@@ -1072,7 +1071,7 @@
     font-family:var(--sans);font-weight:600;font-size:16.5px;line-height:1.3;letter-spacing:.005em;
     color:#FFF7E8;-webkit-text-fill-color:#FFF7E8;caret-color:#F0CE96;
     -webkit-appearance:none;appearance:none;}
-  .guide-name-input::placeholder{color:rgba(246,232,208,.60);-webkit-text-fill-color:rgba(246,232,208,.60);
+  .guide-name-input::placeholder{color:rgba(246,232,208,.46);-webkit-text-fill-color:rgba(246,232,208,.46);
     font-weight:400;letter-spacing:.01em;}
   .guide-name-check{position:absolute;right:12px;top:50%;width:21px;height:21px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;pointer-events:none;
@@ -1084,7 +1083,7 @@
     stroke-linecap:round;stroke-linejoin:round;}
   .guide-name-field.filled .guide-name-check{opacity:1;transform:translateY(-50%) scale(1);}
   .guide-name-hint{margin:8px 0 0;text-align:center;font-family:var(--sans);font-weight:400;
-    font-size:11.2px;line-height:1.5;letter-spacing:.005em;color:rgba(246,228,200,.72);
+    font-size:11.2px;line-height:1.5;letter-spacing:.005em;color:rgba(246,228,200,.58);
     transition:color .22s ease;word-break:keep-all;}
   .guide-name-hint.ok{color:rgba(248,216,162,.96);}
   .guide-name-hint.warn{color:#F5A38E;}
@@ -1341,11 +1340,11 @@
 
 <!-- ================= INTRO ================= -->
 <div class="intro guide-on" id="intro">
-  <div class="intro-fill" id="introFill"><img class="intro-room" src="room-day.jpg" alt="" /></div>
+  <div class="intro-fill" id="introFill"><img class="intro-room" src="room.jpg" alt="" /></div>
   <div class="intro-scene" id="introScene">
     <div class="door-stage">
-      <img class="door" id="doorImg" src="door-day.jpg" alt="눈 내리는 낮, 닫힌 나무 문" />
-      <video class="intro-video" id="introVideo" src="intro-day.mp4" poster="door-day.jpg"
+      <img class="door" id="doorImg" src="door.jpg" alt="눈 내리는 아침, 닫힌 나무 문" />
+      <video class="intro-video" id="introVideo" src="intro.mp4" poster="door.jpg"
         muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
     </div>
     <div class="intro-hint" id="introHint">
@@ -1406,7 +1405,7 @@
 <div class="wrap">
   <section class="room" id="room">
     <div class="scene" id="scene">
-      <img class="scene-img" id="sceneImg" src="room-day.jpg" alt="밝은 낮, 벽난로와 눈 내리는 창가의 크리스마스 트리" />
+      <img class="scene-img" id="sceneImg" src="room.jpg" alt="벽난로와 눈 내리는 창가의 크리스마스 트리" />
 
       <div class="layer fire-wall" id="fireWall"></div>
       <div class="layer fire" id="fire">
@@ -1433,7 +1432,7 @@
 
       <div class="layer" id="gifts"></div>
       <div class="orn-layer" id="ornLayer"></div>
-      <img class="front-branch" id="frontBranch" src="tree-front-day.png" alt="" />
+      <img class="front-branch" id="frontBranch" src="tree-front.png" alt="" />
       <div class="layer sparkle" id="sparkle"></div>
       <div class="topper" id="topper" aria-hidden="true">
         <svg viewBox="0 0 100 100"><path fill="#FFF6DC" d="M50 2.6l13.5 30.9 33.5 3.2-25.3 22.4 7.5 32.9L50 74.2 20.8 92l7.5-32.9L3 36.7l33.5-3.2z"/></svg>
@@ -2722,15 +2721,14 @@
     var n = ornamentCount();
     var p = Math.min(1, n / SLOT_TOTAL);
     var img = $('sceneImg');
-    /* 낮 고정 — 시간대와 상관없이 늘 같은 밝기. 오너먼트가 늘수록 아주 조금만 밝아진다 */
-    var f = 'brightness(' + (1.0 + 0.03 * p).toFixed(3) + ') saturate(' + (0.98 + 0.04 * p).toFixed(3) + ')';
+    var f = 'brightness(' + (0.96 + 0.08 * p).toFixed(3) + ') saturate(' + (0.97 + 0.07 * p).toFixed(3) + ')';
     img.style.filter = f;
     $('frontBranch').style.filter = f;
 
-    /* 불은 처음부터 살아 있고, 오너먼트가 늘수록 조금 더 밝아진다 (낮이라 불빛은 약하게) */
-    $('fireGlow').style.opacity = (0.34 + 0.24 * Math.min(1, n / 12)).toFixed(3);
-    $('fireFloor').style.opacity = (0.26 + 0.3 * Math.min(1, n / 12)).toFixed(3);
-    $('fireWall').style.opacity = (0.24 + 0.3 * Math.min(1, n / 12)).toFixed(3);
+    /* 불은 처음부터 살아 있고, 오너먼트가 늘수록 조금 더 밝아진다 */
+    $('fireGlow').style.opacity = (0.72 + 0.28 * Math.min(1, n / 12)).toFixed(3);
+    $('fireFloor').style.opacity = (0.55 + 0.45 * Math.min(1, n / 12)).toFixed(3);
+    $('fireWall').style.opacity = (0.5 + 0.5 * Math.min(1, n / 12)).toFixed(3);
 
     revealGifts(false);
   }
