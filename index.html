@@ -2373,6 +2373,7 @@
     intro.classList.add('open');
     var played = false;
     var useVideo = function () {
+      if (introDone) return;
       played = true;
       intro.classList.add('video-on');
       finishIntro(2400, 2820, 3550);
@@ -2384,6 +2385,7 @@
     if (introVideo && introVideo.play) {
       introVideo.addEventListener('error', function () { if (!played) fallback(); });
       try {
+        introVideo.muted = true;
         introVideo.currentTime = 0;
         var pr = introVideo.play();
         if (pr && pr.then) {
@@ -2391,6 +2393,7 @@
         } else {
           useVideo();
         }
+        setTimeout(function () { if (!played) fallback(); }, 1500);
       } catch (e) { fallback(); }
     } else {
       fallback();
