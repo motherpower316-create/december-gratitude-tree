@@ -438,7 +438,9 @@ def asset(filename):
     """같은 폴더의 이미지·오디오·폰트·하위 폴더(ornaments/, fonts/)를 그대로 내보낸다."""
     if os.path.splitext(filename)[1].lower() not in ASSET_EXT:
         return jsonify(ok=False, error="not_found"), 404
-    return send_from_directory(BASE_DIR, filename, max_age=86400)
+    # 이미지·영상을 하루씩 캐시하면 같은 파일 이름으로 교체했을 때 휴대폰에
+    # 옛 그림이 계속 남는다. 항상 서버에 물어보게 한다(파일이 작아 부담 없음).
+    return send_from_directory(BASE_DIR, filename, max_age=0)
 
 
 # ---------------------------------------------------------------- routes
