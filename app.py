@@ -10,6 +10,7 @@ Flask + 표준 라이브러리(sqlite3)만 쓴다. 이 앱은 곧 공유되므�
 import os
 import sqlite3
 import time
+from datetime import date, datetime, timedelta, timezone
 
 from flask import Flask, jsonify, request, send_from_directory
 
@@ -61,7 +62,11 @@ def _path():
     return os.path.join(d, "gratitude.sqlite3")
 
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
+
+# 방(group)의 1일차는 한국 시간 기준 날짜로 잡는다.
+KST = timezone(timedelta(hours=9))
+SLOT_TOTAL_DAYS = 22
 
 
 def _db():
@@ -89,6 +94,14 @@ def _schema(con):
 
     옛 DB(group_id가 없는 구조)는 모든 방을 group_id = '' 인 '기본 모임'으로 옮긴다.
     """
+    # 모임별 1일차 날짜(YYYY-MM-DD). 표가 없으면 여기서 늘 만들어 둔다.
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS groups ("
+        " group_key TEXT PRIMARY KEY,"
+        " start_date TEXT NOT NULL DEFAULT '',"
+        " created_at INTEGER NOT NULL DEFAULT 0)"
+    )
+
     ver = con.execute("PRAGMA user_version").fetchone()[0]
     if ver >= SCHEMA_VERSION:
         return
@@ -208,6 +221,65 @@ def _group():
 
 def _role():
     return (request.headers.get("X-User-Role") or "").strip()[:16]
+
+
+# ---------------------------------------------------------------- 1일차
+def _group_key(g=None, uid=None):
+    """1일차를 저장할 열쇠. 모임이 있으면 모임, 없으면 그 사람 혼자."""
+    g = _group() if g is None else g
+    if g:
+        return g
+    uid = _user() if uid is None else uid
+    return "~" + (uid or "guest")
+
+
+def _today_iso():
+    return datetime.now(KST).date().isoformat()
+
+
+def _save_start(con, key, day):
+    try:
+        con.execute(
+            "INSERT INTO groups (group_key, start_date, created_at) VALUES (?, ?, ?)"
+            " ON CONFLICT(group_key) DO UPDATE SET start_date = excluded.start_date"
+            " WHERE groups.start_date = ''",
+            (key, day, int(time.time() * 1000)),
+        )
+        con.commit()
+    except Exception:
+        pass
+
+
+def _start_date(con, key):
+    """모임의 1일차(첫 감사일). 없으면 저장된 감사 중 가장 이른 날로 채운다."""
+    try:
+        row = con.execute(
+            "SELECT start_date FROM groups WHERE group_key = ?", (key,)
+        ).fetchone()
+    except Exception:
+        row = None
+    if row and row[0]:
+        return row[0]
+    try:
+        if key.startswith("~"):
+            row = con.execute(
+                "SELECT MIN(created_at) FROM lines WHERE user_id = ? AND group_id = ''",
+                (key[1:],),
+            ).fetchone()
+        else:
+            row = con.execute(
+                "SELECT MIN(created_at) FROM lines WHERE group_id = ?", (key,)
+            ).fetchone()
+    except Exception:
+        row = None
+    if not row or not row[0]:
+        return ""
+    try:
+        day = datetime.fromtimestamp(row[0] / 1000.0, KST).date().isoformat()
+    except Exception:
+        return ""
+    _save_start(con, key, day)
+    return day
 
 
 def _int(v, default=0):
@@ -375,18 +447,20 @@ def load():
     """앱이 페이지를 열 때 부르는 공용 답. 같은 모임의 방 수만 담는다."""
     g = _group()
     rooms = 0
-    if g:
+    start = ""
+    try:
+        con = _db()
         try:
-            con = _db()
-            try:
+            if g:
                 rooms = con.execute(
                     "SELECT COUNT(*) FROM rooms WHERE group_id = ?", (g,)
                 ).fetchone()[0]
-            finally:
-                con.close()
-        except Exception:
-            rooms = 0
-    return jsonify(rooms=rooms, groupId=g)
+            start = _start_date(con, _group_key(g))
+        finally:
+            con.close()
+    except Exception:
+        rooms = 0
+    return jsonify(rooms=rooms, groupId=g, startDate=start)
 
 
 @app.get("/api/me")
@@ -397,6 +471,7 @@ def me():
         "userId": uid,
         "groupId": g,
         "role": _role(),
+        "startDate": "",
         "title": "",
         "count": 0,
         "entries": [],
@@ -420,6 +495,7 @@ def me():
             " WHERE user_id = ? AND group_id = ? ORDER BY orn_id, pos",
             (uid, g),
         ).fetchall()
+        out["startDate"] = _start_date(con, _group_key(g, uid))
     finally:
         con.close()
 
@@ -481,7 +557,11 @@ def save_entries():
                     " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                     (uid, g, it["id"], lpos, line[0], line[1], line[3], line[2]),
                 )
+        # 이 모임의 첫 감사가 올라오는 순간이 1일차다(이미 정해졌으면 그대로).
+        if items:
+            _save_start(con, _group_key(g, uid), _today_iso())
         con.commit()
+        start = _start_date(con, _group_key(g, uid)) if items else ""
     finally:
         con.close()
 
@@ -489,6 +569,7 @@ def save_entries():
         ok=True,
         ornaments=len(items),
         count=sum(len(it["lines"]) for it in items),
+        startDate=start,
     )
 
 
@@ -566,9 +647,20 @@ def room(user_id):
             continue
         entries.append(_entry_json(orn_id, slot, orn, created, lines, ox, oy, od))
 
+    start = ""
+    try:
+        con = _db()
+        try:
+            start = _start_date(con, _group_key(g))
+        finally:
+            con.close()
+    except Exception:
+        start = ""
+
     return jsonify(
         userId=uid,
         groupId=g,
+        startDate=start,
         title=row[0] or "",
         isMine=(uid == _user()),
         count=sum(len(e["texts"]) for e in entries),
