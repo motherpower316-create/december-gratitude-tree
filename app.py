@@ -433,14 +433,20 @@ def index():
     return send_from_directory(BASE_DIR, "index.html", max_age=0)
 
 
+# 그림·영상·소리는 7일 캐시한다. 파일 이름에 버전을 붙여(-snow 등) 교체하므로
+# 같은 이름으로 내용이 바뀌지 않고, 매번 다시 받지 않아 문 열기가 덜 버벅인다.
+ASSET_MAX_AGE = 604800  # 7일
+
+
 @app.get("/<path:filename>")
 def asset(filename):
     """같은 폴더의 이미지·오디오·폰트·하위 폴더(ornaments/, fonts/)를 그대로 내보낸다."""
     if os.path.splitext(filename)[1].lower() not in ASSET_EXT:
         return jsonify(ok=False, error="not_found"), 404
-    # 이미지·영상을 하루씩 캐시하면 같은 파일 이름으로 교체했을 때 휴대폰에
-    # 옛 그림이 계속 남는다. 항상 서버에 물어보게 한다(파일이 작아 부담 없음).
-    return send_from_directory(BASE_DIR, filename, max_age=0)
+    # HTML만은 늘 최신을 받게 하고(0), 나머지 자산은 7일 캐시.
+    if filename.lower().endswith(".html"):
+        return send_from_directory(BASE_DIR, filename, max_age=0)
+    return send_from_directory(BASE_DIR, filename, max_age=ASSET_MAX_AGE)
 
 
 # ---------------------------------------------------------------- routes

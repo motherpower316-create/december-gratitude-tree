@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
 <meta name="theme-color" content="#08090d" />
 <title>12월의 감사 트리</title>
+<!-- 문 열기·첫 화면에 바로 쓰는 그림·영상을 먼저 받아 둔다 -->
+<link rel="preload" as="image" href="door-snow.jpg" fetchpriority="high" />
+<link rel="preload" as="image" href="room-snow.jpg" />
+<link rel="preload" as="video" href="intro-snow.mp4" type="video/mp4" />
 <style>
   @font-face{
     font-family:'Pretendard';
@@ -56,6 +60,14 @@
     76%{transform:rotateY(80deg);}
     100%{transform:rotateY(86deg);}
   }
+  /* 문이 열린 뒤 문턱 자리에 남는 평평한 갈색 나무 띠를 주변 바닥 톤에 녹인다 */
+  .intro-sill{position:absolute;left:45.4%;top:75.4%;width:15.6%;height:6.2%;
+    pointer-events:none;opacity:0;transition:opacity .5s ease;border-radius:4px;
+    -webkit-backdrop-filter:blur(6px) brightness(.90) saturate(.92);
+    backdrop-filter:blur(6px) brightness(.90) saturate(.92);
+    -webkit-mask-image:radial-gradient(150% 118% at 50% 52%,#000 34%,transparent 100%);
+    mask-image:radial-gradient(150% 118% at 50% 52%,#000 34%,transparent 100%);}
+  .intro-sill.on{opacity:1;}
   /* 문 열림 영상 — 문 이미지 위에 겹쳐 재생, 끝나면 거실 사진으로 넘어간다 */
   .intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
     opacity:0;transition:opacity .22s linear;will-change:opacity;}
@@ -86,13 +98,13 @@
 
   /* ---------- fireplace (실제 벽난로 위치) ---------- */
   /* 밝은 3안 거실 사진의 벽난로 불구멍 자리 */
-  .fire{left:0.6%;top:59.6%;width:13.6%;height:12.4%;}
+  .fire{left:0.35%;top:48.55%;width:20.6%;height:10.2%;}
   .fire .flame{opacity:.34;}
-  .fire-glow{position:absolute;left:50%;top:62%;width:560%;height:440%;transform:translate(-50%,-50%);
+  .fire-glow{position:absolute;left:50%;top:58%;width:300%;height:340%;transform:translate(-50%,-50%);
     mix-blend-mode:screen;will-change:opacity,transform;
     background:radial-gradient(closest-side,rgba(255,170,86,.42) 0%,rgba(255,146,66,.20) 42%,rgba(255,130,60,0) 74%);
     animation:fireBreath 4.2s ease-in-out infinite;}
-  .fire-glow2{position:absolute;left:50%;top:66%;width:330%;height:300%;transform:translate(-50%,-50%);
+  .fire-glow2{position:absolute;left:50%;top:62%;width:210%;height:240%;transform:translate(-50%,-50%);
     mix-blend-mode:screen;opacity:.55;
     background:radial-gradient(closest-side,rgba(255,196,120,.34) 0%,rgba(255,160,80,0) 70%);
     animation:fireShimmer 1.35s ease-in-out infinite;}
@@ -141,10 +153,10 @@
     animation:emberGlow 2.9s ease-in-out infinite;}
   @keyframes emberGlow{0%,100%{opacity:.62;}37%{opacity:.92;}66%{opacity:.74;}}
   /* 벽·바닥에 번지는 불빛 */
-  .fire-floor{position:absolute;left:-8%;top:52%;width:44%;height:30%;mix-blend-mode:screen;pointer-events:none;
+  .fire-floor{position:absolute;left:-2%;top:54%;width:26%;height:18%;mix-blend-mode:screen;pointer-events:none;
     background:radial-gradient(46% 52% at 34% 26%,rgba(255,158,72,.30) 0%,rgba(255,140,60,.12) 46%,rgba(255,130,60,0) 74%);
     animation:fireBreath 5.6s ease-in-out infinite;}
-  .fire-wall{position:absolute;left:-2%;top:46%;width:32%;height:24%;mix-blend-mode:screen;pointer-events:none;
+  .fire-wall{position:absolute;left:0;top:44.5%;width:22%;height:14%;mix-blend-mode:screen;pointer-events:none;
     background:radial-gradient(50% 50% at 42% 76%,rgba(255,170,96,.20) 0%,rgba(255,150,80,0) 70%);
     animation:fireShimmer 3.4s ease-in-out infinite;}
 
@@ -696,10 +708,23 @@
 
   .sheet-foot{display:flex;align-items:center;gap:8px;margin-top:13px;}
   .commit{flex:1 1 auto;height:48px;border-radius:999px;border:0;
+    display:flex;align-items:center;justify-content:center;gap:7px;
     background:linear-gradient(180deg,#EFD8AC 0%,#CBA76C 100%);
     font-family:var(--sans);font-weight:600;font-size:14.5px;letter-spacing:.01em;color:#3A0D15;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px -14px rgba(0,0,0,.90);}
+  .commit .commit-tree{flex:0 0 auto;width:15px;height:15px;margin-top:-1px;color:#3A0D15;}
   .commit:disabled{opacity:.62;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);}
+  /* 버튼 바로 아래 오늘의 감사 TIP — 알약 배지 + 한두 줄 */
+  .sheet-tip{display:flex;align-items:flex-start;gap:6px;margin:9px 1px 0;}
+  .tip-mark{flex:0 0 auto;width:13px;height:13px;margin-top:5px;color:rgba(246,234,212,.60);}
+  .tip-badge{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    height:18px;padding:0 8px;margin-top:2px;border-radius:999px;
+    border:1px solid rgba(243,222,186,.70);
+    font-family:var(--sans);font-size:9.4px;font-weight:600;letter-spacing:.14em;
+    color:#F3DEBA;line-height:1;text-indent:.14em;}
+  .tip-txt{flex:1 1 auto;min-width:0;margin:0;font-size:11.5px;line-height:1.55;letter-spacing:-.002em;
+    color:rgba(246,234,212,.86);word-break:keep-all;}
+  .tip-txt:empty{display:none;}
   .sheet-err{font-size:11px;letter-spacing:.01em;color:#e6a6a0;text-align:center;padding-top:6px;}
   .sheet-err:empty{display:none;}
   .sheet-note{margin:11px 2px 1px;font-size:11px;line-height:1.65;letter-spacing:-.002em;
@@ -985,11 +1010,11 @@
     opacity:1;transition:opacity .62s ease;}
   .intro:not(.guide-on) .intro-guide{opacity:0;pointer-events:none;}
 
-  .guide-wrap{--gw:min(88vw,376px);
+  .guide-wrap{--gw:min(93vw,384px);
     position:relative;width:var(--gw);max-width:100%;max-height:100%;display:flex;}
   .guide-card{position:relative;width:100%;max-height:100%;
     display:flex;flex-direction:column;overflow:hidden;
-    padding:calc(var(--gw) * 0.255) calc(var(--gw) * 0.062) calc(var(--gw) * 0.078);
+    padding:calc(var(--gw) * 0.255) calc(var(--gw) * 0.034) calc(var(--gw) * 0.078);
     border-radius:calc(var(--gw) / 2) calc(var(--gw) / 2) calc(var(--gw) * 0.072) calc(var(--gw) * 0.072);
     background:
       radial-gradient(140% 44% at 50% -6%,rgba(255,234,200,.17) 0%,rgba(255,234,200,0) 60%),
@@ -1018,7 +1043,7 @@
     pointer-events:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5));}
 
   .guide-body{position:relative;z-index:2;display:flex;flex-direction:column;
-    min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+    min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 
   .guide-tree{display:block;width:21px;height:auto;margin:0 auto;}
   .guide-tree path{fill:#EBD3A4;}
@@ -1031,22 +1056,23 @@
   .guide-underline{display:block;width:58%;height:2px;margin:14px auto 0;border-radius:2px;
     background:linear-gradient(90deg,rgba(172,40,48,0),rgba(178,44,50,.78) 16%,rgba(206,116,96,.72) 52%,rgba(230,192,132,.80) 84%,rgba(230,192,132,0));}
 
-  .guide-steps{list-style:none;margin:18px 0 0;padding:0;}
-  .guide-steps li{display:flex;align-items:center;gap:12px;padding:11px 2px;
+  .guide-steps{list-style:none;margin:16px 0 0;padding:0;}
+  .guide-steps li{display:flex;align-items:center;gap:9px;padding:10px 2px;
     border-bottom:1px solid rgba(240,220,185,.13);}
   .guide-steps li:last-child{border-bottom:0;}
-  .guide-ico{flex:0 0 auto;width:36px;height:36px;border-radius:50%;
+  .guide-ico{flex:0 0 auto;width:30px;height:30px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     background:radial-gradient(120% 120% at 34% 24%,rgba(255,244,224,.20) 0%,rgba(255,240,214,.06) 60%,rgba(255,240,214,.03) 100%);
     border:1px solid rgba(238,212,170,.34);
     box-shadow:inset 0 1px 0 rgba(255,244,220,.22);}
-  .guide-ico svg{width:19px;height:19px;stroke:#F2DDB6;fill:none;
+  .guide-ico svg{width:16px;height:16px;stroke:#F2DDB6;fill:none;
     stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;}
   .guide-txt{min-width:0;flex:1 1 auto;}
   .guide-txt b{display:block;font-family:var(--sans);font-weight:700;font-size:13.6px;
     line-height:1.35;letter-spacing:-.022em;color:#FCF2E0;word-break:keep-all;}
-  .guide-txt em{display:block;margin-top:4px;font-family:var(--sans);font-style:normal;font-weight:400;
-    font-size:11.7px;line-height:1.5;letter-spacing:-.01em;color:rgba(240,228,208,.66);word-break:keep-all;}
+  .guide-txt em{display:block;font-family:var(--sans);font-style:normal;font-weight:400;
+    font-size:11.4px;line-height:1.45;letter-spacing:-.038em;color:rgba(244,232,212,.80);
+    word-break:keep-all;white-space:nowrap;}
 
   /* 아치 카드 안 이름 입력 — 카드에서 가장 먼저 눈에 들어오는 자리 */
   .guide-name{display:block;margin:19px 0 0;}
@@ -1346,6 +1372,7 @@
       <img class="door" id="doorImg" src="door-snow.jpg" alt="눈 내리는 아침, 닫힌 나무 문" />
       <video class="intro-video" id="introVideo" src="intro-snow.mp4" poster="door-snow.jpg"
         muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <div class="intro-sill" id="introSill" aria-hidden="true"></div>
     </div>
     <div class="intro-hint" id="introHint">
       <span class="en">December Gratitude</span>
@@ -1368,15 +1395,15 @@
           <ol class="guide-steps">
             <li>
               <span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.4" y="5.6" width="17.2" height="14.8" rx="3.2"/><path d="M3.4 10.2h17.2M8.2 3.4v4M15.8 3.4v4"/><path d="M7.8 14.1h.02M11.9 14.1h.02M16 14.1h.02M7.8 17.2h.02M11.9 17.2h.02"/></svg></span>
-              <span class="guide-txt"><b>매일 세 가지 감사 기록</b><em>오늘 감사한 일을 자유롭게 적어요.</em></span>
+              <span class="guide-txt"><em>매일 감사한 일 세 가지를 기록해요.</em></span>
             </li>
             <li>
               <span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6v2.1"/><path d="M9.7 4.7h4.6"/><circle cx="12" cy="14" r="7.1"/><path d="M12 10.1l1.05 2.1 2.3.32-1.67 1.6.4 2.28L12 15.3l-2.08 1.1.4-2.28-1.67-1.6 2.3-.32z"/></svg></span>
-              <span class="guide-txt"><b>하루 하나의 오너먼트</b><em>감사를 적을수록 트리가 완성돼요.</em></span>
+              <span class="guide-txt"><em>하루에 하나씩 오너먼트를 달아 트리를 완성해요.</em></span>
             </li>
             <li>
               <span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.6" r="3.1"/><path d="M3.5 19.6c0-3 2.5-5.4 5.5-5.4s5.5 2.4 5.5 5.4"/><circle cx="16.9" cy="9.8" r="2.5"/><path d="M15.4 14.7c2.9 0 5.2 2.1 5.2 4.9"/></svg></span>
-              <span class="guide-txt"><b>친구와 함께하는 감사</b><em>감사트리를 공유하고 서로의 감사를 나눠요.</em></span>
+              <span class="guide-txt"><em>친구와 감사트리를 공유하고 서로의 감사를 나눠요.</em></span>
             </li>
           </ol>
           <div class="guide-name" id="guideName">
@@ -1594,7 +1621,12 @@
         <path d="M12 6.2c2.6 0 4.4-1 4.4-2.3 0-1.1-.9-1.9-2-1.9-1.9 0-2.4 2.6-2.4 4.2z" fill="#F0D9A9" stroke="#B8913F" stroke-width=".9" stroke-linejoin="round"/>
       </svg><span>감사 세 가지를 <b>모두 작성해야</b><br>트리에 오너먼트를 달 수 있어요!</span></p>
       <div class="sheet-foot">
-        <button type="button" class="commit" id="commitBtn" disabled>트리에 오너먼트 달기</button>
+        <button type="button" class="commit" id="commitBtn" disabled>오늘의 감사 달기<svg class="commit-tree" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 15.6 8.4H8.4Z M12 6.6 17.2 13.4H6.8Z M12 11.4 18.8 19.2H5.2Z M10.9 19.2h2.2v2.9h-2.2z" fill="currentColor"/></svg></button>
+      </div>
+      <div class="sheet-tip" id="sheetTip">
+        <svg class="tip-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M13.6 9.1 16 4.6M10.1 10.1 5.3 5.6M9.2 12.7 3.8 11.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="tip-badge">TIP</span>
+        <p class="tip-txt" id="tipText"></p>
       </div>
       <div class="sheet-err" id="sheetErr"></div>
       <p class="sheet-note">사소한 일도 좋아요.
@@ -1696,6 +1728,47 @@
 
   var SLOT_TOTAL = 22;
   var LINES_MAX = 3;
+
+  /* 매일 하나씩 바뀌는 감사 TIP 22가지. 2026-12-04(한국 시각)가 0번이다. */
+  var TIP_LIST = [
+    '너무 깊게 고민하지 마세요. 사소한 일도 충분해요!',
+    '오늘 맛있는 거 드셨나요? 그것도 감사죠!',
+    '별일 없었다고요? 별일 없는 게 얼마나 감사한데요.',
+    '어제랑 똑같은 감사를 적어도 괜찮아요!',
+    '오늘 나를 한 번이라도 웃게 해준 사람을 떠올려 봐요.',
+    '감사할 일이 없는 게 아니라 미처 못 찾은 걸 수도 있어요.',
+    '오늘 내 마음대로 할 수 있었던 것도 생각해 봐요.',
+    '따뜻한 이불 속에 누울 수 있는 것도 감사한 일이에요.',
+    '예전에는 간절히 바랐는데 지금은 당연해진 것들이 있지 않나요?',
+    '오늘 짜증 나는 일이 많았어도 그중 괜찮았던 순간 하나만 찾아봐요.',
+    '남들에게 자랑할 만한 일이 아니어도 괜찮아요.',
+    '오늘 나에게 친절했던 사람이 있었나요?',
+    '잘한 게 없다고 생각하지 말고, 잘 버텨낸 것도 생각해 봐요.',
+    '오늘 걱정했던 일이 별일 없이 지나가진 않았나요?',
+    '매일 누리고 있어서 잊고 있던 것들을 떠올려 봐요.',
+    '오늘 누군가와 나눈 별거 아닌 대화도 좋고요!',
+    '내 곁에 있는 사람이 늘 곁에 있는 건 당연한 게 아니잖아요.',
+    '오늘 내 몸이 해준 일들을 생각해 봐요.',
+    '계획대로 안 됐어도 그 안에서 감사를 찾아보자고요!',
+    '글을 잘 쓰려고 하지 마세요. 우리 감사하는 거잖아요!',
+    '오늘 하루 중 다시 돌아가고 싶은 순간이 있었나요?',
+    '좋은 일이 있어서만 감사하는 게 아니라, 평범한 일에도 감사해 봐요.'
+  ];
+
+  function tipToday() {
+    /* 기기 시간대와 상관없이 한국 날짜(UTC+9)로 하루에 하나씩 넘긴다 */
+    var now = new Date();
+    var k = new Date(now.getTime() + 9 * 3600 * 1000);
+    var day = Math.floor(Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate()) / 86400000);
+    var base = Math.floor(Date.UTC(2026, 11, 4) / 86400000);
+    var i = (day - base) % TIP_LIST.length;
+    if (i < 0) i += TIP_LIST.length;
+    return TIP_LIST[i];
+  }
+  function paintTip() {
+    var el = $('tipText');
+    if (el) el.textContent = tipToday();
+  }
 
   /* 본 화면(트리)만 확대. 인트로는 문 손잡이까지 다 보이게 원래 구도 그대로 */
   var ROOM_ZOOM = 1.24, ROOM_FX = 0.520, ROOM_FY = 0.395;
@@ -2333,6 +2406,7 @@
   }
 
   var introVideo = $('introVideo');
+  var introSill = $('introSill');
   var introDone = false;
 
   /* 인트로 종료: 페이드는 0.62초, 화면에서 빼는 건 페이드가 끝난 뒤.
@@ -2405,6 +2479,8 @@
     if (introVideo && introVideo.play) {
       introVideo.addEventListener('ended', videoEnded);
       introVideo.addEventListener('timeupdate', function () {
+        /* 문이 열려 문턱이 드러나는 구간에서만 보정 레이어를 켠다 */
+        if (introSill) introSill.classList.toggle('on', introVideo.currentTime > 1.45);
         if (introVideo.duration && introVideo.currentTime >= introVideo.duration - 0.08) videoEnded();
       });
       introVideo.addEventListener('error', function () { if (!played) fallback(); });
@@ -3295,12 +3371,14 @@
   }
   function paintCommit() {
     var btn = $('commitBtn');
+    paintTip();
     if (!sheetCtx) return;
     if (sheetCtx.entryId) {
       btn.textContent = '완료';
       btn.disabled = false;
     } else {
-      btn.textContent = '트리에 오너먼트 달기';
+      var tree = '<svg class="commit-tree" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 15.6 8.4H8.4Z M12 6.6 17.2 13.4H6.8Z M12 11.4 18.8 19.2H5.2Z M10.9 19.2h2.2v2.9h-2.2z" fill="currentColor"/></svg>';
+      btn.innerHTML = '오늘의 감사 달기' + tree;
       /* 세 칸을 모두 채워야 달 수 있다 */
       btn.disabled = filledLines() < LINES_MAX;
     }
@@ -4142,6 +4220,9 @@
   });
 
   /* ---------------- init ---------------- */
+  paintTip();
+  /* 시트를 며칠째 열어 둬도 자정(한국 시각)이 지나면 다음 팁으로 바뀌게 */
+  setInterval(paintTip, 60000);
   layout();
   buildGifts();
   renderTray();
