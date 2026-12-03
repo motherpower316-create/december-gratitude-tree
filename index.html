@@ -590,15 +590,15 @@
   /* ---------- WRITE SHEET: 3안 울트라 미니멀 레이아웃 + 2안 딥 버건디 틴트 글래스 ---------- */
   .sheet{position:fixed;inset:0;z-index:100;display:none;}
   .sheet.open{display:block;pointer-events:none;}
-  .sheet-bg{position:absolute;inset:0;background:rgba(18,5,9,.30);pointer-events:auto;
+  .sheet-bg{position:absolute;inset:0;background:rgba(4,5,9,.18);pointer-events:auto;
     animation:fadeIn .22s ease;}
   @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
   .sheet-card{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;max-width:none;
     pointer-events:auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     max-height:calc(100% - max(8px, env(safe-area-inset-top)));
     border-radius:24px 24px 0 0;
-    border:1px solid rgba(235,206,158,.42);border-bottom:0;
-    background:linear-gradient(180deg,rgba(66,17,22,.92) 0%,rgba(52,13,18,.94) 52%,rgba(40,10,14,.95) 100%);
+    border:1px solid rgba(235,206,158,.30);border-bottom:0;
+    background:rgba(48,10,18,.72);
     -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
     box-shadow:0 -18px 48px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,205,.10);
     padding-bottom:calc(14px + env(safe-area-inset-bottom));
@@ -607,21 +607,21 @@
   .sheet-card::before{content:'';position:absolute;left:0;right:0;top:0;height:86px;z-index:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(255,236,205,.07),rgba(255,236,205,0) 100%);}
   .sheet-card.kb{padding-bottom:10px;max-height:calc(100% - 8px);overflow-y:auto;}
-  .sheet-head{position:relative;z-index:1;display:flex;align-items:center;gap:11px;
-    padding:9px 16px 7px;background:transparent;}
-  .sheet-head::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:1px;
+  .sheet-head{position:relative;z-index:1;display:flex;align-items:center;gap:10px;
+    padding:12px 18px 10px;background:transparent;}
+  .sheet-head::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:1px;
     background:linear-gradient(90deg,rgba(235,206,158,0),rgba(235,206,158,.22) 50%,rgba(235,206,158,0));}
-  .sheet-orn{position:relative;width:30px;height:40px;flex:0 0 auto;object-fit:contain;
+  .sheet-orn{position:relative;width:26px;height:34px;flex:0 0 auto;object-fit:contain;
     filter:drop-shadow(0 4px 8px rgba(0,0,0,.50));}
   .sheet-head-txt{position:relative;min-width:0;flex:1 1 auto;}
-  .sheet-head h3{font-family:var(--sans);font-weight:600;font-size:16px;margin:0;line-height:1.3;
+  .sheet-head h3{font-family:var(--sans);font-weight:600;font-size:15px;margin:0;line-height:1.3;
     letter-spacing:.01em;color:#f7ecda;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .sheet-head p{margin:3px 0 0;font-size:12px;letter-spacing:.01em;color:rgba(246,234,212,.62);}
+  .sheet-head p{margin:2px 0 0;font-size:11px;letter-spacing:.01em;color:rgba(246,234,212,.56);}
   .sheet-close{position:relative;flex:0 0 auto;width:30px;height:30px;border-radius:50%;
     border:1px solid rgba(235,206,158,.30);background:rgba(255,240,220,.06);font-size:14px;line-height:1;
     color:rgba(247,236,218,.78);display:flex;align-items:center;justify-content:center;}
   .sheet-close:active{background:rgba(255,240,220,.12);}
-  .sheet-body{position:relative;z-index:1;padding:0 16px;}
+  .sheet-body{position:relative;z-index:1;padding:0 18px;}
 
   /* 회차 — 골드 헤어라인 한 줄, 진행 바 없이 숫자로만 */
   .sheet-round{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
@@ -631,75 +631,69 @@
   .sheet-round-all{flex:0 0 auto;font-size:11px;letter-spacing:.02em;color:rgba(235,206,158,.52);
     font-variant-numeric:tabular-nums;white-space:nowrap;}
 
-  /* 세 칸 — 질문을 작게 보여 주고 그 아래에 답을 적는 줄.
-     박스 테두리 없이 골드 헤어라인 + 은은한 하이라이트 띠로만 나눈다 */
-  .lines{position:relative;}
-  .line{position:relative;display:block;width:100%;padding:10px 2px 9px;border-radius:0;cursor:pointer;text-align:left;
-    background:linear-gradient(180deg,rgba(255,240,220,.035) 0%,rgba(255,240,220,.012) 62%,rgba(255,240,220,.02) 100%);
-    border-bottom:1px solid rgba(235,206,158,.18);
-    transition:background .18s ease,border-color .18s ease;}
-  .line:first-child{border-top:1px solid rgba(235,206,158,.10);}
+  /* 세 칸 — 박스 테두리 없이 골드 헤어라인 한 줄씩. 주제 없이 자유롭게 쓴다 */
+  .lines{position:relative;margin:1px 0 0;}
+  .line{position:relative;display:flex;align-items:center;width:100%;height:46px;min-height:46px;
+    padding:0 2px;border-radius:0;cursor:pointer;text-align:left;background:none;
+    border-bottom:1px solid rgba(235,206,158,.14);
+    transition:border-color .18s ease;}
   .line:last-child{border-bottom:0;}
-  .line .q{display:block;margin:0 0 5px;font-family:var(--sans);font-size:10.5px;font-weight:500;
-    line-height:1.35;letter-spacing:.005em;color:rgba(226,196,150,.66);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .line.editing .q{color:rgba(248,226,184,.95);}
-  .line .lr{display:flex;align-items:center;gap:8px;min-height:22px;}
   .line .n{display:none;}
-  .line .t{flex:1 1 auto;min-width:0;font-size:14.5px;line-height:1.35;letter-spacing:-.002em;color:#f7ecda;
+  .line .lr{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;}
+  .line .t{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.4;letter-spacing:-.002em;color:#f7ecda;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .line.blank .t{color:rgba(247,236,218,.40);}
-  .line.editing{background:rgba(255,240,220,.07);border-bottom-color:rgba(235,206,158,.55);}
+  .line.blank .t{color:rgba(247,236,218,.44);}
+  .line.editing{border-bottom-color:rgba(235,206,158,.60);}
   .line-input{flex:1 1 auto;min-width:0;width:100%;border:0;background:transparent;outline:none;
-    font-family:var(--body);font-weight:400;font-size:14.5px;line-height:1.35;letter-spacing:-.002em;
+    font-family:var(--body);font-weight:400;font-size:14px;line-height:1.4;letter-spacing:-.002em;
     color:#f7ecda;-webkit-text-fill-color:#f7ecda;caret-color:#e8d2aa;padding:0;
     -webkit-appearance:none;appearance:none;}
-  .line-input::placeholder{color:rgba(247,236,218,.40);-webkit-text-fill-color:rgba(247,236,218,.40);}
-  .line-count{flex:0 0 auto;font-size:9px;letter-spacing:.04em;color:rgba(235,206,158,.45);
+  .line-input::placeholder{color:rgba(247,236,218,.44);-webkit-text-fill-color:rgba(247,236,218,.44);}
+  .line-count{flex:0 0 auto;font-size:9px;letter-spacing:.04em;color:rgba(235,206,158,.38);
     font-variant-numeric:tabular-nums;}
-  /* 질문은 보이되 비워 두어도 된다는 한 줄 안내 */
-  .sheet-qnote{margin:8px 2px 0;font-size:10px;line-height:1.5;letter-spacing:.005em;
-    color:rgba(240,228,208,.46);word-break:keep-all;}
+  /* 비워 두어도 된다는 한 줄 안내 */
+  .sheet-qnote{margin:9px 2px 0;font-size:10px;line-height:1.5;letter-spacing:.005em;
+    color:rgba(240,228,208,.42);word-break:keep-all;}
   .sheet-card.kb .sheet-qnote{display:none;}
   /* 오너먼트 고르기 — 시트 상단 가로 스크롤 */
-  .pick{margin:9px 0 1px;}
+  .pick{margin:11px 0 0;}
   .pick-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px;}
   .pick-head span:first-child{font-family:var(--sans);font-size:10.4px;font-weight:500;letter-spacing:.10em;
     color:rgba(235,206,158,.66);}
   .pick-name{font-family:var(--sans);font-size:11px;letter-spacing:.01em;color:#F2DDB6;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .pick-row{display:flex;gap:8px;margin-top:7px;padding:2px 2px 7px;overflow-x:auto;overflow-y:hidden;
+  .pick-row{display:flex;gap:7px;margin-top:6px;padding:1px 2px 4px;overflow-x:auto;overflow-y:hidden;
     -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;}
   .pick-row::-webkit-scrollbar{display:none;}
-  .pick-item{position:relative;flex:0 0 auto;width:47px;height:55px;border-radius:12px;
+  .pick-item{position:relative;flex:0 0 auto;width:40px;height:46px;border-radius:11px;
     display:flex;align-items:center;justify-content:center;
-    border:1px solid rgba(235,206,158,.18);background:rgba(255,240,220,.045);
+    border:1px solid transparent;background:transparent;
     transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .12s ease;}
-  .pick-item img{width:29px;height:40px;object-fit:contain;pointer-events:none;
+  .pick-item img{width:25px;height:35px;object-fit:contain;pointer-events:none;
     filter:drop-shadow(0 3px 5px rgba(0,0,0,.4));}
   .pick-item:active{transform:scale(.96);}
-  .pick-item.sel{border-color:rgba(248,216,162,.95);background:rgba(124,25,38,.55);
-    box-shadow:0 0 0 1px rgba(255,228,178,.22),0 0 14px rgba(230,180,110,.35);}
-  .pick-item .pick-check{position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;
-    display:none;align-items:center;justify-content:center;font-size:8.5px;line-height:1;color:#3E1018;
+  .pick-item.sel{border-color:rgba(248,216,162,.55);background:rgba(255,240,220,.05);
+    box-shadow:0 0 12px rgba(230,180,110,.20);}
+  .pick-item .pick-check{position:absolute;right:-2px;top:-2px;width:13px;height:13px;border-radius:50%;
+    display:none;align-items:center;justify-content:center;font-size:8px;line-height:1;color:#3E1018;
+    box-shadow:0 1px 3px rgba(0,0,0,.45);
     background:radial-gradient(circle at 34% 28%,#FBEBC9,#DCB475 70%);}
   .pick-item.sel .pick-check{display:flex;}
   .sheet-card.kb .pick{display:none;}
 
-  .sheet-foot{display:flex;align-items:center;gap:10px;margin-top:10px;}
-  .sheet-cancel{flex:0 0 auto;height:42px;padding:0 18px;border-radius:12px;
-    border:1px solid rgba(235,206,158,.34);background:rgba(255,240,220,.05);
-    font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.02em;color:rgba(247,236,218,.88);}
-  .sheet-cancel:active{background:rgba(255,240,220,.11);}
-  .commit{flex:1 1 auto;height:42px;border-radius:12px;border:0;
-    background:linear-gradient(180deg,#E8D2AA 0%,#CEB07D 100%);
-    font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:.02em;color:#2E080E;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.50),0 8px 18px -12px rgba(0,0,0,.90);}
+  .sheet-foot{display:flex;align-items:center;gap:8px;margin-top:14px;}
+  .sheet-cancel{flex:0 0 auto;height:44px;padding:0 14px;border-radius:999px;border:0;background:none;
+    font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.02em;color:rgba(247,236,218,.60);}
+  .sheet-cancel:active{background:rgba(255,240,220,.07);}
+  .commit{flex:1 1 auto;height:44px;border-radius:999px;border:0;
+    background:linear-gradient(180deg,#EFD8AC 0%,#CBA76C 100%);
+    font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:.02em;color:#3A0D15;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px -14px rgba(0,0,0,.90);}
   .commit:disabled{opacity:.38;}
   .sheet-err{font-size:11px;letter-spacing:.01em;color:#e6a6a0;text-align:center;padding-top:6px;}
   .sheet-err:empty{display:none;}
-  .sheet-note{margin:8px 2px 0;font-size:10px;line-height:1.55;letter-spacing:.005em;
-    text-align:center;color:rgba(235,206,158,.50);white-space:pre-line;word-break:keep-all;}
+  .sheet-note{margin:8px 2px 0;font-size:9.5px;line-height:1.6;letter-spacing:.005em;
+    text-align:center;color:rgba(235,206,158,.38);white-space:pre-line;word-break:keep-all;}
 
   /* ---------- LETTER ---------- */
   .modal{position:fixed;inset:0;z-index:105;display:none;align-items:center;justify-content:center;padding:18px;
@@ -1584,7 +1578,7 @@
         <div class="pick-row" id="ornPickRow" role="listbox" aria-label="오너먼트 종류"></div>
       </div>
       <div class="lines" id="lineList"></div>
-      <p class="sheet-qnote" id="sheetQNote">질문에 꼭 맞추지 않아도 괜찮아요. 한 칸만 적어도 오너먼트가 달려요.</p>
+      <p class="sheet-qnote" id="sheetQNote">한 칸만 적어도 오너먼트가 달려요.</p>
       <div class="sheet-foot">
         <button type="button" class="sheet-cancel" id="sheetCancel">닫기</button>
         <button type="button" class="commit" id="commitBtn">트리에 달기</button>
@@ -1690,31 +1684,7 @@
   var ROOM_ZOOM = 1.24, ROOM_FX = 0.520, ROOM_FY = 0.395;
   var INTRO_ZOOM = 1.00, INTRO_FX = 0.500, INTRO_FY = 0.500;
 
-  /* 22회차 × 세 줄 = 66개의 감사 질문 (상무님이 주신 문구 그대로) */
-  var ROUNDS = [
-    ['오늘 나를 웃게 한 일', '오늘 고마웠던 사람', '오늘 가장 행복했던 순간'],
-    ['오늘 맛있게 먹은 음식', '오늘 들었던 기분 좋은 말', '오늘 편안했던 순간'],
-    ['오늘 누군가에게 받은 친절', '오늘 내가 잘한 일', '오늘 무사히 지나간 일'],
-    ['아침에 눈을 뜨며 감사한 것', '오늘 즐거웠던 대화', '오늘 쉴 수 있었던 시간'],
-    ['내 가족에게 감사한 점', '오늘 내 몸에 감사한 점', '지금 내가 가진 것 중 감사한 것'],
-    ['오늘 새롭게 알게 된 것', '오늘 기다려 준 사람', '오늘 생각보다 잘 풀린 일'],
-    ['오늘 발견한 작은 행복', '오늘 나를 도와준 사람', '이번 주 가장 감사했던 일'],
-    ['평소 당연하게 여겼던 것', '오늘 마음이 따뜻해진 순간', '오늘 내가 누린 편리함'],
-    ['나의 어린 시절에 대한 감사', '지금까지 함께해 준 사람', '오늘 기대할 수 있어서 좋은 것'],
-    ['오늘 내가 선택할 수 있었던 것', '오늘 힘이 되어 준 말', '오늘 나 자신에게 고마운 점'],
-    ['오늘 바라본 아름다운 풍경', '오늘 누군가와 함께한 시간', '오늘 걱정이 줄어든 일'],
-    ['힘들었던 경험에서 배운 것', '나를 이해해 준 사람', '예전보다 성장한 나의 모습'],
-    ['내가 좋아하는 일을 할 수 있는 것', '오늘 마음 놓고 웃었던 순간', '나에게 주어진 기회'],
-    ['매일 사용하는 물건 중 감사한 것', '나를 믿어 주는 사람', '오늘 여유를 느꼈던 순간'],
-    ['예전에는 없었지만 지금은 있는 것', '오늘 누군가에게 베풀 수 있었던 것', '오래도록 간직하고 싶은 기억'],
-    ['오늘 건강하게 할 수 있었던 일', '나에게 좋은 영향을 준 사람', '기다림 끝에 얻은 것'],
-    ['오늘 별일 없어서 감사한 것', '나에게 용기를 주었던 경험', '오늘 발견한 나의 장점'],
-    ['힘든 날에도 내 곁에 있었던 사람', '지금 내가 머무는 공간', '오늘 다시 시작할 수 있었던 일'],
-    ['올해 새롭게 만난 인연', '올해 이뤄낸 작은 변화', '올해 극복한 어려움'],
-    ['올해 가장 기억에 남는 선물', '올해 나를 성장시킨 경험', '올해 꼭 감사를 전하고 싶은 사람'],
-    ['미처 감사하지 못했던 일', '올해 지켜낼 수 있었던 소중한 것', '포기하지 않은 나에게 전하는 감사'],
-    ['올해 가장 큰 감사', '감사를 기록하며 달라진 점', '앞으로의 삶에서 기대하고 감사하는 것']
-  ];
+  /* 회차별 질문 주제는 두지 않는다 — 세 칸 모두 주제 없는 자유 작성 */
 
   /* 오너먼트는 하루 1개. 그 사람의 오너먼트 순번(생성 순)이 곧 회차. */
   function roundIndexOf(e) {
@@ -1731,16 +1701,12 @@
     return n;
   }
   function roundNo(e) {
-    return Math.min(ROUNDS.length, roundIndexOf(e) + 1);
-  }
-  function roundQs(n) {
-    var i = Math.max(0, Math.min(ROUNDS.length, Number(n) || 1)) - 1;
-    return ROUNDS[i] || ROUNDS[ROUNDS.length - 1];
+    return Math.min(SLOT_TOTAL, roundIndexOf(e) + 1);
   }
   function roundTitle(n) { return roundNo_safe(n) + '회차 · 감사 세 가지'; }
   function roundNo_safe(n) {
     var v = Number(n) || 1;
-    return Math.max(1, Math.min(ROUNDS.length, v));
+    return Math.max(1, Math.min(SLOT_TOTAL, v));
   }
 
   var ORN = [
@@ -3119,10 +3085,13 @@
   var sheetRound = 1;                  /* 지금 쓰는 오너먼트의 회차 */
   var activeLine = -1;
 
-  /* 회차마다 세 줄에 붙는 질문 — 보이게 두되 비워 두고 넘어가도 된다 */
-  function sheetQ(i) { return roundQs(sheetRound)[i] || ''; }
-  var LINE_PH = '적어 주세요 (선택)';
-  function sheetPh() { return LINE_PH; }
+  /* 세 칸은 주제 없이 자유 작성 — 칸마다 안내 문구만 다르게 */
+  var FREE_PH = [
+    '오늘 감사했던 일을 자유롭게 적어 주세요',
+    '한 가지 더 적어 보세요 (선택)',
+    '마음에 남는 일이 있으면 더 적어 보세요 (선택)'
+  ];
+  function sheetPh(i) { return FREE_PH[i] || FREE_PH[0]; }
 
   function fitKeyboard() {
     if (!sheetCard) return;
@@ -3148,7 +3117,7 @@
     $('sheetTitle').textContent = o.name;
     $('sheetSub').textContent = '오늘의 감사 3가지 · ' + sheetLines.filter(Boolean).length + ' / 3';
     $('sheetRoundNow').textContent = roundTitle(sheetRound);
-    $('sheetRoundAll').textContent = ROUNDS.length + '회차까지';
+    $('sheetRoundAll').textContent = SLOT_TOTAL + '회차까지';
     var pn = $('pickName');
     if (pn) pn.textContent = o.name;
     paintPick();
@@ -3221,8 +3190,7 @@
     if (!sheetCtx) return;
     text = String(text || '').replace(/[\r\n]+/g, ' ').replace(/\s+$/, '').slice(0, 200);
     sheetLines[i] = text
-      ? { id: (sheetLines[i] && sheetLines[i].id) || mkId('t'), text: text, createdAt: Date.now(),
-          q: sheetQ(i) }
+      ? { id: (sheetLines[i] && sheetLines[i].id) || mkId('t'), text: text, createdAt: Date.now() }
       : null;
     if (sheetCtx.entryId) {
       var e = findEntry(sheetCtx.entryId);
@@ -3255,11 +3223,6 @@
         row.setAttribute('role', 'button');
         row.setAttribute('tabindex', '0');
 
-        var q = d.createElement('span');
-        q.className = 'q';
-        q.textContent = (cur && cur.q) ? cur.q : sheetQ(idx);
-        row.appendChild(q);
-
         var lr = d.createElement('div');
         lr.className = 'lr';
 
@@ -3274,7 +3237,7 @@
           inp.setAttribute('autocapitalize', 'off');
           inp.setAttribute('spellcheck', 'false');
           inp.setAttribute('enterkeyhint', 'done');
-          inp.setAttribute('aria-label', sheetQ(idx));
+          inp.setAttribute('aria-label', sheetPh(idx));
           inp.addEventListener('input', function () {
             var c = row.querySelector('.line-count');
             if (c) c.textContent = inp.value.length + '/200';
@@ -3284,8 +3247,7 @@
               sheetLines[idx] = {
                 id: (sheetLines[idx] && sheetLines[idx].id) || mkId('t'),
                 text: v,
-                createdAt: (sheetLines[idx] && sheetLines[idx].createdAt) || Date.now(),
-                q: sheetQ(idx)
+                createdAt: (sheetLines[idx] && sheetLines[idx].createdAt) || Date.now()
               };
             } else {
               sheetLines[idx] = null;
@@ -3301,7 +3263,7 @@
           lr.appendChild(inp);
           var cnt = d.createElement('span');
           cnt.className = 'line-count';
-          cnt.textContent = (cur ? cur.text.length : 0) + '/200';
+          cnt.textContent = (cur && cur.text.length) ? cur.text.length + '/200' : '';
           lr.appendChild(cnt);
         } else {
           var t = d.createElement('span');
@@ -3352,7 +3314,7 @@
   }
   function openSheetNew(pos, ornType) {
     sheetCtx = { x: pos.x, y: pos.y, d: pos.d, orn: ornType, entryId: null };
-    sheetRound = Math.min(ROUNDS.length, ornamentCount() + 1);
+    sheetRound = Math.min(SLOT_TOTAL, ornamentCount() + 1);
     sheetLines = [null, null, null];
     activeLine = -1;
     $('sheetErr').textContent = '';
