@@ -61,7 +61,7 @@ def _path():
     return os.path.join(d, "gratitude.sqlite3")
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def _db():
@@ -121,6 +121,9 @@ def _schema(con):
         " pos INTEGER NOT NULL DEFAULT 0,"
         " slot INTEGER,"
         " orn TEXT NOT NULL DEFAULT '',"
+        " x REAL,"
+        " y REAL,"
+        " depth REAL,"
         " created_at INTEGER NOT NULL DEFAULT 0,"
         " PRIMARY KEY (user_id, group_id, orn_id))"
     )
@@ -145,6 +148,12 @@ def _schema(con):
 
     if legacy:
         _carry_over(con)
+
+    # v3: 트리 위 자유 좌표(x, y %)와 깊이 — 옛 DB에는 열을 더한다.
+    cols = _cols(con, "ornaments")
+    for name, kind in (("x", "REAL"), ("y", "REAL"), ("depth", "REAL")):
+        if name not in cols:
+            con.execute("ALTER TABLE ornaments ADD COLUMN %s %s" % (name, kind))
 
     con.execute("PRAGMA user_version = %d" % SCHEMA_VERSION)
     con.commit()
@@ -207,6 +216,13 @@ def _int(v, default=0):
     return int(v)
 
 
+def _num(v, default=None):
+    """숫자만 받는다(bool 제외). 없거나 형식이 다르면 default."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return default
+    return float(v)
+
+
 def _str(v, limit):
     if not isinstance(v, str):
         return ""
@@ -260,6 +276,14 @@ def _clean_entries(raw, now):
         if slot < 0 or slot >= SLOT_TOTAL:
             slot = None
         orn = _str(item.get("orn") or item.get("type") or "", 8)
+        px = _num(item.get("x"))
+        py = _num(item.get("y"))
+        pd = _num(item.get("depth"))
+        if pd is None:
+            pd = _num(item.get("d"))
+        if px is not None and py is not None and not (0 < px < 100 and 0 < py < 100):
+            px = None
+            py = None
         oid = _str(item.get("id"), 40)
         created = _int(item.get("createdAt"), now)
         texts = item.get("texts")
@@ -292,6 +316,9 @@ def _clean_entries(raw, now):
                 "id": oid or ("o%d_%d" % (now, len(items))),
                 "slot": slot,
                 "orn": orn,
+                "x": px,
+                "y": py,
+                "depth": pd,
                 "createdAt": created or lines[0][2],
                 "lines": lines,
             }
@@ -312,10 +339,13 @@ def _clean_entries(raw, now):
     return items
 
 
-def _entry_json(row_id, slot, orn, created, lines):
+def _entry_json(row_id, slot, orn, created, lines, x=None, y=None, depth=None):
     return {
         "id": row_id,
         "slot": slot if slot is not None and 0 <= slot < SLOT_TOTAL else -1,
+        "x": x,
+        "y": y,
+        "d": depth,
         "orn": orn,
         "createdAt": created,
         "texts": [
@@ -381,7 +411,7 @@ def me():
         if row:
             out["title"] = row[0] or ""
         orn_rows = con.execute(
-            "SELECT orn_id, slot, orn, created_at FROM ornaments"
+            "SELECT orn_id, slot, orn, created_at, x, y, depth FROM ornaments"
             " WHERE user_id = ? AND group_id = ? ORDER BY pos",
             (uid, g),
         ).fetchall()
@@ -398,11 +428,11 @@ def me():
         by_orn.setdefault(orn_id, []).append((line_id, text, created, q or ""))
 
     entries = []
-    for orn_id, slot, orn, created in orn_rows:
+    for orn_id, slot, orn, created, ox, oy, od in orn_rows:
         lines = by_orn.get(orn_id) or []
         if not lines:
             continue
-        entries.append(_entry_json(orn_id, slot, orn, created, lines))
+        entries.append(_entry_json(orn_id, slot, orn, created, lines, ox, oy, od))
 
     out["entries"] = entries
     out["count"] = sum(len(e["texts"]) for e in entries)
@@ -439,9 +469,10 @@ def save_entries():
         for pos, it in enumerate(items):
             con.execute(
                 "INSERT OR REPLACE INTO ornaments"
-                " (user_id, group_id, orn_id, pos, slot, orn, created_at)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (uid, g, it["id"], pos, it["slot"], it["orn"], it["createdAt"]),
+                " (user_id, group_id, orn_id, pos, slot, orn, x, y, depth, created_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (uid, g, it["id"], pos, it["slot"], it["orn"], it.get("x"), it.get("y"),
+                 it.get("depth"), it["createdAt"]),
             )
             for lpos, line in enumerate(it["lines"]):
                 con.execute(
@@ -512,7 +543,7 @@ def room(user_id):
         if not row:
             return jsonify(ok=False, error="not_found"), 404
         orn_rows = con.execute(
-            "SELECT orn_id, slot, orn, created_at FROM ornaments"
+            "SELECT orn_id, slot, orn, created_at, x, y, depth FROM ornaments"
             " WHERE user_id = ? AND group_id = ? ORDER BY pos",
             (uid, g),
         ).fetchall()
@@ -529,11 +560,11 @@ def room(user_id):
         by_orn.setdefault(orn_id, []).append((line_id, text, created, q or ""))
 
     entries = []
-    for orn_id, slot, orn, created in orn_rows:
+    for orn_id, slot, orn, created, ox, oy, od in orn_rows:
         lines = by_orn.get(orn_id) or []
         if not lines:
             continue
-        entries.append(_entry_json(orn_id, slot, orn, created, lines))
+        entries.append(_entry_json(orn_id, slot, orn, created, lines, ox, oy, od))
 
     return jsonify(
         userId=uid,
