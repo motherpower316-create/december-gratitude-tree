@@ -610,68 +610,73 @@
   .sheet-bg{position:absolute;inset:0;background:rgba(4,5,9,.18);pointer-events:auto;
     animation:fadeIn .22s ease;}
   @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
-  .sheet-card{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;max-width:none;
+  .sheet-card{position:absolute;left:11px;right:11px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;margin:0;max-width:none;
     pointer-events:auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    max-height:calc(100% - max(8px, env(safe-area-inset-top)));
-    border-radius:24px 24px 0 0;
-    border:1px solid rgba(235,206,158,.30);border-bottom:0;
-    background:rgba(48,10,18,.72);
+    max-height:calc(100% - max(26px, env(safe-area-inset-top)));
+    border-radius:22px;
+    border:1px solid rgba(235,206,158,.24);
+    background:rgba(48,14,18,.78);
     -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
-    box-shadow:0 -18px 48px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,205,.10);
-    padding-bottom:calc(14px + env(safe-area-inset-bottom));
+    box-shadow:0 22px 56px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,236,205,.10);
+    padding-bottom:11px;
     animation:sheetUp .26s cubic-bezier(.22,.9,.3,1);}
   @keyframes sheetUp{from{transform:translateY(24px);opacity:0;}to{transform:translateY(0);opacity:1;}}
   .sheet-card::before{content:'';position:absolute;left:0;right:0;top:0;height:86px;z-index:0;pointer-events:none;
+    border-radius:21px 21px 0 0;
     background:linear-gradient(180deg,rgba(255,236,205,.07),rgba(255,236,205,0) 100%);}
-  .sheet-card.kb{padding-bottom:10px;max-height:calc(100% - 8px);overflow-y:auto;}
-  .sheet-head{position:relative;z-index:1;display:flex;align-items:center;gap:10px;
-    padding:12px 18px 10px;background:transparent;}
-  .sheet-head::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:1px;
+  .sheet-card.kb{padding-bottom:10px;max-height:calc(100% - 20px);overflow-y:auto;}
+  .sheet-head{position:relative;z-index:1;display:flex;align-items:center;gap:11px;
+    padding:13px 16px 11px;background:transparent;}
+  .sheet-head::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:1px;
     background:linear-gradient(90deg,rgba(235,206,158,0),rgba(235,206,158,.22) 50%,rgba(235,206,158,0));}
-  .sheet-orn{position:relative;width:26px;height:34px;flex:0 0 auto;object-fit:contain;
+  .sheet-orn{position:relative;width:30px;height:42px;flex:0 0 auto;object-fit:contain;
     filter:drop-shadow(0 4px 8px rgba(0,0,0,.50));}
   .sheet-head-txt{position:relative;min-width:0;flex:1 1 auto;}
-  .sheet-head h3{font-family:var(--sans);font-weight:600;font-size:15px;margin:0;line-height:1.3;
-    letter-spacing:.01em;color:#f7ecda;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .sheet-head p{margin:2px 0 0;font-size:11px;letter-spacing:.01em;color:rgba(246,234,212,.56);}
-  .sheet-close{position:relative;flex:0 0 auto;width:30px;height:30px;border-radius:50%;
-    border:1px solid rgba(235,206,158,.30);background:rgba(255,240,220,.06);font-size:14px;line-height:1;
-    color:rgba(247,236,218,.78);display:flex;align-items:center;justify-content:center;}
+  .sheet-head h3{font-family:var(--sans);font-weight:600;font-size:16.5px;margin:0;line-height:1.25;
+    letter-spacing:.005em;color:#f7ecda;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sheet-head p{margin:3px 0 0;font-size:11px;letter-spacing:.01em;color:rgba(246,234,212,.58);}
+  .sheet-close{position:relative;flex:0 0 auto;width:32px;height:32px;border-radius:50%;
+    border:1px solid rgba(235,206,158,.34);background:rgba(255,240,220,.05);font-size:15px;line-height:1;
+    color:rgba(247,236,218,.80);display:flex;align-items:center;justify-content:center;}
   .sheet-close:active{background:rgba(255,240,220,.12);}
-  .sheet-body{position:relative;z-index:1;padding:0 18px;}
+  .sheet-body{position:relative;z-index:1;padding:0 16px;}
 
   /* 회차 — 골드 헤어라인 한 줄, 진행 바 없이 숫자로만 */
   .sheet-round{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-    padding:7px 2px 6px;border-bottom:1px solid rgba(235,206,158,.16);}
-  .sheet-round-now{min-width:0;font-family:var(--sans);font-weight:500;font-size:13px;
-    letter-spacing:.01em;color:#f2e4c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    padding:9px 2px 8px;border-bottom:1px solid rgba(235,206,158,.16);}
+  .sheet-round-now{min-width:0;font-family:var(--sans);font-weight:600;font-size:14px;
+    letter-spacing:.005em;color:#f6ead6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sheet-round-all{flex:0 0 auto;font-size:11px;letter-spacing:.02em;color:rgba(235,206,158,.52);
     font-variant-numeric:tabular-nums;white-space:nowrap;}
 
-  /* 세 칸 — 박스 테두리 없이 골드 헤어라인 한 줄씩. 주제 없이 자유롭게 쓴다 */
-  .lines{position:relative;margin:1px 0 0;}
-  .line{position:relative;display:flex;align-items:center;width:100%;height:46px;min-height:46px;
-    padding:0 2px;border-radius:0;cursor:pointer;text-align:left;background:none;
+  /* 세 칸 — 왼쪽에 01.~03. 번호, 오른쪽은 자동 높이 조절되는 100자 입력칸 */
+  .lines{position:relative;margin:2px 0 0;}
+  .line{position:relative;display:flex;align-items:flex-start;gap:9px;width:100%;
+    padding:8px 2px 7px;border-radius:0;text-align:left;background:none;
     border-bottom:1px solid rgba(235,206,158,.14);
     transition:border-color .18s ease;}
   .line:last-child{border-bottom:0;}
-  .line .n{display:none;}
-  .line .lr{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;}
-  .line .t{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.4;letter-spacing:-.002em;color:#f7ecda;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .line.blank .t{color:rgba(247,236,218,.44);}
-  .line.editing{border-bottom-color:rgba(235,206,158,.60);}
-  .line-input{flex:1 1 auto;min-width:0;width:100%;border:0;background:transparent;outline:none;
-    font-family:var(--body);font-weight:400;font-size:14px;line-height:1.4;letter-spacing:-.002em;
-    color:#f7ecda;-webkit-text-fill-color:#f7ecda;caret-color:#e8d2aa;padding:0;
+  .line .n{display:block;flex:0 0 auto;min-width:21px;padding-top:1px;
+    font-family:var(--sans);font-weight:600;font-size:13.5px;line-height:1.5;
+    letter-spacing:.01em;color:rgba(241,226,196,.92);font-variant-numeric:tabular-nums;}
+  .line .lw{flex:1 1 auto;min-width:0;}
+  .line-ta{display:block;width:100%;border:0;background:transparent;outline:none;resize:none;
+    font-family:var(--body);font-weight:400;font-size:14px;line-height:1.5;letter-spacing:-.002em;
+    color:#f7ecda;-webkit-text-fill-color:#f7ecda;caret-color:#e8d2aa;padding:0;margin:0;
+    overflow:hidden;max-height:none;min-height:21px;
     -webkit-appearance:none;appearance:none;}
-  .line-input::placeholder{color:rgba(247,236,218,.44);-webkit-text-fill-color:rgba(247,236,218,.44);}
-  .line-count{flex:0 0 auto;font-size:9px;letter-spacing:.04em;color:rgba(235,206,158,.38);
-    font-variant-numeric:tabular-nums;}
-  /* 비워 두어도 된다는 한 줄 안내 */
-  .sheet-qnote{margin:9px 2px 0;font-size:10px;line-height:1.5;letter-spacing:.005em;
-    color:rgba(240,228,208,.42);word-break:keep-all;}
-  .sheet-card.kb .sheet-qnote{display:none;}
+  .line-ta::placeholder{color:rgba(247,236,218,.46);-webkit-text-fill-color:rgba(247,236,218,.46);}
+  .line-count{display:block;margin:2px 1px 0 0;text-align:right;font-size:8.5px;line-height:1.2;
+    letter-spacing:.05em;color:rgba(235,206,158,.36);font-variant-numeric:tabular-nums;}
+  .line-count:empty{display:none;}
+  .line.editing{border-bottom-color:rgba(235,206,158,.52);}
+  /* 감사 세 가지를 모두 적어야 한다는 안내 */
+  .sheet-qnote{display:flex;align-items:center;justify-content:center;gap:8px;
+    margin:12px 0 0;font-size:11.5px;line-height:1.6;letter-spacing:-.002em;
+    color:rgba(246,234,212,.80);text-align:left;word-break:keep-all;}
+  .sheet-qnote b{font-weight:700;color:#EFD3A0;}
+  .sheet-qnote svg{flex:0 0 auto;width:21px;height:21px;}
+  .sheet-card.kb .pick,.sheet-card.kb .sheet-qnote{display:none;}
   /* 오너먼트 고르기 — 시트 상단 가로 스크롤 */
   .pick{margin:11px 0 0;}
   .pick-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px;}
@@ -679,38 +684,33 @@
     color:rgba(235,206,158,.66);}
   .pick-name{font-family:var(--sans);font-size:11px;letter-spacing:.01em;color:#F2DDB6;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .pick-row{display:flex;gap:7px;margin-top:6px;padding:1px 2px 4px;overflow-x:auto;overflow-y:hidden;
-    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;}
+  .pick-row{display:flex;gap:2px;margin-top:7px;padding:1px 0 3px;overflow:visible;}
   .pick-row::-webkit-scrollbar{display:none;}
-  .pick-item{position:relative;flex:0 0 auto;width:40px;height:46px;border-radius:11px;
+  .pick-item{position:relative;flex:1 1 0;min-width:0;height:44px;border-radius:10px;
     display:flex;align-items:center;justify-content:center;
-    border:1px solid transparent;background:transparent;
+    border:1px solid transparent;background:transparent;padding:0;
     transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .12s ease;}
-  .pick-item img{width:25px;height:35px;object-fit:contain;pointer-events:none;
-    filter:drop-shadow(0 3px 5px rgba(0,0,0,.4));}
-  .pick-item:active{transform:scale(.96);}
-  .pick-item.sel{border-color:rgba(248,216,162,.55);background:rgba(255,240,220,.05);
-    box-shadow:0 0 12px rgba(230,180,110,.20);}
-  .pick-item .pick-check{position:absolute;right:-2px;top:-2px;width:13px;height:13px;border-radius:50%;
-    display:none;align-items:center;justify-content:center;font-size:8px;line-height:1;color:#3E1018;
+  .pick-item img{width:23px;height:33px;object-fit:contain;pointer-events:none;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.42));}
+  .pick-item:active{transform:scale(.94);}
+  .pick-item.sel{border-color:rgba(235,196,132,.72);background:rgba(255,240,220,.045);
+    box-shadow:0 0 10px rgba(230,180,110,.16);}
+  .pick-item .pick-check{position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;
+    display:none;align-items:center;justify-content:center;font-size:8.5px;line-height:1;color:#3E1018;
     box-shadow:0 1px 3px rgba(0,0,0,.45);
     background:radial-gradient(circle at 34% 28%,#FBEBC9,#DCB475 70%);}
   .pick-item.sel .pick-check{display:flex;}
-  .sheet-card.kb .pick{display:none;}
 
-  .sheet-foot{display:flex;align-items:center;gap:8px;margin-top:14px;}
-  .sheet-cancel{flex:0 0 auto;height:44px;padding:0 14px;border-radius:999px;border:0;background:none;
-    font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.02em;color:rgba(247,236,218,.60);}
-  .sheet-cancel:active{background:rgba(255,240,220,.07);}
-  .commit{flex:1 1 auto;height:44px;border-radius:999px;border:0;
+  .sheet-foot{display:flex;align-items:center;gap:8px;margin-top:13px;}
+  .commit{flex:1 1 auto;height:48px;border-radius:999px;border:0;
     background:linear-gradient(180deg,#EFD8AC 0%,#CBA76C 100%);
-    font-family:var(--sans);font-weight:600;font-size:14px;letter-spacing:.02em;color:#3A0D15;
+    font-family:var(--sans);font-weight:600;font-size:14.5px;letter-spacing:.01em;color:#3A0D15;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px -14px rgba(0,0,0,.90);}
-  .commit:disabled{opacity:.55;}
+  .commit:disabled{opacity:.62;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);}
   .sheet-err{font-size:11px;letter-spacing:.01em;color:#e6a6a0;text-align:center;padding-top:6px;}
   .sheet-err:empty{display:none;}
-  .sheet-note{margin:8px 2px 0;font-size:9.5px;line-height:1.6;letter-spacing:.005em;
-    text-align:center;color:rgba(235,206,158,.38);white-space:pre-line;word-break:keep-all;}
+  .sheet-note{margin:11px 2px 1px;font-size:11px;line-height:1.65;letter-spacing:-.002em;
+    text-align:center;color:rgba(240,226,204,.52);white-space:pre-line;word-break:keep-all;}
 
   /* ---------- LETTER ---------- */
   .modal{position:fixed;inset:0;z-index:105;display:none;align-items:center;justify-content:center;padding:18px;
@@ -1587,7 +1587,7 @@
     </div>
     <div class="sheet-body">
       <div class="sheet-round">
-        <span class="sheet-round-now" id="sheetRoundNow">1회차 · 감사 세 가지</span>
+        <span class="sheet-round-now" id="sheetRoundNow">1회차 · 감사 기록</span>
         <span class="sheet-round-all" id="sheetRoundAll">22회차까지</span>
       </div>
       <div class="pick" id="ornPick">
@@ -1595,14 +1595,19 @@
         <div class="pick-row" id="ornPickRow" role="listbox" aria-label="오너먼트 종류"></div>
       </div>
       <div class="lines" id="lineList"></div>
-      <p class="sheet-qnote" id="sheetQNote">한 칸만 적어도 오너먼트가 달려요.</p>
+      <p class="sheet-qnote" id="sheetQNote"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="2.6" y="9.4" width="18.8" height="11.4" rx="1.6" fill="#E3C48E" stroke="#B8913F" stroke-width="1"/>
+        <rect x="1.6" y="6.4" width="20.8" height="3.9" rx="1.2" fill="#F0D9A9" stroke="#B8913F" stroke-width="1"/>
+        <rect x="10.5" y="6.4" width="3" height="14.4" fill="#C9A257" stroke="#A87F2F" stroke-width=".8"/>
+        <path d="M12 6.2C9.4 6.2 7.6 5.2 7.6 3.9c0-1.1.9-1.9 2-1.9 1.9 0 2.4 2.6 2.4 4.2z" fill="#F0D9A9" stroke="#B8913F" stroke-width=".9" stroke-linejoin="round"/>
+        <path d="M12 6.2c2.6 0 4.4-1 4.4-2.3 0-1.1-.9-1.9-2-1.9-1.9 0-2.4 2.6-2.4 4.2z" fill="#F0D9A9" stroke="#B8913F" stroke-width=".9" stroke-linejoin="round"/>
+      </svg><span>감사 세 가지를 <b>모두 작성해야</b><br>트리에 오너먼트를 달 수 있어요!</span></p>
       <div class="sheet-foot">
-        <button type="button" class="sheet-cancel" id="sheetCancel">닫기</button>
-        <button type="button" class="commit" id="commitBtn">트리에 달기</button>
+        <button type="button" class="commit" id="commitBtn" disabled>트리에 오너먼트 달기</button>
       </div>
       <div class="sheet-err" id="sheetErr"></div>
-      <p class="sheet-note">감사는 꼭 특별한 일이 아니어도 괜찮아요.
-평범한 하루에도 미처 발견하지 못한 감사가 숨어 있으니까요.</p>
+      <p class="sheet-note">사소한 일도 좋아요.
+평범한 하루 속에서도 감사는 충분히 찾아져요.</p>
     </div>
   </div>
 </div>
@@ -1724,27 +1729,40 @@
   function roundNo(e) {
     return Math.min(SLOT_TOTAL, roundIndexOf(e) + 1);
   }
-  function roundTitle(n) { return roundNo_safe(n) + '회차 · 감사 세 가지'; }
+  function roundTitle(n) { return roundNo_safe(n) + '회차 · 감사 기록'; }
   function roundNo_safe(n) {
     var v = Number(n) || 1;
     return Math.max(1, Math.min(SLOT_TOTAL, v));
   }
 
+  /* 오너먼트 도감 — id는 이미 저장된 트리 기록에 그대로 쓰이므로 바꾸지 않는다.
+     새로 만든 11~14번이 고르기 줄의 3·7·8·9번 자리에 들어간다. */
   var ORN = [
-    { id: '01', name: '타탄 리본',    src: 'ornaments/01.png' },
-    { id: '02', name: '레드 벨벳 리본', src: 'ornaments/02.png' },
-    { id: '03', name: '깅엄 체크 볼',  src: 'ornaments/03.png' },
-    { id: '04', name: '레드 벨벳 볼',  src: 'ornaments/04.png' },
-    { id: '05', name: '골드 곰돌이',   src: 'ornaments/05.png' },
-    { id: '06', name: '흔들목마',     src: 'ornaments/06.png' },
-    { id: '07', name: '빈티지 드럼',   src: 'ornaments/07.png' },
-    { id: '08', name: '리본 도자기 볼', src: 'ornaments/08.png' },
-    { id: '09', name: '타탄 캔디케인',  src: 'ornaments/09.png' },
-    { id: '10', name: '골드 트럼펫',   src: 'ornaments/10.png' }
+    { id: '01', name: '타탄 리본',      src: 'ornaments/01.png' },
+    { id: '02', name: '벨벳 리본',      src: 'ornaments/02.png' },
+    { id: '03', name: '깅엄 체크 볼',    src: 'ornaments/03.png' },
+    { id: '04', name: '레드 벨벳 볼',    src: 'ornaments/04.png' },
+    { id: '05', name: '골드 곰돌이',     src: 'ornaments/05.png' },
+    { id: '06', name: '목마',          src: 'ornaments/06.png' },
+    { id: '07', name: '북',            src: 'ornaments/07.png' },
+    { id: '08', name: '리본 도자기 볼',  src: 'ornaments/08.png' },
+    { id: '09', name: '타탄 캔디케인',    src: 'ornaments/09.png' },
+    { id: '10', name: '골드 트럼펫',     src: 'ornaments/10.png' },
+    { id: '11', name: '금빛 입체 별',     src: 'ornaments/11.png' },
+    { id: '12', name: '자연 솔방울',       src: 'ornaments/12.png' },
+    { id: '13', name: '클래식 랜턴',       src: 'ornaments/13.png' },
+    { id: '14', name: '하얀 눈결정',       src: 'ornaments/14.png' }
   ];
+  /* 고르기 줄에 보이는 열 가지 순서 */
+  var PICK_IDS = ['01', '02', '11', '04', '06', '07', '12', '13', '14', '03'];
   function ornOf(id) {
     for (var i = 0; i < ORN.length; i++) if (ORN[i].id === id) return ORN[i];
     return ORN[0];
+  }
+  function pickList() {
+    var out = [];
+    for (var i = 0; i < PICK_IDS.length; i++) out.push(ornOf(PICK_IDS[i]));
+    return out;
   }
 
   /* 트리 위 22자리 (이미지 기준 %). 별 바로 아래부터 스커트 위까지 트리 실루엣을
@@ -2090,12 +2108,10 @@
   var bgm = $('bgm'), sfxOrn = $('sfxOrn'), sfxDoor = $('sfxDoor'), sfxComplete = $('sfxComplete');
   var bgmTarget = 0.42, bgmFade = null;
 
-  /* BGM 다섯 곡 — 한 곡이 끝나면 다음 곡으로 넘어가며 계속 돈다.
+  /* BGM 세 곡 — 한 곡이 끝나면 다음 곡으로 넘어가며 계속 돈다.
      (음량은 모두 -16.4~-16.8 LUFS로 맞춰 두어 곡이 바뀌어도 튀지 않는다) */
   var BGM_LIST = [
     'bgm-1-orgel.mp3',   /* 오르골 */
-    'bgm-2-carol.mp3',   /* 찬송 느낌 */
-    'bgm-3-piano.mp3',   /* 따뜻한 피아노 */
     'bgm-4-bell.mp3',    /* 벨 */
     'bgm-5-bell2.mp3'    /* 벨 2 */
   ];
@@ -3119,9 +3135,9 @@
 
   /* 세 칸은 주제 없이 자유 작성 — 칸마다 안내 문구만 다르게 */
   var FREE_PH = [
-    '오늘 감사했던 일을 자유롭게 적어 주세요',
-    '한 가지 더 적어 보세요 (선택)',
-    '마음에 남는 일이 있으면 더 적어 보세요 (선택)'
+    '오늘 감사했던 일을 적어 주세요.',
+    '두 번째 감사를 적어 주세요.',
+    '세 번째 감사를 적어 주세요.'
   ];
   function sheetPh(i) { return FREE_PH[i] || FREE_PH[0]; }
 
@@ -3160,7 +3176,7 @@
     var row = $('ornPickRow');
     if (!row || !sheetCtx) return;
     row.textContent = '';
-    ORN.forEach(function (o) {
+    pickList().forEach(function (o) {
       var b = d.createElement('button');
       b.type = 'button';
       b.className = 'pick-item' + (sheetCtx.orn === o.id ? ' sel' : '');
@@ -3207,6 +3223,9 @@
     paintPick();
   }
 
+  function filledLines() {
+    return sheetLines.filter(function (l) { return l && String(l.text || '').trim().length > 0; }).length;
+  }
   function paintCommit() {
     var btn = $('commitBtn');
     if (!sheetCtx) return;
@@ -3214,13 +3233,14 @@
       btn.textContent = '완료';
       btn.disabled = false;
     } else {
-      btn.textContent = '트리에 달기';
-      btn.disabled = sheetLines.filter(Boolean).length === 0;
+      btn.textContent = '트리에 오너먼트 달기';
+      /* 세 칸을 모두 채워야 달 수 있다 */
+      btn.disabled = filledLines() < LINES_MAX;
     }
   }
   function setDraft(i, text) {
     if (!sheetCtx) return;
-    text = String(text || '').replace(/[\r\n]+/g, ' ').replace(/\s+$/, '').slice(0, 200);
+    text = String(text || '').replace(/\s+$/, '').slice(0, 100);
     sheetLines[i] = text
       ? { id: (sheetLines[i] && sheetLines[i].id) || mkId('t'), text: text, createdAt: Date.now() }
       : null;
@@ -3238,11 +3258,10 @@
     paintCommit();
     paintSheetHead();
   }
-  function grabActive() {
-    if (activeLine < 0) return;
-    var inp = $('lineList').querySelector('.line-input');
-    if (inp) setDraft(activeLine, inp.value);
-    activeLine = -1;
+  function autosize(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = (ta.scrollHeight + 1) + 'px';
   }
   function paintLines() {
     var box = $('lineList');
@@ -3251,87 +3270,77 @@
       (function (idx) {
         var cur = sheetLines[idx];
         var row = d.createElement('div');
-        row.className = 'line' + (cur ? '' : ' blank') + (idx === activeLine ? ' editing' : '');
-        row.setAttribute('role', 'button');
-        row.setAttribute('tabindex', '0');
+        row.className = 'line' + (idx === activeLine ? ' editing' : '');
+        row.setAttribute('data-i', idx);
 
-        var lr = d.createElement('div');
-        lr.className = 'lr';
+        var n = d.createElement('span');
+        n.className = 'n';
+        n.textContent = (idx + 1 < 10 ? '0' : '') + (idx + 1) + '.';
+        row.appendChild(n);
 
-        if (idx === activeLine) {
-          var inp = d.createElement('input');
-          inp.type = 'text';
-          inp.className = 'line-input';
-          inp.maxLength = 200;
-          inp.value = cur ? cur.text : '';
-          inp.placeholder = sheetPh(idx);
-          inp.setAttribute('autocomplete', 'off');
-          inp.setAttribute('autocapitalize', 'off');
-          inp.setAttribute('spellcheck', 'false');
-          inp.setAttribute('enterkeyhint', 'done');
-          inp.setAttribute('aria-label', sheetPh(idx));
-          inp.addEventListener('input', function () {
-            var c = row.querySelector('.line-count');
-            if (c) c.textContent = inp.value.length + '/200';
-            /* 입력하는 순간에도 상태를 반영해 '트리에 달기'가 바로 켜지게 */
-            var v = inp.value.replace(/[\r\n]+/g, ' ').slice(0, 200);
-            if (v) {
-              sheetLines[idx] = {
-                id: (sheetLines[idx] && sheetLines[idx].id) || mkId('t'),
-                text: v,
-                createdAt: (sheetLines[idx] && sheetLines[idx].createdAt) || Date.now()
-              };
-            } else {
-              sheetLines[idx] = null;
-            }
-            var sub = $('sheetSub');
-            if (sub) sub.textContent = '오늘의 감사 3가지 · ' + sheetLines.filter(Boolean).length + ' / 3';
-            paintCommit();
-          });
-          inp.addEventListener('blur', function () { grabActive(); });
-          inp.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Enter') { ev.preventDefault(); grabActive(); paintLines(); }
-          });
-          lr.appendChild(inp);
-          var cnt = d.createElement('span');
-          cnt.className = 'line-count';
-          cnt.textContent = (cur && cur.text.length) ? cur.text.length + '/200' : '';
-          lr.appendChild(cnt);
-        } else {
-          var t = d.createElement('span');
-          t.className = 't';
-          t.textContent = cur ? cur.text : sheetPh(idx);
-          lr.appendChild(t);
-        }
-        row.appendChild(lr);
+        var wrap = d.createElement('div');
+        wrap.className = 'lw';
 
-        row.addEventListener('click', function () {
-          if (activeLine === idx) return;
-          grabActive();
-          startLine(idx);
-        });
-        row.addEventListener('keydown', function (ev) {
-          /* 입력칸 안에서 친 스페이스·엔터는 글자 입력이다 — 행이 가로채지 않는다 */
-          if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
-          if (ev.key === 'Enter' || ev.key === ' ') {
-            ev.preventDefault();
-            if (activeLine !== idx) { grabActive(); startLine(idx); }
+        /* 100자까지 — 띄어쓰기도 줄바꿈도 그대로 들어가고, 길면 칸이 저절로 늘어난다 */
+        var ta = d.createElement('textarea');
+        ta.className = 'line-ta';
+        ta.rows = 1;
+        ta.maxLength = 100;
+        ta.value = cur ? cur.text : '';
+        ta.placeholder = sheetPh(idx);
+        ta.setAttribute('autocomplete', 'off');
+        ta.setAttribute('autocapitalize', 'off');
+        ta.setAttribute('spellcheck', 'false');
+        ta.setAttribute('aria-label', '감사 ' + (idx + 1) + ' · ' + sheetPh(idx));
+        wrap.appendChild(ta);
+
+        var cnt = d.createElement('span');
+        cnt.className = 'line-count';
+        cnt.textContent = (cur && cur.text) ? cur.text.length + ' / 100' : '';
+        wrap.appendChild(cnt);
+
+        row.appendChild(wrap);
+
+        ta.addEventListener('input', function () {
+          if (ta.value.length > 100) ta.value = ta.value.slice(0, 100);
+          var v = ta.value.replace(/\s+$/, '');
+          if (v) {
+            sheetLines[idx] = {
+              id: (sheetLines[idx] && sheetLines[idx].id) || mkId('t'),
+              text: v,
+              createdAt: (sheetLines[idx] && sheetLines[idx].createdAt) || Date.now()
+            };
+          } else {
+            sheetLines[idx] = null;
           }
+          cnt.textContent = ta.value.length ? ta.value.length + ' / 100' : '';
+          var sub = $('sheetSub');
+          if (sub) sub.textContent = '오늘의 감사 3가지 · ' + filledLines() + ' / 3';
+          autosize(ta);
+          paintCommit();
+        });
+        ta.addEventListener('focus', function () {
+          activeLine = idx;
+          row.classList.add('editing');
+          setTimeout(function () { autosize(ta); fitKeyboard(); }, 60);
+        });
+        ta.addEventListener('blur', function () {
+          row.classList.remove('editing');
         });
         box.appendChild(row);
       })(i);
     }
+    var tas = box.querySelectorAll('.line-ta');
+    for (var k = 0; k < tas.length; k++) autosize(tas[k]);
   }
   function startLine(i) {
     if (!sheetCtx) return;
-    if (activeLine === i) return;
     activeLine = i;
-    paintLines();
-    var inp = $('lineList').querySelector('.line-input');
-    if (inp) {
-      try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
-      setTimeout(fitKeyboard, 60);
-    }
+    var tas = $('lineList').querySelectorAll('.line-ta');
+    var ta = tas[i];
+    if (!ta) return;
+    try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    setTimeout(function () { autosize(ta); fitKeyboard(); }, 60);
   }
   function finishSheet() {
     sheet.classList.remove('open');
@@ -3385,7 +3394,7 @@
   function commitNew() {
     if (!sheetCtx) return;
     var lines = sheetLines.filter(Boolean).map(cp);
-    if (!lines.length) { finishSheet(); return; }
+    if (lines.length < LINES_MAX) { $('sheetErr').textContent = '감사 세 가지를 모두 적어 주세요.'; return; }
     var e = {
       id: mkId('o'),
       slot: -1,
@@ -3419,19 +3428,17 @@
   }
   function closeSheet(cancel) {
     if (cancel && sheetCtx && !sheetCtx.entryId) {
-      grabActive();
-      if (sheetLines.filter(Boolean).length) { commitNew(); return; }
+      if (filledLines() >= LINES_MAX) { commitNew(); return; }
+      if (filledLines() > 0) toast('감사 세 가지를 모두 적어야 오너먼트를 달 수 있어요');
     }
     finishSheet();
     paintTrayHint();
   }
   $('sheetClose').addEventListener('click', function () { closeSheet(true); });
-  $('sheetCancel').addEventListener('click', function () { closeSheet(true); });
   $('commitBtn').addEventListener('click', function () {
     if (!sheetCtx) return;
-    grabActive();
     if (sheetCtx.entryId) { closeSheet(false); return; }
-    if (!sheetLines.filter(Boolean).length) { $('sheetErr').textContent = '한 줄이라도 적어 주세요.'; return; }
+    if (filledLines() < LINES_MAX) { $('sheetErr').textContent = '감사 세 가지를 모두 적어 주세요.'; return; }
     commitNew();
   });
 
@@ -3442,7 +3449,7 @@
     var full = ornamentCount() >= SLOT_TOTAL;
     var t = todayOrn();
     var closed = !!t || full;
-    ORN.forEach(function (o) {
+    pickList().forEach(function (o) {
       var b = d.createElement('button');
       b.type = 'button';
       b.className = 'chip' + (selectedType === o.id ? ' sel' : '') + (closed ? ' used' : '');
