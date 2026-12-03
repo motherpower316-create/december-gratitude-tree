@@ -255,12 +255,12 @@
   .orn img{height:calc(var(--unit,700px) * var(--k,.047));width:auto;max-width:none;}
   /* 오너먼트 자체의 명암 — 왼쪽 위는 밝고 가장자리는 어둡게 덮어 둥근 입체로 보이게 */
   .orn .shade{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;
-    background:radial-gradient(ellipse 54% 46% at 34% 24%,rgba(255,250,238,.50) 0%,
-      rgba(255,244,220,.18) 30%,rgba(0,0,0,0) 52%,rgba(0,0,0,.18) 74%,rgba(0,0,0,.46) 100%);
+    background:radial-gradient(ellipse 52% 44% at 33% 23%,rgba(255,252,244,.30) 0%,
+      rgba(255,248,232,.10) 28%,rgba(0,0,0,0) 50%,rgba(0,0,0,.22) 74%,rgba(0,0,0,.52) 100%);
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
     -webkit-mask-size:100% 100%;mask-size:100% 100%;
     -webkit-mask-position:center;mask-position:center;
-    mix-blend-mode:overlay;opacity:.62;}
+    mix-blend-mode:overlay;opacity:.55;}
   .orn .lit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     mix-blend-mode:screen;opacity:.40;
     filter:sepia(.55) saturate(1.6) brightness(.92);
@@ -326,6 +326,25 @@
   /* 산타 영상 자리 — santa.mp4 가 생기면 이 레이어에 재생된다 */
   .santa-layer{position:fixed;inset:0;z-index:78;width:100%;height:100%;object-fit:cover;
     opacity:0;pointer-events:none;transition:opacity .6s ease;background:transparent;}
+  /* 산타 할아버지가 내미는 봉투 위에 떠오르는 선물 받기 버튼 (딥 버건디 + 샴페인 골드) */
+  .santa-gift{position:fixed;left:51%;top:69%;z-index:88;display:none;align-items:center;gap:7px;
+    padding:13px 21px;border-radius:999px;transform:translate(-50%,-50%) scale(.94);opacity:0;
+    font-family:var(--sans);font-weight:600;font-size:14.5px;line-height:1;letter-spacing:.02em;
+    color:#FFF6E2;white-space:nowrap;
+    background:linear-gradient(180deg,rgba(112,21,34,.97) 0%,rgba(56,9,16,.97) 100%);
+    border:1px solid rgba(244,212,160,.90);
+    box-shadow:0 0 0 1px rgba(255,228,178,.14),inset 0 1px 0 rgba(255,244,218,.20),
+      0 12px 26px rgba(0,0,0,.55),0 0 26px rgba(224,164,96,.42);}
+  .santa-gift .sg-ico{font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5));}
+  .santa-gift.show{display:inline-flex;animation:giftIn .45s cubic-bezier(.2,.9,.3,1) forwards,
+    giftGlow 2.6s ease-in-out .9s infinite;}
+  .santa-gift:active{background:linear-gradient(180deg,rgba(126,26,40,.99) 0%,rgba(68,12,20,.99) 100%);}
+  @keyframes giftIn{from{opacity:0;transform:translate(-50%,-50%) scale(.9);}
+    to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+  @keyframes giftGlow{0%,100%{box-shadow:0 0 0 1px rgba(255,228,178,.14),inset 0 1px 0 rgba(255,244,218,.20),
+      0 12px 26px rgba(0,0,0,.55),0 0 22px rgba(224,164,96,.38);}
+    50%{box-shadow:0 0 0 1px rgba(255,238,200,.30),inset 0 1px 0 rgba(255,246,224,.26),
+      0 12px 26px rgba(0,0,0,.55),0 0 34px rgba(244,196,130,.62);}}
   .santa-layer.play{opacity:1;}
   @media (prefers-reduced-motion:reduce){.topper.play{animation-duration:.01ms;}.santa-layer{transition:none;}}
   .finale{position:absolute;inset:0;pointer-events:none;opacity:0;
@@ -841,6 +860,10 @@
       width:min(93vw,calc(var(--card-h) * 0.47403),400px);max-height:var(--card-h);}
   }
   .done.open.show-letter .done-letter{opacity:1;transform:translateY(0) scale(1);}
+  /* 산타 할아버지가 내민 봉투 자리(화면 51%, 69%)에서 편지가 펼쳐지도록 시작점을 옮긴다 */
+  .done.from-santa .done-env{top:69%;}
+  .done.from-santa .done-letter{transform-origin:50% calc(50% + 158px);
+    transform:translateY(132px) scale(.66,.82);}
   @supports (container-type:inline-size){ .done-letter{container-type:inline-size;--u:calc(100cqw / 356);} }
   .lt-card,.lt-inner,.lt-sprig{--u:1px;}
 
@@ -1599,6 +1622,9 @@
 <div class="toast" id="toast"></div>
 
 <!-- ================= SANTA LAYER (santa.mp4가 생기면 여기서 재생된다) ================= -->
+<button type="button" class="santa-gift" id="santaGift" aria-label="선물 받기">
+  <span class="sg-ico" aria-hidden="true">🎁</span><span class="sg-txt">선물 받기</span>
+</button>
 <video class="santa-layer" id="santaLayer" muted playsinline preload="none" aria-hidden="true">
   <source src="santa.mp4" type="video/mp4">
 </video>
@@ -2659,10 +2685,44 @@
       v.load();
     } catch (e) {}
   }
-  function onSantaEnd() {
+  /* -------- 산타 할아버지가 내미는 봉투 → '선물 받기' → 편지 -------- */
+  var santaGift = $('santaGift');
+  function placeGift() {
+    if (!santaGift) return;
+    var v = $('santaLayer');
+    var W = window.innerWidth, H = window.innerHeight;
+    var vw = (v && v.videoWidth) || 720, vh = (v && v.videoHeight) || 1280;
+    /* 영상은 object-fit:cover — 봉투(x 51%, y 69%)와 같은 자리에 버튼을 얹는다 */
+    var sc = Math.max(W / vw, H / vh);
+    var dw = vw * sc, dh = vh * sc;
+    var ox = (W - dw) / 2, oy = (H - dh) / 2;
+    santaGift.style.left = Math.round(ox + 0.51 * dw) + 'px';
+    santaGift.style.top = Math.round(oy + 0.69 * dh) + 'px';
+  }
+  function showGift() {
+    if (!santaGift || doneSeen()) return;
+    placeGift();
+    santaGift.classList.add('show');
+  }
+  function hideGift() {
+    if (santaGift) santaGift.classList.remove('show');
+  }
+  if (santaGift) santaGift.addEventListener('click', function () {
+    hideGift();
     var v = $('santaLayer');
     if (v) v.classList.remove('play');
-    if (!doneSeen()) setTimeout(showDone, 420);
+    var dn = $('done');
+    if (dn) dn.classList.add('from-santa');
+    showDone();
+  });
+  window.addEventListener('resize', function () {
+    if (santaGift && santaGift.classList.contains('show')) placeGift();
+  });
+
+  /* 영상이 끝나면 마지막 장면(봉투를 내미는 산타) 위에 선물 받기 버튼만 띄운다.
+     편지는 사용자가 버튼을 눌렀을 때 펼쳐진다. */
+  function onSantaEnd() {
+    if (!doneSeen()) setTimeout(showGift, 320);
   }
   function playSanta() {
     var v = $('santaLayer');
@@ -2672,9 +2732,9 @@
     try { v.currentTime = 0; } catch (e) {}
     var p = v.play && v.play();
     if (p && p.catch) p.catch(function () {
-      /* 영상이 안 열리면 산타는 건너뛰고 편지로 */
+      /* 영상이 안 열리면 산타는 건너뛰고 선물 받기 버튼만 띄운다 */
       v.classList.remove('play');
-      if (!doneSeen()) setTimeout(showDone, 600);
+      if (!doneSeen()) setTimeout(showGift, 600);
     });
   }
 
@@ -2700,6 +2760,7 @@
   function hideDone() {
     var el = $('done');
     if (!el) return;
+    hideGift();
     el.classList.remove('open');
     el.classList.remove('show-letter');
     el.setAttribute('aria-hidden', 'true');
@@ -3349,8 +3410,8 @@
     if (isFinal) {
       setTimeout(finale, 900);
       if (!doneSeen()) prepareSanta();
-      /* 영상이 끝나면 편지(onSantaEnd). 영상이 안 떠도 편지는 뜨도록 마지막 안전장치 */
-      if (!doneSeen()) setTimeout(function () { if (!doneSeen()) showDone(); }, 900 + 1300 + 6200);
+      /* 영상이 끝나면 선물 받기 버튼(onSantaEnd). 영상이 안 떠도 버튼은 뜨도록 안전장치 */
+      if (!doneSeen()) setTimeout(function () { if (!doneSeen()) showGift(); }, 900 + 1300 + 6200);
     } else {
       toast('오너먼트가 트리에 달렸어요');
       if (!inviteSeen()) setTimeout(function () { openInvite('first'); }, 1500);
