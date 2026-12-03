@@ -2216,8 +2216,9 @@
     w *= zoom; h *= zoom;
     scene.style.width = w + 'px';
     scene.style.height = h + 'px';
-    scene.style.left = (rw / 2 - w * fx) + 'px';
-    scene.style.top = (rh / 2 - h * fy) + 'px';
+    /* 화면을 항상 꽉 덮게 — 가장자리에 배경색(어두운 틈)이 1px도 비치지 않는다 */
+    scene.style.left = Math.min(0, Math.max(rw - w, rw / 2 - w * fx)) + 'px';
+    scene.style.top = Math.min(0, Math.max(rh - h, rh / 2 - h * fy)) + 'px';
     scene.style.setProperty('--unit', h + 'px');
   }
   function layout() {
