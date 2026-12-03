@@ -37,18 +37,19 @@
   img{display:block;}
 
   /* ================= INTRO ================= */
-  .intro{position:fixed;inset:0;z-index:90;background:#05060a;opacity:1;transition:opacity .95s ease;}
+  /* 인트로 — 어떤 순간에도 검정이 비치지 않도록 배경은 문 안 거실 톤 */
+  .intro{position:fixed;inset:0;z-index:90;background:#4a3423;opacity:1;transition:opacity .62s ease;}
   .intro.gone{opacity:0;pointer-events:none;}
-  .intro-scene{position:absolute;overflow:hidden;background:#05060a;}
-  .intro-room-wrap{position:absolute;inset:0;transform:scale(1.10);transform-origin:52% 52%;
-    transition:transform 1.9s cubic-bezier(.22,.7,.3,1);}
-  .intro.open .intro-room-wrap{transform:scale(1);}
+  /* 문 뒤에는 이미 거실이 '페이지와 똑같은 크기·위치'로 깔려 있다 → 페이드 순간에도 틈이 없다 */
+  .intro-fill{position:absolute;overflow:hidden;background:#4a3423;}
   .intro-room{width:100%;height:100%;object-fit:cover;}
+  .intro-scene{position:absolute;overflow:hidden;}
   .door-stage{position:absolute;inset:0;perspective:1500px;perspective-origin:46% 50%;}
   .door{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
     transform-origin:left center;transform:rotateY(0deg);backface-visibility:hidden;
     will-change:transform;}
-  .intro.open .door{animation:doorSwing 1.3s cubic-bezier(.38,.02,.22,1) forwards;}
+  /* 영상이 못 뜰 때만 CSS로 문이 열린다 */
+  .intro.swing .door{animation:doorSwing 1.15s cubic-bezier(.38,.02,.22,1) forwards;}
   @keyframes doorSwing{
     0%{transform:rotateY(0deg);}
     58%{transform:rotateY(88deg);}
@@ -60,22 +61,10 @@
     opacity:0;transition:opacity .22s linear;will-change:opacity;}
   .intro.video-on .intro-video{opacity:1;}
   .intro.video-on .door{visibility:hidden;}
-  /* 문에도 아침 톤 — 따뜻한 빛을 살짝 얹는다 */
-  .intro-scene::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
-    background:linear-gradient(160deg,rgba(255,226,178,.24) 0%,rgba(255,208,150,.12) 46%,rgba(255,196,130,.05) 100%);
-    mix-blend-mode:screen;}
-  .door-cast{position:absolute;inset:0;pointer-events:none;opacity:0;
-    background:linear-gradient(90deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.35) 18%,rgba(0,0,0,0) 42%);
-    transition:opacity .9s ease .35s;}
-  .intro.open .door-cast{opacity:1;}
-  .spill{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;
-    background:radial-gradient(46% 40% at 6% 52%, rgba(255,186,104,.55) 0%, rgba(255,160,80,.18) 40%, rgba(255,140,60,0) 72%);
-    transition:opacity 1.4s ease .4s;}
-  .intro.open .spill{opacity:.85;}
   .intro-hint{
     position:absolute;left:0;right:0;top:60%;transform:translateY(-50%);
     padding:0 30px;text-align:center;color:rgba(255,246,232,.88);
-    transition:opacity .5s ease;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.95);
+    transition:opacity .5s ease;pointer-events:none;text-shadow:0 2px 12px rgba(52,26,8,.55);
   }
   .intro.open .intro-hint{opacity:0;}
   .intro-hint .en{display:block;font-family:var(--sans);font-style:normal;font-weight:500;font-size:9.5px;
@@ -88,7 +77,7 @@
 
   /* ================= PAGE ================= */
   .wrap{width:100%;}
-  .room{position:relative;width:100%;height:100vh;height:100svh;height:100dvh;overflow:hidden;background:#05060a;}
+  .room{position:relative;width:100%;height:100vh;height:100svh;height:100dvh;overflow:hidden;background:#2a1d16;}
   .scene{position:absolute;overflow:visible;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
   .scene img{-webkit-user-drag:none;user-drag:none;}
   .scene-img{width:100%;height:100%;object-fit:cover;}
@@ -378,10 +367,10 @@
   @keyframes sparkleTwinkle{0%{opacity:0;transform:scale(.9);}20%{opacity:1;}60%{opacity:.7;}100%{opacity:0;transform:scale(1.04);}}
 
   /* ---------- HUD ---------- */
-  .hud{position:absolute;left:0;right:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .9s ease;}
+  .hud{position:absolute;left:0;right:0;pointer-events:none;z-index:8;opacity:0;transition:opacity 1.2s ease;}
   body.entered .hud{opacity:1;}
   /* 밝은 거실 위에서도 흰 글씨가 읽히게 — 위쪽만 살짝 딥 버건디 그늘 (hud-top 배경이 맡는다) */  .hud-top{top:0;padding:calc(14px + env(safe-area-inset-top)) 20px 0;
-    background:linear-gradient(180deg,rgba(26,8,12,.74) 0%,rgba(26,8,12,.42) 52%,rgba(26,8,12,0) 100%);}
+    background:linear-gradient(180deg,rgba(26,8,12,.68) 0%,rgba(26,8,12,.30) 52%,rgba(26,8,12,0) 96%);}
   .hud-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;row-gap:6px;}
   .hud-actions{display:flex;align-items:center;gap:6px;}
   .hud-date{font-family:var(--sans);font-style:normal;font-weight:400;font-size:10px;letter-spacing:.26em;
@@ -465,9 +454,9 @@
   .tg-day.end b{color:rgba(246,228,190,.62);}
 
   /* ---------- TRAY: 벨벳 위에 놓인 오너먼트 ---------- */
-  .tray{position:absolute;left:0;right:0;bottom:0;z-index:9;opacity:0;transition:opacity .9s ease;
+  .tray{position:absolute;left:0;right:0;bottom:0;z-index:9;opacity:0;transition:opacity 1.2s ease;
     padding:0 0 calc(6px + env(safe-area-inset-bottom));
-    background:linear-gradient(180deg,rgba(9,8,10,0) 0%,rgba(10,8,10,.40) 16%,rgba(12,9,10,.86) 50%,rgba(14,10,11,.96) 100%);}
+    background:linear-gradient(180deg,rgba(9,8,10,0) 0%,rgba(10,8,10,.30) 16%,rgba(12,9,10,.74) 50%,rgba(14,10,11,.90) 100%);}
   body.entered .tray{opacity:1;}
   /* 산타가 걸어 들어오는 동안 페더로 왼쪽이 비칠 때 트리 화면 글자가 새어 보이지 않게 HUD를 걷는다 */
   body.entered.santa-on .hud,body.entered.santa-on .tray{opacity:0;transition:opacity .3s ease;}
@@ -992,7 +981,7 @@
   .intro-guide{position:absolute;inset:0;z-index:5;
     display:flex;align-items:center;justify-content:center;
     padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 12px);
-    background:radial-gradient(122% 80% at 50% 46%,rgba(4,4,8,.04) 0%,rgba(4,4,8,.38) 100%);
+    background:radial-gradient(122% 80% at 50% 46%,rgba(24,12,6,.02) 0%,rgba(24,12,6,.30) 100%);
     opacity:1;transition:opacity .62s ease;}
   .intro:not(.guide-on) .intro-guide{opacity:0;pointer-events:none;}
 
@@ -1351,17 +1340,13 @@
 
 <!-- ================= INTRO ================= -->
 <div class="intro guide-on" id="intro">
+  <div class="intro-fill" id="introFill"><img class="intro-room" src="room.jpg" alt="" /></div>
   <div class="intro-scene" id="introScene">
-    <div class="intro-room-wrap" id="introRoomWrap">
-      <img class="intro-room" src="room.jpg" alt="" />
-    </div>
     <div class="door-stage">
       <img class="door" id="doorImg" src="door.jpg" alt="눈 내리는 아침, 닫힌 나무 문" />
       <video class="intro-video" id="introVideo" src="intro.mp4" poster="door.jpg"
         muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
     </div>
-    <div class="door-cast"></div>
-    <div class="spill"></div>
     <div class="intro-hint" id="introHint">
       <span class="en">December Gratitude</span>
       <span class="intro-name-block" id="introNameBlock">
@@ -2237,6 +2222,8 @@
   }
   function layout() {
     fitScene($('room'), $('scene'), ROOM_ZOOM, ROOM_FX, ROOM_FY);
+    /* 문 뒤 거실도 페이지와 똑같은 화면으로 맞춘다 (전환 순간 픽셀이 일치) */
+    fitScene($('intro'), $('introFill'), ROOM_ZOOM, ROOM_FX, ROOM_FY);
     fitScene($('intro'), $('introScene'), INTRO_ZOOM, INTRO_FX, INTRO_FY);
   }
   window.addEventListener('resize', layout);
@@ -2347,16 +2334,22 @@
   var introVideo = $('introVideo');
   var introDone = false;
 
-  function finishIntro(enteredAt, goneAt, hideAt) {
+  /* 인트로 종료: 페이드는 0.62초, 화면에서 빼는 건 페이드가 끝난 뒤.
+     들어오는 순간 HUD도 같이 밝아져서 밝기 변화가 갑자기 보이지 않는다. */
+  var INTRO_FADE_MS = 620;
+  function finishIntro(goneAt, hideAt) {
     if (introDone) return;
     introDone = true;
-    setTimeout(function () { d.body.classList.add('entered'); }, enteredAt);
-    setTimeout(function () { intro.classList.add('gone'); }, goneAt);
+    setTimeout(function () {
+      d.body.classList.add('entered');
+      intro.classList.add('gone');
+    }, goneAt);
     setTimeout(function () {
       intro.style.display = 'none';
-      intro.classList.remove('video-on');
+      intro.classList.remove('video-on', 'swing');
       d.documentElement.classList.remove('locked');
       d.body.classList.remove('locked');
+      if (introVideo) { try { introVideo.pause(); } catch (e) {} }
       layout();
       revealGifts(true);
     }, hideAt);
@@ -2370,30 +2363,58 @@
     var pref = null;
     try { pref = localStorage.getItem(KEY_MUSIC); } catch (e) {}
     if (pref !== 'off') startBgm();
-    intro.classList.add('open');
-    var played = false;
+    intro.classList.add('open');            // 안내 문구만 먼저 사라진다
+    var played = false, settled = false;
+
+    /* 영상이 끝나면(마지막 프레임 = 거실 페이지와 같은 화면) 그대로 페이드아웃 */
+    var videoEnded = function () {
+      if (settled || introDone) return;
+      settled = true;
+      finishIntro(0, INTRO_FADE_MS + 120);
+    };
+
+    /* 영상 첫 프레임이 실제로 그려진 뒤에야 문 사진을 숨긴다 (검은 깜박임 방지) */
     var useVideo = function () {
-      if (introDone) return;
+      if (settled || introDone) return;
       played = true;
+      intro.classList.remove('swing');
       intro.classList.add('video-on');
-      finishIntro(2400, 2820, 3550);
     };
+    var waitFirstFrame = function () {
+      if (played || settled || introDone) return;
+      if (introVideo.requestVideoFrameCallback) {
+        introVideo.requestVideoFrameCallback(function () {
+          requestAnimationFrame(useVideo);
+        });
+      } else {
+        setTimeout(useVideo, 80);
+      }
+      setTimeout(function () { if (!played) useVideo(); }, 420);   // 백스톱
+    };
+
+    /* 영상이 안 뜨면 문 사진이 스스로 열린다 — 그 뒤 바로 거실로 */
     var fallback = function () {
+      if (settled || introDone) return;
+      settled = true;
       intro.classList.remove('video-on');
-      finishIntro(1250, 2050, 2950);
+      intro.classList.add('swing');
+      finishIntro(1150, 1150 + INTRO_FADE_MS + 120);
     };
+
     if (introVideo && introVideo.play) {
+      introVideo.addEventListener('ended', videoEnded);
+      introVideo.addEventListener('timeupdate', function () {
+        if (introVideo.duration && introVideo.currentTime >= introVideo.duration - 0.08) videoEnded();
+      });
       introVideo.addEventListener('error', function () { if (!played) fallback(); });
       try {
         introVideo.muted = true;
         introVideo.currentTime = 0;
         var pr = introVideo.play();
-        if (pr && pr.then) {
-          pr.then(useVideo)["catch"](fallback);
-        } else {
-          useVideo();
-        }
-        setTimeout(function () { if (!played) fallback(); }, 1500);
+        if (pr && pr.then) pr.then(waitFirstFrame)["catch"](fallback);
+        else waitFirstFrame();
+        setTimeout(function () { if (!played) fallback(); }, 1200);
+        setTimeout(videoEnded, 5200);          // 영상이 도중에 멈춰도 갇히지 않게
       } catch (e) { fallback(); }
     } else {
       fallback();
@@ -2456,7 +2477,7 @@
     introDone = false;
     introReplay = true;
     intro.style.display = '';
-    intro.classList.remove('gone', 'open', 'video-on');
+    intro.classList.remove('gone', 'open', 'video-on', 'swing');
     if (introVideo) { try { introVideo.pause(); introVideo.currentTime = 0; } catch (e) {} }
     d.documentElement.classList.add('locked');
     d.body.classList.add('locked');
