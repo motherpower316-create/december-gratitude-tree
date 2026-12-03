@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: december-gratitude-tree
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      # 무료 플랜은 영구 디스크가 없어서, 다시 배포하거나 서버가 잠들었다 깨면
+      # 지금까지 쌓인 감사가 사라집니다. 오래 보관하려면 유료 플랜으로 바꾸고
+      # 아래 DATA_DIR과 disk 설정의 주석을 풀어 주세요.
+      # - key: DATA_DIR
+      #   value: /var/data
+    # disk:
+    #   name: gratitude-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

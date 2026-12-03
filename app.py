@@ -1,0 +1,550 @@
+"""12월의 감사 트리 — 여러 사람이 함께 쓰는 방의 백엔드.
+
+Flask + 표준 라이브러리(sqlite3)만 쓴다. 이 앱은 곧 공유되므로 /workspace 파일,
+계정 명령(gog, slack ...), 외부 경로를 절대 건드리지 않는다. 데이터는 DATA_DIR
+안의 SQLite 파일 하나에만 둔다.
+
+방 하나 = 사람 한 명(X-User). 방 안의 오너먼트 하나에 감사 1~3줄이 매달린다.
+"""
+
+import os
+import sqlite3
+import time
+
+from flask import Flask, jsonify, request, send_from_directory
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# static_folder=None: /static 대신 아래의 파일 서빙 라우트 하나로 모두 내보낸다.
+app = Flask(__name__, static_folder=None)
+
+# 웹으로 내보내도 되는 정적 파일 확장자(같은 폴더 안의 파일만).
+ASSET_EXT = {
+    ".html",
+    ".css",
+    ".js",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".svg",
+    ".ico",
+    ".m4a",
+    ".mp3",
+    ".wav",
+    ".ogg",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".otf",
+    ".mp4",
+}
+
+MAX_ORN = 500
+MAX_LINES = 3
+MAX_TEXT = 200
+MAX_Q = 60
+MAX_TITLE = 24
+SLOT_TOTAL = 22
+MAX_ROOMS = 50
+
+
+# ---------------------------------------------------------------- storage
+def _path():
+    # Render/Railway 같은 호스팅에서는 DATA_DIR에 영구 디스크 경로를 넣는다.
+    d = os.environ.get("DATA_DIR") or BASE_DIR
+    try:
+        os.makedirs(d, exist_ok=True)
+    except Exception:
+        pass
+    return os.path.join(d, "gratitude.sqlite3")
+
+
+SCHEMA_VERSION = 2
+
+
+def _db():
+    con = sqlite3.connect(_path(), timeout=8)
+    con.execute("PRAGMA busy_timeout = 8000")
+    _schema(con)
+    return con
+
+
+def _tables(con):
+    return {
+        r[0]
+        for r in con.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        ).fetchall()
+    }
+
+
+def _cols(con, table):
+    return [r[1] for r in con.execute("PRAGMA table_info(%s)" % table).fetchall()]
+
+
+def _schema(con):
+    """방을 모임(group)별로 나누는 구조로 맞준다.
+
+    옛 DB(group_id가 없는 구조)는 모든 방을 group_id = '' 인 '기본 모임'으로 옮긴다.
+    """
+    ver = con.execute("PRAGMA user_version").fetchone()[0]
+    if ver >= SCHEMA_VERSION:
+        return
+
+    names = _tables(con)
+    legacy = "rooms" in names and "group_id" not in _cols(con, "rooms")
+
+    if legacy:
+        for t in ("rooms", "ornaments", "lines"):
+            if t in names:
+                con.execute("ALTER TABLE %s RENAME TO %s_old" % (t, t))
+        try:
+            con.execute("DROP INDEX IF EXISTS ornaments_by_user")
+        except Exception:
+            pass
+
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS rooms ("
+        " user_id TEXT NOT NULL,"
+        " group_id TEXT NOT NULL DEFAULT '',"
+        " title TEXT NOT NULL DEFAULT '',"
+        " updated_at INTEGER NOT NULL DEFAULT 0,"
+        " PRIMARY KEY (user_id, group_id))"
+    )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS ornaments ("
+        " user_id TEXT NOT NULL,"
+        " group_id TEXT NOT NULL DEFAULT '',"
+        " orn_id TEXT NOT NULL,"
+        " pos INTEGER NOT NULL DEFAULT 0,"
+        " slot INTEGER,"
+        " orn TEXT NOT NULL DEFAULT '',"
+        " created_at INTEGER NOT NULL DEFAULT 0,"
+        " PRIMARY KEY (user_id, group_id, orn_id))"
+    )
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS lines ("
+        " user_id TEXT NOT NULL,"
+        " group_id TEXT NOT NULL DEFAULT '',"
+        " orn_id TEXT NOT NULL,"
+        " pos INTEGER NOT NULL DEFAULT 0,"
+        " line_id TEXT NOT NULL,"
+        " text TEXT NOT NULL,"
+        " q TEXT NOT NULL DEFAULT '',"
+        " created_at INTEGER NOT NULL DEFAULT 0,"
+        " PRIMARY KEY (user_id, group_id, orn_id, line_id))"
+    )
+    con.execute(
+        "CREATE INDEX IF NOT EXISTS ornaments_by_group ON ornaments (group_id, user_id, pos)"
+    )
+    con.execute(
+        "CREATE INDEX IF NOT EXISTS rooms_by_group ON rooms (group_id, updated_at)"
+    )
+
+    if legacy:
+        _carry_over(con)
+
+    con.execute("PRAGMA user_version = %d" % SCHEMA_VERSION)
+    con.commit()
+
+
+def _carry_over(con):
+    """옛 테이블의 방·오너먼트·감사 줄을 기본 모임으로 그대로 가져온다."""
+    names = _tables(con)
+    if "rooms_old" in names:
+        con.execute(
+            "INSERT OR IGNORE INTO rooms (user_id, group_id, title, updated_at)"
+            " SELECT user_id, '', title, updated_at FROM rooms_old"
+        )
+        con.execute("DROP TABLE rooms_old")
+    if "ornaments_old" in names:
+        con.execute(
+            "INSERT OR IGNORE INTO ornaments"
+            " (user_id, group_id, orn_id, pos, slot, orn, created_at)"
+            " SELECT user_id, '', orn_id, pos, slot, orn, created_at FROM ornaments_old"
+        )
+        con.execute("DROP TABLE ornaments_old")
+    if "lines_old" in names:
+        old_cols = _cols(con, "lines_old")
+        q = "q" if "q" in old_cols else "''"
+        con.execute(
+            "INSERT OR IGNORE INTO lines"
+            " (user_id, group_id, orn_id, pos, line_id, text, q, created_at)"
+            " SELECT user_id, '', orn_id, pos, line_id, text, %s, created_at"
+            " FROM lines_old" % q
+        )
+        con.execute("DROP TABLE lines_old")
+
+
+def _user():
+    """방 주인. 피클 앱 안에서는 X-User, 일반 웹 브라우저에서는 X-Web-User."""
+    for key in ("X-User", "X-Web-User"):
+        v = (request.headers.get(key) or "").strip()
+        if v:
+            return v[:128]
+    return "guest"
+
+
+def _group():
+    """모임(그룹). 초대 링크의 ?group= 또는 X-Group-Id 헤더로만 들어온다.
+
+    모임이 없으면 빈 모임('')으로 보되, 목록은 아무것도 돌려주지 않는다.
+    """
+    g = (request.args.get("group") or request.headers.get("X-Group-Id") or "").strip()
+    g = "".join(c for c in g if c.isalnum() or c in "-_")[:32]
+    return g
+
+
+def _role():
+    return (request.headers.get("X-User-Role") or "").strip()[:16]
+
+
+def _int(v, default=0):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return default
+    return int(v)
+
+
+def _str(v, limit):
+    if not isinstance(v, str):
+        return ""
+    return v.strip()[:limit]
+
+
+# ---------------------------------------------------------------- shapes
+def _clean_lines(raw, now):
+    """감사 줄들. 글자 하나짜리 문자열도 받아 준다(옛/단순 형식 방어)."""
+    out = []
+    if not isinstance(raw, list):
+        return out
+    seen = {}
+    for item in raw[:MAX_LINES]:
+        if isinstance(item, str):
+            text, lid, created, q = item, "", now, ""
+        elif isinstance(item, dict):
+            text = item.get("text")
+            lid = item.get("id")
+            created = item.get("createdAt")
+            q = item.get("q")
+        else:
+            continue
+        if not isinstance(text, str):
+            continue
+        text = text.strip()[:MAX_TEXT]
+        if not text:
+            continue
+        lid = _str(lid, 40) if isinstance(lid, str) else ""
+        if not lid:
+            lid = "l%d" % (len(out) + 1)
+        while lid in seen:
+            lid = lid + "_"
+        seen[lid] = True
+        out.append((lid, text, _int(created, now), _str(q, MAX_Q) if isinstance(q, str) else ""))
+    return out
+
+
+def _clean_entries(raw, now):
+    """오너먼트 목록. 예전 형식({text, slot})이 오면 slot끼리 묶는다."""
+    if not isinstance(raw, list):
+        return []
+    items = []
+    groups = {}
+    order = []
+    for item in raw[:MAX_ORN]:
+        if not isinstance(item, dict):
+            continue
+        slot = item.get("slot")
+        slot = _int(slot, -1)
+        if slot < 0 or slot >= SLOT_TOTAL:
+            slot = None
+        orn = _str(item.get("orn") or item.get("type") or "", 8)
+        oid = _str(item.get("id"), 40)
+        created = _int(item.get("createdAt"), now)
+        texts = item.get("texts")
+
+        if not isinstance(texts, list):
+            # 옛 형식: 한 항목이 감사 한 줄
+            one = _clean_lines([item], now)
+            if not one:
+                continue
+            key = ("s%d" % slot) if slot is not None else ("x%d" % len(items))
+            if key not in groups:
+                groups[key] = {
+                    "id": oid or ("o%d_%d" % (now, len(items))),
+                    "slot": slot,
+                    "orn": orn,
+                    "createdAt": created,
+                    "lines": [],
+                }
+                order.append(key)
+            groups[key]["lines"].extend(one)
+            if not groups[key]["createdAt"]:
+                groups[key]["createdAt"] = created
+            continue
+
+        lines = _clean_lines(texts, now)
+        if not lines:
+            continue
+        items.append(
+            {
+                "id": oid or ("o%d_%d" % (now, len(items))),
+                "slot": slot,
+                "orn": orn,
+                "createdAt": created or lines[0][2],
+                "lines": lines,
+            }
+        )
+
+    for key in order:
+        g = groups[key]
+        g["lines"] = g["lines"][:MAX_LINES]
+        if g["lines"]:
+            items.append(g)
+
+    # 오너먼트 id 중복 정리
+    seen = {}
+    for it in items:
+        while it["id"] in seen:
+            it["id"] = it["id"] + "_"
+        seen[it["id"]] = True
+    return items
+
+
+def _entry_json(row_id, slot, orn, created, lines):
+    return {
+        "id": row_id,
+        "slot": slot if slot is not None and 0 <= slot < SLOT_TOTAL else -1,
+        "orn": orn,
+        "createdAt": created,
+        "texts": [
+            {"id": l[0], "text": l[1], "createdAt": l[2], "q": (l[3] if len(l) > 3 else "")}
+            for l in lines
+        ],
+    }
+
+
+# ---------------------------------------------------------------- pages
+@app.get("/")
+def index():
+    return send_from_directory(BASE_DIR, "index.html", max_age=0)
+
+
+@app.get("/<path:filename>")
+def asset(filename):
+    """같은 폴더의 이미지·오디오·폰트·하위 폴더(ornaments/, fonts/)를 그대로 내보낸다."""
+    if os.path.splitext(filename)[1].lower() not in ASSET_EXT:
+        return jsonify(ok=False, error="not_found"), 404
+    return send_from_directory(BASE_DIR, filename, max_age=86400)
+
+
+# ---------------------------------------------------------------- routes
+@app.get("/api/load")
+def load():
+    """앱이 페이지를 열 때 부르는 공용 답. 같은 모임의 방 수만 담는다."""
+    g = _group()
+    rooms = 0
+    if g:
+        try:
+            con = _db()
+            try:
+                rooms = con.execute(
+                    "SELECT COUNT(*) FROM rooms WHERE group_id = ?", (g,)
+                ).fetchone()[0]
+            finally:
+                con.close()
+        except Exception:
+            rooms = 0
+    return jsonify(rooms=rooms, groupId=g)
+
+
+@app.get("/api/me")
+def me():
+    uid = _user()
+    g = _group()
+    out = {
+        "userId": uid,
+        "groupId": g,
+        "role": _role(),
+        "title": "",
+        "count": 0,
+        "entries": [],
+    }
+    if not uid:
+        return jsonify(**out)
+    con = _db()
+    try:
+        row = con.execute(
+            "SELECT title FROM rooms WHERE user_id = ? AND group_id = ?", (uid, g)
+        ).fetchone()
+        if row:
+            out["title"] = row[0] or ""
+        orn_rows = con.execute(
+            "SELECT orn_id, slot, orn, created_at FROM ornaments"
+            " WHERE user_id = ? AND group_id = ? ORDER BY pos",
+            (uid, g),
+        ).fetchall()
+        line_rows = con.execute(
+            "SELECT orn_id, line_id, text, created_at, q FROM lines"
+            " WHERE user_id = ? AND group_id = ? ORDER BY orn_id, pos",
+            (uid, g),
+        ).fetchall()
+    finally:
+        con.close()
+
+    by_orn = {}
+    for orn_id, line_id, text, created, q in line_rows:
+        by_orn.setdefault(orn_id, []).append((line_id, text, created, q or ""))
+
+    entries = []
+    for orn_id, slot, orn, created in orn_rows:
+        lines = by_orn.get(orn_id) or []
+        if not lines:
+            continue
+        entries.append(_entry_json(orn_id, slot, orn, created, lines))
+
+    out["entries"] = entries
+    out["count"] = sum(len(e["texts"]) for e in entries)
+    return jsonify(**out)
+
+
+@app.post("/api/entries")
+def save_entries():
+    uid = _user()
+    g = _group()
+    if not uid:
+        return jsonify(ok=False, error="no_user"), 400
+
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        body = {}
+    now = int(time.time() * 1000)
+    title = _str(body.get("title"), MAX_TITLE)
+    items = _clean_entries(body.get("entries"), now)
+
+    con = _db()
+    try:
+        con.execute(
+            "INSERT INTO rooms (user_id, group_id, title, updated_at)"
+            " VALUES (?, ?, ?, ?)"
+            " ON CONFLICT(user_id, group_id) DO UPDATE SET"
+            " title = excluded.title, updated_at = excluded.updated_at",
+            (uid, g, title, now),
+        )
+        con.execute(
+            "DELETE FROM ornaments WHERE user_id = ? AND group_id = ?", (uid, g)
+        )
+        con.execute("DELETE FROM lines WHERE user_id = ? AND group_id = ?", (uid, g))
+        for pos, it in enumerate(items):
+            con.execute(
+                "INSERT OR REPLACE INTO ornaments"
+                " (user_id, group_id, orn_id, pos, slot, orn, created_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (uid, g, it["id"], pos, it["slot"], it["orn"], it["createdAt"]),
+            )
+            for lpos, line in enumerate(it["lines"]):
+                con.execute(
+                    "INSERT OR REPLACE INTO lines"
+                    " (user_id, group_id, orn_id, pos, line_id, text, q, created_at)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (uid, g, it["id"], lpos, line[0], line[1], line[3], line[2]),
+                )
+        con.commit()
+    finally:
+        con.close()
+
+    return jsonify(
+        ok=True,
+        ornaments=len(items),
+        count=sum(len(it["lines"]) for it in items),
+    )
+
+
+@app.get("/api/rooms")
+def rooms():
+    """복도: 같은 모임의 방 목록. 다른 모임과 감사 본문은 절대 넣지 않는다."""
+    g = _group()
+    if not g:
+        return jsonify([])
+    con = _db()
+    try:
+        rows = con.execute(
+            "SELECT r.user_id, r.title, r.updated_at,"
+            " (SELECT COUNT(*) FROM lines l"
+            "   WHERE l.user_id = r.user_id AND l.group_id = r.group_id),"
+            " (SELECT COUNT(*) FROM ornaments o"
+            "   WHERE o.user_id = r.user_id AND o.group_id = r.group_id)"
+            " FROM rooms r WHERE r.group_id = ?"
+            " ORDER BY r.updated_at DESC LIMIT ?",
+            (g, MAX_ROOMS),
+        ).fetchall()
+    finally:
+        con.close()
+
+    out = []
+    for user_id, title, updated, lines, ornaments in rows:
+        if not lines:
+            continue
+        out.append(
+            {
+                "userId": user_id,
+                "title": title or "",
+                "count": lines,
+                "ornaments": ornaments,
+                "lastAt": updated,
+            }
+        )
+    return jsonify(out)
+
+
+@app.get("/api/room/<path:user_id>")
+def room(user_id):
+    uid = (user_id or "").strip()[:128]
+    g = _group()
+    if not g:
+        return jsonify(ok=False, error="not_found"), 404
+    con = _db()
+    try:
+        row = con.execute(
+            "SELECT title FROM rooms WHERE user_id = ? AND group_id = ?", (uid, g)
+        ).fetchone()
+        if not row:
+            return jsonify(ok=False, error="not_found"), 404
+        orn_rows = con.execute(
+            "SELECT orn_id, slot, orn, created_at FROM ornaments"
+            " WHERE user_id = ? AND group_id = ? ORDER BY pos",
+            (uid, g),
+        ).fetchall()
+        line_rows = con.execute(
+            "SELECT orn_id, line_id, text, created_at, q FROM lines"
+            " WHERE user_id = ? AND group_id = ? ORDER BY orn_id, pos",
+            (uid, g),
+        ).fetchall()
+    finally:
+        con.close()
+
+    by_orn = {}
+    for orn_id, line_id, text, created, q in line_rows:
+        by_orn.setdefault(orn_id, []).append((line_id, text, created, q or ""))
+
+    entries = []
+    for orn_id, slot, orn, created in orn_rows:
+        lines = by_orn.get(orn_id) or []
+        if not lines:
+            continue
+        entries.append(_entry_json(orn_id, slot, orn, created, lines))
+
+    return jsonify(
+        userId=uid,
+        groupId=g,
+        title=row[0] or "",
+        isMine=(uid == _user()),
+        count=sum(len(e["texts"]) for e in entries),
+        ornaments=len(entries),
+        entries=entries,
+    )
+
+
+if __name__ == "__main__":
+    app.run(port=5099, debug=False)
