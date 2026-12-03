@@ -2440,6 +2440,7 @@
     if (!nameValue()) { warnName(); return; }
     captureIntroName();
     closeGuide();
+    intro.classList.add('open');   // "문을 눌러 들어가요" 안내가 카드와 겹치지 않게
     setTimeout(beginOpen, 420);
   }
   if (guideCta) guideCta.addEventListener('click', function (ev) {
