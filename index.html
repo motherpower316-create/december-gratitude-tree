@@ -47,14 +47,19 @@
   .door-stage{position:absolute;inset:0;perspective:1500px;perspective-origin:46% 50%;}
   .door{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
     transform-origin:left center;transform:rotateY(0deg);backface-visibility:hidden;
+    filter:brightness(3.2) saturate(.82) contrast(.86) sepia(.20);
     will-change:transform,filter;}
   .intro.open .door{animation:doorSwing 1.3s cubic-bezier(.38,.02,.22,1) forwards;}
   @keyframes doorSwing{
-    0%{transform:rotateY(0deg);filter:brightness(1);}
-    58%{transform:rotateY(88deg);filter:brightness(.72);}
+    0%{transform:rotateY(0deg);filter:brightness(3.2) saturate(.82) contrast(.86) sepia(.20);}
+    58%{transform:rotateY(88deg);filter:brightness(1.05);}
     76%{transform:rotateY(80deg);}
-    100%{transform:rotateY(86deg);filter:brightness(.66);}
+    100%{transform:rotateY(86deg);filter:brightness(.95);}
   }
+  /* 문에도 아침 톤 — 따뜻한 빛을 살짝 얹는다 */
+  .intro-scene::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:linear-gradient(160deg,rgba(255,226,178,.24) 0%,rgba(255,208,150,.12) 46%,rgba(255,196,130,.05) 100%);
+    mix-blend-mode:screen;}
   .door-cast{position:absolute;inset:0;pointer-events:none;opacity:0;
     background:linear-gradient(90deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,.35) 18%,rgba(0,0,0,0) 42%);
     transition:opacity .9s ease .35s;}
@@ -86,7 +91,9 @@
   .layer{position:absolute;inset:0;pointer-events:none;}
 
   /* ---------- fireplace (실제 벽난로 위치) ---------- */
-  .fire{left:5.2%;top:47.2%;width:14.6%;height:10.8%;}
+  /* 밝은 3안 거실 사진의 벽난로 불구멍 자리 */
+  .fire{left:0.6%;top:59.6%;width:13.6%;height:12.4%;}
+  .fire .flame{opacity:.34;}
   .fire-glow{position:absolute;left:50%;top:62%;width:560%;height:440%;transform:translate(-50%,-50%);
     mix-blend-mode:screen;will-change:opacity,transform;
     background:radial-gradient(closest-side,rgba(255,170,86,.42) 0%,rgba(255,146,66,.20) 42%,rgba(255,130,60,0) 74%);
@@ -140,10 +147,10 @@
     animation:emberGlow 2.9s ease-in-out infinite;}
   @keyframes emberGlow{0%,100%{opacity:.62;}37%{opacity:.92;}66%{opacity:.74;}}
   /* 벽·바닥에 번지는 불빛 */
-  .fire-floor{position:absolute;left:-4%;top:56%;width:44%;height:26%;mix-blend-mode:screen;pointer-events:none;
+  .fire-floor{position:absolute;left:-8%;top:52%;width:44%;height:30%;mix-blend-mode:screen;pointer-events:none;
     background:radial-gradient(46% 52% at 34% 26%,rgba(255,158,72,.30) 0%,rgba(255,140,60,.12) 46%,rgba(255,130,60,0) 74%);
     animation:fireBreath 5.6s ease-in-out infinite;}
-  .fire-wall{position:absolute;left:0%;top:38%;width:30%;height:22%;mix-blend-mode:screen;pointer-events:none;
+  .fire-wall{position:absolute;left:-2%;top:46%;width:32%;height:24%;mix-blend-mode:screen;pointer-events:none;
     background:radial-gradient(50% 50% at 42% 76%,rgba(255,170,96,.20) 0%,rgba(255,150,80,0) 70%);
     animation:fireShimmer 3.4s ease-in-out infinite;}
 
@@ -175,7 +182,7 @@
   @keyframes candleHalo{0%,100%{opacity:.38;transform:translate(-50%,26%) scale(1);}45%{opacity:.62;transform:translate(-50%,24%) scale(1.06);}}
 
   /* ---------- snow outside the window ---------- */
-  .snowwin{left:66.1%;top:25.2%;width:22.8%;height:28.6%;overflow:hidden;
+  .snowwin{left:66.4%;top:19.5%;width:24.4%;height:36%;overflow:hidden;
     -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 4%,#000 96%,transparent 100%);
     mask-image:linear-gradient(180deg,transparent 0,#000 4%,#000 96%,transparent 100%);}
   .snowwin .sn{position:absolute;inset:-30% 0;background-repeat:repeat;}
@@ -187,10 +194,17 @@
     background-size:12px 17px;opacity:.65;animation:snowFallC 4.4s linear infinite;}
   .snowwin .sn4{background-image:linear-gradient(104deg,rgba(255,255,255,0) 46%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 54%);
     background-size:34px 46px;opacity:.22;animation:snowDrift 3.1s linear infinite;}
+  /* 창밖 눈 위로 톡톡 튀는 반짝임 — 작고 적게, 숨쉬듯 */
+  .snowwin .twinkle{position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none;
+    background-image:
+      radial-gradient(circle,rgba(255,252,240,.95) 0 .9px,rgba(255,252,240,0) 2px),
+      radial-gradient(circle,rgba(255,248,225,.85) 0 .7px,rgba(255,248,225,0) 1.7px);
+    background-size:38px 52px,27px 41px;background-position:6px 10px,17px 26px;
+    opacity:.35;animation:frostTwinkle 4.6s ease-in-out infinite;}
   .snowwin .frost{position:absolute;inset:0;
     background-image:radial-gradient(circle,rgba(226,240,255,.55) 0 .6px,rgba(226,240,255,0) 1.4px);
     background-size:7px 9px;opacity:.22;animation:frostTwinkle 7s ease-in-out infinite;}
-  .snowwin .sill{position:absolute;left:0;right:0;bottom:0;height:9%;
+  .snowwin .sill{position:absolute;left:0;right:0;bottom:0;height:9%;opacity:.5;
     background:linear-gradient(0deg,rgba(238,246,255,.42),rgba(238,246,255,0));}
   @keyframes snowFallA{from{background-position:0 0;}to{background-position:10px 340px;}}
   @keyframes snowFallB{from{background-position:0 0;}to{background-position:-14px 240px;}}
@@ -265,11 +279,36 @@
   @keyframes sway{0%,100%{transform:rotate(-1.9deg);}50%{transform:rotate(1.9deg);}}
 
   /* 앞쪽 가지 가림 레이어 */
-  .front-branch{position:absolute;pointer-events:none;z-index:4;
+  .front-branch{position:absolute;pointer-events:none;z-index:4;opacity:.26;
     left:25.5%;top:13.5%;width:54%;height:55%;}
 
   /* 자유 배치 — 고정 점선 칸 없이 트리 어디든 놓을 수 있다 */
 
+  /* 트리 꼭대기 별 — 완주 순간 깜빡이다가 확 밝아진다 */
+  .topper{position:absolute;left:50%;top:15.1%;width:10.6%;z-index:7;pointer-events:none;opacity:0;
+    transform:translate(-50%,-50%) scale(.92);
+    filter:drop-shadow(0 0 14px rgba(255,238,196,.95));}
+  .topper::before{content:'';position:absolute;left:50%;top:50%;width:520%;height:520%;
+    transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+    background:radial-gradient(circle,rgba(255,247,222,.85) 0%,rgba(255,232,180,.42) 26%,rgba(255,214,150,.14) 48%,rgba(255,206,140,0) 70%);}
+  .topper svg{display:block;width:100%;height:auto;opacity:.6;filter:blur(.3px);}
+  .topper.play{animation:starFlash 2.4s cubic-bezier(.4,0,.2,1) forwards;}
+  @keyframes starFlash{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.9);}
+    9%{opacity:1;transform:translate(-50%,-50%) scale(1.06);}
+    18%{opacity:.22;transform:translate(-50%,-50%) scale(1.0);}
+    30%{opacity:1;transform:translate(-50%,-50%) scale(1.14);}
+    41%{opacity:.26;}
+    54%{opacity:1;transform:translate(-50%,-50%) scale(1.22);}
+    66%{opacity:.42;}
+    100%{opacity:1;transform:translate(-50%,-50%) scale(1.5);
+      filter:drop-shadow(0 0 52px rgba(255,244,214,1));}
+  }
+  /* 산타 영상 자리 — santa.mp4 가 생기면 이 레이어에 재생된다 */
+  .santa-layer{position:fixed;inset:0;z-index:78;width:100%;height:100%;object-fit:cover;
+    opacity:0;pointer-events:none;transition:opacity .6s ease;background:transparent;}
+  .santa-layer.play{opacity:1;}
+  @media (prefers-reduced-motion:reduce){.topper.play{animation-duration:.01ms;}.santa-layer{transition:none;}}
   .finale{position:absolute;inset:0;pointer-events:none;opacity:0;
     background:radial-gradient(46% 38% at 52% 38%,rgba(255,232,180,.9) 0%,rgba(255,205,130,.35) 34%,rgba(255,190,110,0) 68%);
     mix-blend-mode:screen;}
@@ -284,8 +323,8 @@
   /* ---------- HUD ---------- */
   .hud{position:absolute;left:0;right:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .9s ease;}
   body.entered .hud{opacity:1;}
-  .hud-top{top:0;padding:calc(14px + env(safe-area-inset-top)) 20px 0;
-    background:linear-gradient(180deg,rgba(4,5,9,.80) 0%,rgba(4,5,9,.42) 52%,rgba(4,5,9,0) 100%);}
+  /* 밝은 거실 위에서도 흰 글씨가 읽히게 — 위쪽만 살짝 딥 버건디 그늘 (hud-top 배경이 맡는다) */  .hud-top{top:0;padding:calc(14px + env(safe-area-inset-top)) 20px 0;
+    background:linear-gradient(180deg,rgba(26,8,12,.74) 0%,rgba(26,8,12,.42) 52%,rgba(26,8,12,0) 100%);}
   .hud-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;row-gap:6px;}
   .hud-actions{display:flex;align-items:center;gap:6px;}
   .hud-date{font-family:var(--sans);font-style:normal;font-weight:400;font-size:10px;letter-spacing:.26em;
@@ -330,35 +369,20 @@
   .grat small{display:block;font-family:var(--sans);font-style:normal;font-size:8.5px;letter-spacing:.36em;
     color:rgba(226,196,150,.78);margin-bottom:9px;text-transform:uppercase;font-weight:500;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  /* 감사 별 게이지 — 별 22개 + 진행 바 + 숫자 */
-  .gauge{display:block;margin:10px 0 0;padding:9px 12px 8px;border-radius:13px;
-    border:1px solid rgba(235,206,158,.26);
-    background:linear-gradient(180deg,rgba(22,11,13,.62) 0%,rgba(11,7,9,.48) 100%);
-    -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
-    box-shadow:inset 0 1px 0 rgba(255,240,214,.10),0 10px 22px -16px rgba(0,0,0,.95);}
-  .gauge-top{display:flex;align-items:center;gap:9px;}
-  .stars{display:flex;align-items:center;gap:2.5px;margin:0;flex-wrap:nowrap;}
-  .st{width:11.5px;height:11.5px;flex:0 0 auto;position:relative;display:block;
-    background:rgba(246,241,231,.30);
-    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
-    transition:background .5s ease,filter .5s ease,transform .35s ease;}
-  .st.on{background:linear-gradient(160deg,#FFF3CE,#E8BE76);
-    filter:drop-shadow(0 0 6px rgba(255,214,148,.95));}
-  .st.bump{animation:stBump .8s cubic-bezier(.2,.9,.3,1.4);}
-  @keyframes stBump{0%{transform:scale(1);}40%{transform:scale(1.8);}100%{transform:scale(1);}}
-  .gauge-num{flex:0 0 auto;font-family:var(--sans);font-weight:700;font-size:13.5px;line-height:1;
+  /* 감사 게이지 — 트리 위가 아니라 하단 오너먼트 줄 위, 얇은 바 + 큰 숫자 한 줄 */
+  .tray-gauge{position:relative;display:flex;align-items:center;gap:10px;padding:1px 20px 3px;}
+  .tg-label{margin:0;flex:0 0 auto;font-family:var(--sans);font-size:9.5px;font-weight:400;letter-spacing:.02em;
+    color:rgba(246,241,231,.62);text-shadow:0 2px 10px rgba(0,0,0,.75);white-space:nowrap;}
+  .tg-label b{color:#FFE2A8;font-weight:700;}
+  .tg-bar{position:relative;flex:1 1 auto;height:3px;border-radius:999px;overflow:hidden;
+    background:rgba(255,240,220,.16);box-shadow:inset 0 1px 1px rgba(0,0,0,.45);}
+  .tg-bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#B9853F 0%,#E4C289 55%,#FFF1CF 100%);
+    box-shadow:0 0 8px rgba(255,206,140,.55);transition:width .65s cubic-bezier(.22,.9,.3,1);}
+  .tg-num{flex:0 0 auto;font-family:var(--sans);font-weight:700;font-size:17px;line-height:1;
     letter-spacing:.01em;color:#FFE9BA;font-variant-numeric:tabular-nums;
-    text-shadow:0 0 10px rgba(240,190,110,.55);}
-  .gauge-num .of{font-weight:400;font-size:10px;color:rgba(246,228,190,.55);margin-left:1px;}
-  .gauge-foot{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:7px;}
-  .gauge-bar{position:relative;height:4px;margin:8px 0 0;border-radius:999px;overflow:hidden;
-    background:rgba(255,240,220,.14);box-shadow:inset 0 1px 1px rgba(0,0,0,.45);}
-  .gauge-bar i{display:block;height:100%;width:0;border-radius:999px;
-    background:linear-gradient(90deg,#93303F 0%,#D9A85E 58%,#FFE9BA 100%);
-    box-shadow:0 0 10px rgba(255,206,140,.8);transition:width .65s cubic-bezier(.22,.9,.3,1);}
-  .hud-left{margin:0;font-size:10.5px;font-weight:400;letter-spacing:.02em;
-    color:rgba(246,241,231,.80);text-shadow:0 2px 10px rgba(0,0,0,.7);}
-  .hud-left b{color:#FFE2A8;font-weight:700;}
+    text-shadow:0 0 12px rgba(240,190,110,.55);}
+  .tg-num .of{font-weight:400;font-size:11px;color:rgba(246,228,190,.58);margin-left:2px;}
 
   /* ---------- TRAY: 벨벳 위에 놓인 오너먼트 ---------- */
   .tray{position:absolute;left:0;right:0;bottom:0;z-index:9;opacity:0;transition:opacity .9s ease;
@@ -505,7 +529,7 @@
   /* ---------- WRITE SHEET: 3안 울트라 미니멀 레이아웃 + 2안 딥 버건디 틴트 글래스 ---------- */
   .sheet{position:fixed;inset:0;z-index:100;display:none;}
   .sheet.open{display:block;pointer-events:none;}
-  .sheet-bg{position:absolute;inset:0;background:rgba(4,5,9,.16);pointer-events:auto;
+  .sheet-bg{position:absolute;inset:0;background:rgba(18,5,9,.30);pointer-events:auto;
     animation:fadeIn .22s ease;}
   @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
   .sheet-card{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;max-width:none;
@@ -513,7 +537,7 @@
     max-height:calc(100% - max(8px, env(safe-area-inset-top)));
     border-radius:24px 24px 0 0;
     border:1px solid rgba(235,206,158,.42);border-bottom:0;
-    background:rgba(48,10,18,.72);
+    background:linear-gradient(180deg,rgba(66,17,22,.92) 0%,rgba(52,13,18,.94) 52%,rgba(40,10,14,.95) 100%);
     -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
     box-shadow:0 -18px 48px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,205,.10);
     padding-bottom:calc(14px + env(safe-area-inset-bottom));
@@ -1241,12 +1265,8 @@
     .room{width:100%;max-width:520px;height:100svh;height:100dvh;}
     .hud-top{padding-top:calc(24px + env(safe-area-inset-top));}
     .grat{font-size:34px;}
-    .stars{gap:3px;}
-    .st{width:13px;height:13px;}
-    .gauge{margin-top:12px;padding:11px 14px 10px;}
-    .gauge-num{font-size:15px;}
-    .gauge-num .of{font-size:11px;}
-    .hud-left{font-size:11.5px;}
+    .tg-num{font-size:18px;}
+    .tg-num .of{font-size:11.5px;}
     .panel-head,.panel-scroll{width:100%;max-width:620px;margin-left:auto;margin-right:auto;
       padding-left:26px;padding-right:26px;}
     .panel-head{padding-top:calc(30px + env(safe-area-inset-top));}
@@ -1352,13 +1372,16 @@
 
       <div class="layer snowwin" id="snowwin">
         <i class="sn sn1"></i><i class="sn sn2"></i><i class="sn sn3"></i><i class="sn sn4"></i>
-        <i class="frost"></i><i class="sill"></i>
+        <i class="twinkle"></i><i class="frost"></i><i class="sill"></i>
       </div>
 
       <div class="layer" id="gifts"></div>
       <div class="orn-layer" id="ornLayer"></div>
       <img class="front-branch" id="frontBranch" src="tree-front.png" alt="" />
       <div class="layer sparkle" id="sparkle"></div>
+      <div class="topper" id="topper" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path fill="#FFF6DC" d="M50 2.6l13.5 30.9 33.5 3.2-25.3 22.4 7.5 32.9L50 74.2 20.8 92l7.5-32.9L3 36.7l33.5-3.2z"/></svg>
+      </div>
       <div class="layer finale" id="finale"></div>
     </div>
 
@@ -1387,14 +1410,6 @@
           <span>친구들 감사 보러 가기</span>
         </button>
       </div>
-      <div class="gauge" id="gauge" aria-label="감사 별 게이지">
-        <div class="stars" id="stars"></div>
-        <div class="gauge-bar" aria-hidden="true"><i id="gaugeFill"></i></div>
-        <div class="gauge-foot">
-          <p class="hud-left" id="hudLeft">남은 오너먼트 <b>22</b>개</p>
-          <span class="gauge-num" id="gaugeNum">0<span class="of">/22</span></span>
-        </div>
-      </div>
     </div>
 
     <div class="visit-bar" id="visitBar">
@@ -1407,6 +1422,11 @@
     </div>
 
     <div class="tray" id="tray">
+      <div class="tray-gauge" id="gauge" aria-label="감사 오너먼트 0 / 22">
+        <p class="tg-label" id="hudLeft">남은 오너먼트 <b>22</b>개</p>
+        <span class="tg-bar" aria-hidden="true"><i id="gaugeFill"></i></span>
+        <span class="tg-num" id="gaugeNum">0<span class="of">/22</span></span>
+      </div>
       <div class="tray-head">
         <span class="tray-hint" id="trayHint">오너먼트를 골라 주세요</span>
         <button type="button" class="tray-write" id="recordBtn" style="display:none">감사 더 쓰기</button>
@@ -1548,6 +1568,11 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- ================= SANTA LAYER (santa.mp4가 생기면 여기서 재생된다) ================= -->
+<video class="santa-layer" id="santaLayer" muted playsinline preload="none" aria-hidden="true">
+  <source src="santa.mp4" type="video/mp4">
+</video>
 
 <!-- ================= 트리 완성: 봉투가 열리고 다크 글래스 편지가 나온다 ================= -->
 <div class="done" id="done" role="dialog" aria-modal="true" aria-label="트리 완성" aria-hidden="true">
@@ -1710,13 +1735,13 @@
 
   /* 바닥(러그)에 놓이는 선물 상자 — y는 상자 바닥이 놓이는 자리 */
   var GIFTS = [
-    { x: 43.5, y: 60.0, w: 4.4, g: ['#6f1b26', '#3c0a10'], d: 0 },
-    { x: 47.8, y: 60.6, w: 3.4, g: ['#a8894f', '#6d5528'], d: 1 },
-    { x: 57.6, y: 60.3, w: 3.8, g: ['#1d3a2a', '#0c1c14'], d: 2 },
-    { x: 62.2, y: 59.9, w: 4.0, g: ['#8f1f2c', '#4e0e15'], d: 3 },
-    { x: 52.6, y: 60.8, w: 3.0, g: ['#8b7d66', '#5a5044'], d: 4 },
-    { x: 39.2, y: 60.6, w: 2.9, g: ['#243a52', '#101d2a'], d: 5 },
-    { x: 65.6, y: 60.5, w: 3.2, g: ['#a79263', '#6f6038'], d: 6 }
+    { x: 43.5, y: 62.6, w: 4.4, g: ['#6f1b26', '#3c0a10'], d: 0 },
+    { x: 47.8, y: 63.2, w: 3.4, g: ['#a8894f', '#6d5528'], d: 1 },
+    { x: 57.6, y: 62.9, w: 3.8, g: ['#1d3a2a', '#0c1c14'], d: 2 },
+    { x: 62.2, y: 62.5, w: 4.0, g: ['#8f1f2c', '#4e0e15'], d: 3 },
+    { x: 52.6, y: 63.4, w: 3.0, g: ['#8b7d66', '#5a5044'], d: 4 },
+    { x: 39.2, y: 63.2, w: 2.9, g: ['#243a52', '#101d2a'], d: 5 },
+    { x: 65.6, y: 63.1, w: 3.2, g: ['#a79263', '#6f6038'], d: 6 }
   ];
 
   var KEY_E = 'gt_v8_entries';   /* 옛 저장소 — 한 번만 서버로 옮기고 다시 쓰지 않는다 */
@@ -2389,23 +2414,13 @@
 
   /* ---------------- gauge ---------------- */
   function renderGauge() {
-    var box = $('stars');
-    if (box.children.length !== SLOT_TOTAL) {
-      box.textContent = '';
-      for (var i = 0; i < SLOT_TOTAL; i++) {
-        var s = d.createElement('i');
-        s.className = 'st';
-        box.appendChild(s);
-      }
-    }
     var n = ornamentCount();
-    for (var j = 0; j < SLOT_TOTAL; j++) box.children[j].classList.toggle('on', j < n);
     var gn = $('gaugeNum');
     if (gn) gn.innerHTML = n + '<span class="of">/' + SLOT_TOTAL + '</span>';
     var gf = $('gaugeFill');
     if (gf) gf.style.width = Math.max(0, Math.min(100, n / SLOT_TOTAL * 100)).toFixed(1) + '%';
     var gb = $('gauge');
-    if (gb) gb.setAttribute('aria-label', '감사 별 ' + n + ' / ' + SLOT_TOTAL);
+    if (gb) gb.setAttribute('aria-label', '감사 오너먼트 ' + n + ' / ' + SLOT_TOTAL);
     var left = SLOT_TOTAL - n;
     var hl = $('hudLeft');
     hl.textContent = '';
@@ -2420,14 +2435,6 @@
     }
     $('trayNum').textContent = '오늘 감사 ' + todayLineCount() + ' / 3';
   }
-  function bumpStar(idx) {
-    var box = $('stars');
-    var s = box.children[idx];
-    if (!s) return;
-    s.classList.add('on', 'bump');
-    setTimeout(function () { s.classList.remove('bump'); }, 900);
-  }
-
   /* ---------------- progressive scene ---------------- */
   var giftsBuilt = false;
   function buildGifts() {
@@ -2484,8 +2491,21 @@
   function finale() {
     var f = $('finale'), s = $('sparkle');
     f.classList.remove('play'); s.classList.remove('play');
+    var t = $('topper');
+    if (t) t.classList.remove('play');
     void f.offsetWidth;
     f.classList.add('play'); s.classList.add('play');
+    if (t) t.classList.add('play');
+    /* 별이 확 밝아진 다음 산타 영상(있을 때만) → 편지 순서 */
+    setTimeout(playSanta, 1300);
+  }
+  /* santa.mp4 가 저장소에 없으면 조용히 넘어간다 */
+  function playSanta() {
+    var v = $('santaLayer');
+    if (!v) return;
+    v.classList.add('play');
+    var p = v.play && v.play();
+    if (p && p.catch) p.catch(function () { v.classList.remove('play'); });
   }
 
   /* ---------------- 완성: 봉투가 열리고 편지가 나온다 ---------------- */
@@ -3207,12 +3227,11 @@
       el.classList.add('pop');
       setTimeout(function () { el.classList.remove('pop'); }, 1000);
     }
-    bumpStar(ornamentCount() - 1);
     var isFinal = ornamentCount() >= SLOT_TOTAL;
     if (isFinal) { clearChime(); } else { setTimeout(chime, 560); }
     if (isFinal) {
       setTimeout(finale, 900);
-      if (!doneSeen()) setTimeout(showDone, 1600);
+      if (!doneSeen()) setTimeout(showDone, 2900);
     } else {
       toast('오너먼트가 트리에 달렸어요');
       if (!inviteSeen()) setTimeout(function () { openInvite('first'); }, 1500);
@@ -3310,9 +3329,20 @@
     var r = scene.getBoundingClientRect();
     var x = (clientX - r.left) / (r.width || 1) * 100;
     var y = (clientY - r.top) / (r.height || 1) * 100;
+    /* 하단 게이지·오너먼트 줄을 덮지 않도록, 트레이 위쪽에서 멈춘다.
+       오너먼트는 놓인 자리에서 아래로 ~5% 정도 매달려 내려온다. */
+    var maxY = 62;
+    var tray = $('tray');
+    if (tray) {
+      var tb = tray.getBoundingClientRect();
+      if (tb.height) {
+        var lim = (tb.top - 8 - r.top) / (r.height || 1) * 100 - 5;
+        if (lim < maxY) maxY = lim;
+      }
+    }
     return {
       x: Math.min(74, Math.max(26, x)),
-      y: Math.min(62, Math.max(19, y))
+      y: Math.min(Math.max(maxY, 19), Math.max(19, y))
     };
   }
   function clearNear() {
