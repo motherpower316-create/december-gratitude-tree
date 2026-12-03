@@ -47,15 +47,19 @@
   .door-stage{position:absolute;inset:0;perspective:1500px;perspective-origin:46% 50%;}
   .door{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
     transform-origin:left center;transform:rotateY(0deg);backface-visibility:hidden;
-    filter:brightness(3.2) saturate(.82) contrast(.86) sepia(.20);
-    will-change:transform,filter;}
+    will-change:transform;}
   .intro.open .door{animation:doorSwing 1.3s cubic-bezier(.38,.02,.22,1) forwards;}
   @keyframes doorSwing{
-    0%{transform:rotateY(0deg);filter:brightness(3.2) saturate(.82) contrast(.86) sepia(.20);}
-    58%{transform:rotateY(88deg);filter:brightness(1.05);}
+    0%{transform:rotateY(0deg);}
+    58%{transform:rotateY(88deg);}
     76%{transform:rotateY(80deg);}
-    100%{transform:rotateY(86deg);filter:brightness(.95);}
+    100%{transform:rotateY(86deg);}
   }
+  /* 문 열림 영상 — 문 이미지 위에 겹쳐 재생, 끝나면 거실 사진으로 넘어간다 */
+  .intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    opacity:0;transition:opacity .22s linear;will-change:opacity;}
+  .intro.video-on .intro-video{opacity:1;}
+  .intro.video-on .door{visibility:hidden;}
   /* 문에도 아침 톤 — 따뜻한 빛을 살짝 얹는다 */
   .intro-scene::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
     background:linear-gradient(160deg,rgba(255,226,178,.24) 0%,rgba(255,208,150,.12) 46%,rgba(255,196,130,.05) 100%);
@@ -69,7 +73,7 @@
     transition:opacity 1.4s ease .4s;}
   .intro.open .spill{opacity:.85;}
   .intro-hint{
-    position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+    position:absolute;left:0;right:0;top:60%;transform:translateY(-50%);
     padding:0 30px;text-align:center;color:rgba(255,246,232,.88);
     transition:opacity .5s ease;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.95);
   }
@@ -1352,7 +1356,9 @@
       <img class="intro-room" src="room.jpg" alt="" />
     </div>
     <div class="door-stage">
-      <img class="door" id="doorImg" src="door.jpg" alt="눈 내리는 밤, 닫힌 나무 문" />
+      <img class="door" id="doorImg" src="door.jpg" alt="눈 내리는 아침, 닫힌 나무 문" />
+      <video class="intro-video" id="introVideo" src="intro.mp4" poster="door.jpg"
+        muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
     </div>
     <div class="door-cast"></div>
     <div class="spill"></div>
@@ -2338,6 +2344,24 @@
     return !!(t && t.closest && t.closest('#introNameBlock'));
   }
 
+  var introVideo = $('introVideo');
+  var introDone = false;
+
+  function finishIntro(enteredAt, goneAt, hideAt) {
+    if (introDone) return;
+    introDone = true;
+    setTimeout(function () { d.body.classList.add('entered'); }, enteredAt);
+    setTimeout(function () { intro.classList.add('gone'); }, goneAt);
+    setTimeout(function () {
+      intro.style.display = 'none';
+      intro.classList.remove('video-on');
+      d.documentElement.classList.remove('locked');
+      d.body.classList.remove('locked');
+      layout();
+      revealGifts(true);
+    }, hideAt);
+  }
+
   function beginOpen() {
     if (opening) return;
     opening = true;
@@ -2347,15 +2371,30 @@
     try { pref = localStorage.getItem(KEY_MUSIC); } catch (e) {}
     if (pref !== 'off') startBgm();
     intro.classList.add('open');
-    setTimeout(function () { d.body.classList.add('entered'); }, 1250);
-    setTimeout(function () { intro.classList.add('gone'); }, 2050);
-    setTimeout(function () {
-      intro.style.display = 'none';
-      d.documentElement.classList.remove('locked');
-      d.body.classList.remove('locked');
-      layout();
-      revealGifts(true);
-    }, 2950);
+    var played = false;
+    var useVideo = function () {
+      played = true;
+      intro.classList.add('video-on');
+      finishIntro(2400, 2820, 3550);
+    };
+    var fallback = function () {
+      intro.classList.remove('video-on');
+      finishIntro(1250, 2050, 2950);
+    };
+    if (introVideo && introVideo.play) {
+      introVideo.addEventListener('error', function () { if (!played) fallback(); });
+      try {
+        introVideo.currentTime = 0;
+        var pr = introVideo.play();
+        if (pr && pr.then) {
+          pr.then(useVideo)["catch"](fallback);
+        } else {
+          useVideo();
+        }
+      } catch (e) { fallback(); }
+    } else {
+      fallback();
+    }
   }
   /* ---- 문 열기 전 안내 카드: 인트로 맨 처음, 이름을 적고 버튼을 누르면 문이 열린다 ---- */
   var introGuide = $('introGuide');
@@ -2411,9 +2450,11 @@
   $('replayBtn').addEventListener('click', function () {
     closeRecords();
     opening = false;
+    introDone = false;
     introReplay = true;
     intro.style.display = '';
-    intro.classList.remove('gone', 'open');
+    intro.classList.remove('gone', 'open', 'video-on');
+    if (introVideo) { try { introVideo.pause(); introVideo.currentTime = 0; } catch (e) {} }
     d.documentElement.classList.add('locked');
     d.body.classList.add('locked');
     window.scrollTo(0, 0);
