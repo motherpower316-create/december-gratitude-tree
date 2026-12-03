@@ -3317,6 +3317,15 @@
           var sub = $('sheetSub');
           if (sub) sub.textContent = '오늘의 감사 3가지 · ' + filledLines() + ' / 3';
           autosize(ta);
+          /* 이미 트리에 단 오너먼트를 고치는 중이면 바로 저장한다 */
+          if (sheetCtx.entryId) {
+            var e = findEntry(sheetCtx.entryId);
+            if (e) {
+              e.texts = sheetLines.filter(Boolean).map(cp);
+              if (!e.texts.length) { removeEntry(e.id); finishSheet(); return; }
+              saveEntries();
+            }
+          }
           paintCommit();
         });
         ta.addEventListener('focus', function () {
