@@ -2700,7 +2700,13 @@
     santaGift.style.top = Math.round(oy + 0.69 * dh) + 'px';
   }
   function showGift() {
-    if (!santaGift || doneSeen()) return;
+    if (!santaGift) return;
+    if (doneSeen()) {
+      /* 이미 완주를 본 사람이 다시 22개를 채운 경우 — 버튼 대신 영상만 걷어 낸다 */
+      var v = $('santaLayer');
+      if (v) v.classList.remove('play');
+      return;
+    }
     placeGift();
     santaGift.classList.add('show');
   }
