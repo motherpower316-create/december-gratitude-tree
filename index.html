@@ -560,7 +560,6 @@
     box-shadow:inset 0 0 0 1px rgba(232,202,152,.06);}
   .pill-accent:active{border-color:rgba(246,226,186,.92);background:rgba(84,17,29,.78);}
   .pill.on{border-color:rgba(226,196,150,.55);color:rgba(232,204,158,.95);}
-  .pill-share{padding:6px 11px;color:rgba(246,234,212,.82);}
   @media (max-width:410px){
     .hud-actions{gap:4px;}
     .hud-actions .pill{padding:6px 9px;font-size:9px;letter-spacing:.1em;}
@@ -1846,36 +1845,39 @@
     border:1px solid rgba(240,206,154,.28);background:rgba(20,6,11,.42);
     font-family:var(--sans);font-weight:500;font-size:12.4px;line-height:1.62;letter-spacing:-.005em;
     color:rgba(252,238,214,.94);word-break:keep-all;}
-  .invite-linkrow{margin:12px 0 0;padding:10px 12px;border-radius:10px;
-    border:1px solid rgba(235,206,158,.18);background:rgba(255,240,220,.05);}
-  .invite-link{display:block;font-family:var(--sans);font-size:10.6px;line-height:1.5;letter-spacing:.01em;
-    color:rgba(240,226,202,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .invite-share{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
-    margin:14px 0 0;padding:15px 18px 16px;border-radius:14px;
-    border:0;color:#2B1A0B;
-    background:#FEE500;
-    box-shadow:0 10px 26px -12px rgba(254,229,0,.55),inset 0 -1px 0 rgba(0,0,0,.10);
-    font-family:var(--sans);font-size:15.4px;font-weight:700;letter-spacing:-.02em;
-    transition:transform .16s ease,filter .18s ease;}
-  .invite-share svg{width:19px;height:19px;flex:0 0 auto;fill:#2B1A0B;stroke:none;}
-  .invite-share:active{transform:translateY(1px);filter:brightness(.97);}
-  .invite-share-note{margin:8px 0 0;font-size:10.8px;line-height:1.55;letter-spacing:.005em;
-    color:rgba(240,222,192,.56);word-break:keep-all;}
-  .invite-copy2{display:block;width:100%;margin:9px 0 0;padding:13px 2px;
-    border:1px solid rgba(235,206,158,.34);border-radius:14px;
-    font-family:var(--sans);font-size:13.6px;font-weight:600;letter-spacing:-.01em;
-    color:#F6E8CE;background:rgba(255,240,220,.05);}
-  .invite-copy2:active{color:#FFF3DC;background:rgba(255,240,220,.10);}
-  .invite-webshare{display:block;width:100%;margin:4px 0 0;padding:10px 2px;
-    border:0;background:none;text-decoration:underline;text-underline-offset:3px;
-    text-decoration-color:rgba(235,206,158,.38);
-    font-family:var(--sans);font-size:11.8px;font-weight:400;letter-spacing:-.005em;
-    color:rgba(240,222,192,.66);}
-  .invite-webshare:active{color:#FFF3DC;}
+  /* 두 가지 공유 방법 — 위아래로 놓인 누르기 쉬운 바 */
+  .invite-choices{display:flex;flex-direction:column;gap:9px;margin:15px 0 4px;}
+  .share-choice{display:flex;align-items:center;gap:11px;width:100%;
+    padding:13px 14px;border-radius:14px;text-align:left;
+    border:1px solid rgba(235,206,158,.34);background:rgba(255,240,220,.055);
+    transition:background .18s ease,border-color .18s ease,transform .14s ease;}
+  .share-choice:active{transform:translateY(1px);background:rgba(255,240,220,.11);}
+  .share-choice.is-primary{border-color:rgba(240,206,154,.74);
+    background:linear-gradient(180deg,rgba(108,20,33,.78) 0%,rgba(62,10,18,.82) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,238,208,.14),0 8px 22px -14px rgba(214,150,90,.55);}
+  .share-choice.is-primary:active{border-color:rgba(250,226,180,.95);background:rgba(124,25,38,.88);}
+  .sc-ico{flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(240,206,154,.38);background:rgba(20,6,11,.30);}
+  .sc-ico svg{width:16px;height:16px;fill:none;stroke:#F6DCB0;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .sc-txt{min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .sc-title{font-family:var(--sans);font-weight:700;font-size:14.4px;line-height:1.3;
+    letter-spacing:-.022em;color:#FFF8EC;word-break:keep-all;}
+  .sc-desc{font-family:var(--sans);font-weight:400;font-size:11.2px;line-height:1.45;
+    letter-spacing:-.005em;color:rgba(240,222,192,.70);word-break:keep-all;}
+  @media (max-width:360px){
+    .share-choice{gap:9px;padding:12px 12px;}
+    .sc-ico{width:30px;height:30px;}
+    .sc-ico svg{width:14px;height:14px;}
+    .sc-title{font-size:13.6px;}
+    .sc-desc{font-size:10.6px;}
+  }
   @media (max-height:700px){
-    .invite-modal-card{padding:22px 18px 18px;}
+    .invite-modal-card{padding:20px 18px 18px;}
     .invite-lead{margin-top:11px;padding:10px 11px;font-size:11.8px;}
-    .invite-share{margin-top:12px;padding:13px 16px 14px;font-size:14.6px;}
+    .invite-choices{margin-top:12px;}
+    .share-choice{padding:11px 12px;}
   }
   @media (prefers-reduced-motion:reduce){
     .invite-modal,.invite-modal-card{transition-duration:.01ms;}
@@ -2041,13 +2043,12 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       <div class="hud-row">
         <span class="hud-date" id="hudDate">DEC 03</span>
         <div class="hud-actions">
-          <button type="button" class="pill pill-accent invite-pill" id="inviteBtn" aria-label="친구 초대하기">
+          <button type="button" class="pill pill-accent invite-pill" id="inviteBtn" aria-label="공유하기" aria-haspopup="dialog">
             <svg class="invite-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.4 13.6a4.2 4.2 0 0 0 5.9 0l2.5-2.5a4.2 4.2 0 0 0-5.9-5.9l-1.3 1.3"/><path d="M13.6 10.4a4.2 4.2 0 0 0-5.9 0l-2.5 2.5a4.2 4.2 0 0 0 5.9 5.9l1.3-1.3"/></svg>
-            <span>친구 초대</span>
+            <span>공유하기</span>
           </button>
           <button type="button" class="pill" id="recordsBtn">감사 기록</button>
           <button type="button" class="pill" id="musicBtn">음악 끄기</button>
-          <button type="button" class="pill pill-share" id="webShareBtn" aria-label="내 감사는 보이지 않게 웹만 공유">웹 공유</button>
         </div>
       </div>
       <div class="hud-row2">
@@ -2178,18 +2179,26 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   <div class="invite-modal-bg" id="inviteBg"></div>
   <div class="invite-modal-card">
     <span class="invite-handle" aria-hidden="true"></span>
-    <button type="button" class="invite-x" id="inviteClose" aria-label="친구 초대 닫기">&times;</button>
-    <span class="invite-kicker">Invite Friends</span>
-    <h3 class="invite-title" id="inviteTitle">친구와 함께<br>감사 트리를 채워요</h3>
-    <p class="invite-lead" id="inviteLead">초대 링크로 들어온 친구들끼리만 서로의 감사를 볼 수 있어요.</p>
-    <div class="invite-linkrow"><span class="invite-link" id="inviteLinkText"></span></div>
-    <button type="button" class="invite-share" id="inviteShare">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c-5.1 0-9.2 3.3-9.2 7.4 0 2.3 1.3 4.4 3.3 5.7l-.8 3c-.1.4.3.7.6.5l3.5-2.1c.8.2 1.7.3 2.6.3 5.1 0 9.2-3.3 9.2-7.4S17.1 3.2 12 3.2z"/></svg>
-      <span id="inviteShareLabel">카카오톡으로 보내기</span>
-    </button>
-    <p class="invite-share-note">공유 창이 안 열리면 링크를 복사해 카카오톡 채팅방에 붙여넣어 주세요</p>
-    <button type="button" class="invite-copy2" id="inviteCopyModal">초대 링크 복사하기</button>
-    <button type="button" class="invite-webshare" id="inviteWebShare">내 감사 안 보이고 웹만 추천하기</button>
+    <button type="button" class="invite-x" id="inviteClose" aria-label="공유 창 닫기">&times;</button>
+    <span class="invite-kicker">Share the Tree</span>
+    <h3 class="invite-title" id="inviteTitle">친구에게<br>감사 트리를 보내요</h3>
+    <p class="invite-lead" id="inviteLead">보내는 방식 두 가지 중에 골라 주세요.</p>
+    <div class="invite-choices">
+      <button type="button" class="share-choice is-primary" id="inviteShare">
+        <span class="sc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.4 13.6a4.2 4.2 0 0 0 5.9 0l2.5-2.5a4.2 4.2 0 0 0-5.9-5.9l-1.3 1.3"/><path d="M13.6 10.4a4.2 4.2 0 0 0-5.9 0l-2.5 2.5a4.2 4.2 0 0 0 5.9 5.9l1.3-1.3"/></svg></span>
+        <span class="sc-txt">
+          <span class="sc-title">내 트리에 친구 초대하기</span>
+          <span class="sc-desc">서로 적은 감사를 같이 볼 수 있어요</span>
+        </span>
+      </button>
+      <button type="button" class="share-choice" id="inviteWebShare">
+        <span class="sc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.3 3.7 5.3 3.7 8.6S14.4 18.3 12 20.6M12 3.4C9.6 5.7 8.3 8.7 8.3 12s1.3 6.3 3.7 8.6"/></svg></span>
+        <span class="sc-txt">
+          <span class="sc-title">내 감사는 숨기고 웹만 추천하기</span>
+          <span class="sc-desc">내 글은 안 보이고 친구만의 새 트리가 열려요</span>
+        </span>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -5749,14 +5758,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var modal = $('inviteModal');
     if (!modal) return;
     var first = mode === 'first';
-    var title = $('inviteTitle'), lead = $('inviteLead'), label = $('inviteShareLabel');
-    if (title) title.innerHTML = first ? '첫 감사를<br>달았어요!' : '친구와 함께<br>감사 트리를 채워요';
+    var title = $('inviteTitle'), lead = $('inviteLead');
+    if (title) title.innerHTML = first ? '첫 감사를<br>달았어요!' : '친구에게<br>감사 트리를 보내요';
     if (lead) lead.textContent = first
-      ? '친구를 초대하면, 초대 링크로 들어온 친구들끼리만 서로의 감사를 볼 수 있어요.'
-      : '초대 링크로 들어온 친구들끼리만 서로의 감사를 볼 수 있어요.';
-    if (label) label.textContent = '카카오톡으로 보내기';
-    var linkText = $('inviteLinkText');
-    if (linkText) linkText.textContent = inviteUrl();
+      ? '친구에게 보내면, 초대 링크로 들어온 친구들끼리 서로의 감사를 볼 수 있어요.'
+      : '보내는 방식 두 가지 중에 골라 주세요.';
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     markInviteSeen();
@@ -5792,7 +5798,6 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   if ($('inviteBtn')) $('inviteBtn').addEventListener('click', function () { openInvite('hud'); });
   if ($('inviteShare')) $('inviteShare').addEventListener('click', shareInvite);
   if ($('inviteShare2')) $('inviteShare2').addEventListener('click', shareInvite);
-  if ($('inviteCopyModal')) $('inviteCopyModal').addEventListener('click', copyInvite);
   if ($('inviteClose')) $('inviteClose').addEventListener('click', closeInvite);
   if ($('inviteBg')) $('inviteBg').addEventListener('click', closeInvite);
 
@@ -5817,13 +5822,12 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           title: '12월의 감사 트리',
           text: '하루 한 가지 감사로 크리스마스까지 트리를 채워요.',
           url: url
-        }).then(function () {}, function () { copied(); });
+        }).then(function () { closeInvite(); }, function () { copied(); });
         return;
       } catch (e) {}
     }
     copied();
   }
-  if ($('webShareBtn')) $('webShareBtn').addEventListener('click', shareCleanTree);
   if ($('inviteWebShare')) $('inviteWebShare').addEventListener('click', shareCleanTree);
 
   var roomsSeq = 0;

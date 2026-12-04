@@ -72,10 +72,24 @@ check("상장 그림 자산", c.get("/cert-stamp.png").status_code == 200
 check("쿠폰 티켓 제거", "rebuyforyou" not in html and "20% OFF" not in html)
 check("빼기로 한 문장 없음", "이렇게 좋은 일까지 함께하게" not in html)
 
-print("[1c] 웹만 공유")
-check("상단 웹 공유 버튼", 'id="webShareBtn"' in html and 'class="pill pill-share"' in html)
-check("초대 창 웹 공유 버튼", 'id="inviteWebShare"' in html and "내 감사 안 보이고 웹만 추천하기" in html)
-check("깨끗한 주소 공유 함수", "cleanTreeUrl" in html and "location.origin + location.pathname" in html)
+print("[1c] 공유하기 하나 · 두 가지 공유 창")
+hud = html.split('<div class="hud-actions">')[1].split("</div>")[0]
+check("상단 알약 3개", hud.count('class="pill') == 3, hud.count('class="pill'))
+check("상단 공유하기 알약", 'id="inviteBtn"' in hud and ">공유하기<" in hud)
+check("친구 초대·웹 공유 알약은 없음", 'id="webShareBtn"' not in html
+      and ">친구 초대<" not in html and ">웹 공유<" not in html)
+check("초대 창 버튼 1", "내 트리에 친구 초대하기" in html
+      and "서로 적은 감사를 같이 볼 수 있어요" in html and 'id="inviteShare"' in html)
+check("초대 창 버튼 2", "내 감사는 숨기고 웹만 추천하기" in html
+      and "내 글은 안 보이고 친구만의 새 트리가 열려요" in html and 'id="inviteWebShare"' in html)
+check("두 버튼 모두 바 형태", html.count('class="share-choice') == 2
+      and "invite-webshare" not in html and "invite-copy2" not in html)
+check("버튼 1은 초대 링크 공유", "var url = inviteUrl();" in html and "navigator.share" in html
+      and "초대 링크를 복사했어요" in html)
+check("버튼 2는 깨끗한 주소 공유", "function cleanTreeUrl" in html
+      and "location.origin + location.pathname" in html and "shareCleanTree" in html)
+check("초대 창 공유 버튼 연결", "$('inviteShare').addEventListener('click', shareInvite)" in html
+      and "$('inviteWebShare').addEventListener('click', shareCleanTree)" in html)
 check("복사 안내 문구", "내 감사는 보이지 않는 새 트리 주소가 복사됐어요" in html)
 
 print("[1d] 감사 15자 제한")
