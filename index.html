@@ -4966,6 +4966,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (sc) sc.scrollTop = 0;
     loadRooms();
   }
+  /* 모임이 바뀌었거나 친구가 새로 들어왔을 때 목록이 멈춰 있지 않게 */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && corridorPanel.classList.contains('open')) loadRooms();
+  });
   function closeCorridor() {
     corridorPanel.classList.remove('open');
     corridorPanel.setAttribute('aria-hidden', 'true');
@@ -5097,24 +5101,28 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   if ($('inviteClose')) $('inviteClose').addEventListener('click', closeInvite);
   if ($('inviteBg')) $('inviteBg').addEventListener('click', closeInvite);
 
+  var roomsSeq = 0;
   function loadRooms() {
-    if (roomsLoading) return;
+    /* 다시 열 때마다 무조건 새로 읽는다. 앞선 요청이 늦게 끝나도
+       최신 요청의 결과만 그린다(순서가 뒤집혀 목록이 비어 보이던 문제). */
+    var seq = ++roomsSeq;
     roomsLoading = true;
     $('corridorNote').textContent = '불러오는 중이에요';
-    $('roomList').textContent = '';
     fetch('api/rooms', { cache: 'no-store', headers: apiHeaders() })
       .then(function (r) {
         if (!r.ok) throw new Error('http ' + r.status);
         return r.json();
       })
       .then(function (data) {
+        if (seq !== roomsSeq) return;
         var list = Object.prototype.toString.call(data) === '[object Array]' ? data : (data && data.rooms) || [];
         renderRooms(list);
       })
       .catch(function () {
+        if (seq !== roomsSeq) return;
         $('corridorNote').textContent = '친구들 감사를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
       })
-      .then(function () { roomsLoading = false; });
+      .then(function () { if (seq === roomsSeq) roomsLoading = false; });
   }
 
   function renderRooms(rooms) {
