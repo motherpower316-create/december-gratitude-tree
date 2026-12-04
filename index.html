@@ -4974,6 +4974,12 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     else if (n < MIN_CHARS) cnt.textContent = MIN_CHARS + '자 이상 · 지금 ' + n + '자';
     else cnt.textContent = n + '자 적었어요';
     cnt.classList.toggle('short', n > 0 && n < MIN_CHARS);
+    /* 짧아서 띄었던 안내는 다 채우면 바로 걷는다(옛 안내가 남아 헷갈리지 않게) */
+    var err = $('sheetErr');
+    if (err && err.textContent && shortLine() === 0
+        && (err.textContent.indexOf(MIN_CHARS + '자 이상') === 0 || err.textContent === '감사를 적어 주세요.')) {
+      err.textContent = '';
+    }
   }
   function paintCommit() {
     var btn = $('commitBtn');
