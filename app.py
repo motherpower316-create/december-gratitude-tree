@@ -663,6 +663,40 @@ def save_entries():
     )
 
 
+@app.get("/api/stats")
+def stats():
+    """함께 모인 금액 — 이 모임 방들의 적립 합계만 센다.
+
+    감사 본문·사용자 이름은 절대 내보내지 않고 합계와 인원수만 돌려준다.
+    적립 규칙은 화면과 같다: 하루 100원, 5·10·15·20일 +100원, 21일 완주 +200원.
+    """
+    g = _group()
+    con = _db()
+    try:
+        rows = con.execute(
+            "SELECT user_id, created_at FROM lines WHERE group_id = ?", (g,)
+        ).fetchall()
+    finally:
+        con.close()
+
+    days_by_user = {}
+    for uid, created in rows:
+        d = _kst_day(created)
+        if not d:
+            continue
+        days_by_user.setdefault(uid, set()).add(d)
+
+    total = 0
+    finished = 0
+    for days in days_by_user.values():
+        n = min(SLOT_TOTAL, len(days))
+        total += n * 100 + 100 * min(4, n // 5) + (200 if n >= SLOT_TOTAL else 0)
+        if n >= SLOT_TOTAL:
+            finished += 1
+
+    return jsonify(total=total, people=len(days_by_user), finished=finished)
+
+
 @app.get("/api/rooms")
 def rooms():
     """복도: 같은 모임의 방 목록. 다른 모임과 감사 본문은 절대 넣지 않는다."""
