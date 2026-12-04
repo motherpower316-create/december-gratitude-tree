@@ -5682,13 +5682,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var isMile = e.days >= EARN_STEP && e.days % EARN_STEP === 0;
     /* 보너스 날에는 100원이 먼저 쌓인 금액 → 그다음 보너스까지 더한 금액 순서로 보여 준다 */
     var base = isMile ? (e.total - EARN_BONUS) : e.total;
-    var tip = nextBonusTip(e.days);
-    var cheer = cheerLine(e.days);
     earnToast(wonTxt(EARN_PER) + '이 적립되었습니다',
-      '지금까지 ' + wonTxt(base) + ' · 아픈 아이들에게 후원돼요', 2600, true, isMile ? '' : tip, isMile ? '' : cheer);
+      '지금까지 ' + wonTxt(base) + '이 아픈 아이들에게 전달돼요', 2400);
     if (isMile) {
       earnToast(e.days + '일 채웠어요! 보너스 ' + wonTxt(EARN_BONUS),
-        '지금까지 ' + wonTxt(e.total) + ' · 아픈 아이들에게 후원돼요', 2900, true, tip, cheer);
+        '지금까지 ' + wonTxt(e.total) + '이 아픈 아이들에게 전달돼요', 2600, true, '', cheerLine(e.days));
     }
   }
 
