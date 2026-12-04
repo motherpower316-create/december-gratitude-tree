@@ -85,14 +85,66 @@ check("짧은 감사 안내", "공백 제외 ' + MIN_CHARS + '자 이상 적어 
 
 print("[1e] 상단 참여자 요약·완주 가드")
 check("상단 둘째 줄 요소", 'id="hudStatSub"' in html and "hud-stat-sub" in html)
-check("전체 참여자 문구", "'전체 ' + people + '명 · 21일 완주 '" in html)
-check("편지 요약 줄", 'id="dnSum"' in html and "전체 ' + lastStatsPeople + '명 참여 · 21일 완주 '" in html)
+check("전체 참여자 문구", "function friendLine" in html
+      and "'미안이 친구들 <b>' + (Number(people) || 0) + '명</b>이 '" in html
+      and "(past ? '함께했습니다' : '함께하고 있어요')" in html
+      and "sub.innerHTML = friendLine(people)" in html)
+check("편지 요약 줄", 'id="dnSum"' in html and "sum.innerHTML = friendLine(lastStatsPeople)" in html)
+check("완주·10일 이상 숫자는 빼고 한 줄로", "명 참여 · 21일 완주 " not in html and "명 · 10일 이상 " not in html
+      and 'id="endedSum"' in html and "sum.innerHTML = friendLine(lastStatsPeople)" in html)
 check("완주 가드 함수", "function finishUnlocked" in html and "ornamentCount() >= SLOT_TOTAL" in html)
 check("완주 가드 문구", "21일을 모두 채운 완주자만 인증서를 받을 수 있어요." in html)
 check("showDone·showCert 모두 가드", html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }") == 2,
       html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }"))
-check("미리보기 이름 파라미터", "var PREVIEW_NAME = ''" in html and "myTitle = PREVIEW_NAME || '하준맘'" in html)
+check("미리보기 이름 파라미터", "var PREVIEW_NAME = ''" in html
+      and "myTitle = PREVIEW_NAME || (PREVIEW === 'ended' ? '미안이' : '하준맘')" in html)
 check("둘러보기 링크는 내 ID를 바꾸지 않는다", "var demoView = false" in html and "if (!demoView) localStorage.setItem(WEB_UID_KEY, WEB_UID)" in html)
+
+print("[1g] 상장 이름 강조 · 마무리 인사 · 인스타 링크")
+# 1) 상장 이름만 딥 버건디
+check("상장 이름 span", '<span class="cert-who">' in html and ".cert-who{color:#7c1521;}" in html)
+check("상장 이름 줄이 span 으로 다시 그려진다", "who.className = 'cert-who'" in html and "nm.appendChild(who)" in html)
+check("캔버스도 이름만 버건디", "function drawCertName" in html and "function runText" in html
+      and "parts = [full.slice(0, at), name, full.slice(at + name.length)]" in html)
+check("캔버스 이름 줄은 전용 함수로", "if (sel === '.cert-name') { drawCertName(paper.querySelector('.cert-name')); return; }" in html)
+# 2) 26일 이후 미완주자 마무리 인사
+check("마무리 모달 요소", 'id="endedModal"' in html and 'id="endedLead"' in html
+      and 'id="endedSum"' in html and 'id="endedRecords"' in html and 'id="endedClose"' in html)
+check("마무리 인사 문구 그대로", "안녕하세요. 박미안 입니다" in html)
+check("인증서 안 열림 안내", "21일 완주를 채우지 못해 완주 인증서는 열리지 않지만," in html
+      and "그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요." in html)
+check("마무리 화면 참여 현황은 과거형", "sum.innerHTML = friendLine(lastStatsPeople, true)" in html
+      and '미안이 친구들 <b>0</b>명이 함께했습니다' in html)
+check("종료 판정은 1일차+21일", "function isCampaignEnded" in html and "s + SLOT_TOTAL * 86400000" in html)
+check("미완주자에게만 (완주자는 산타·편지·인증서 먼저)", "if (Math.min(SLOT_TOTAL, entries.length) >= SLOT_TOTAL) return;" in html
+      and "function armEnded" in html and "armEnded(1600)" in html)
+check("세션당 한 번만", "gt_v8_ended_seen" in html and "sessionStorage.setItem(KEY_ENDED" in html)
+check("?preview=ended 지원", "PREVIEW === 'ended'" in html and "미리보기 · 마무리 인사" in html
+      and "setTimeout(showEnded, 350)" in html)
+check("기록 패널 열기", "$('endedRecords').addEventListener('click', function () { hideEnded(); openRecords(); })" in html)
+check("하트 이모지 없음", not any(h in html for h in ("♥", "❤", "💗", "💖", "💕")))
+# 3) 개발자 인스타그램 링크 — 마무리 화면 + 완주 편지
+INSTA = 'href="https://www.instagram.com/hajunmom_daily" target="_blank" rel="noopener noreferrer"'
+check("마무리 화면 인스타 링크", 'id="endedInsta"' in html and INSTA in html)
+check("완주 편지 인스타 링크", 'id="doneInsta"' in html and "개발자 인스타그램 구경가기" in html
+      and html.count(INSTA) >= 2, html.count(INSTA))
+check("편지 링크도 편지 버튼 모양", "a.lt-btn{text-decoration:none;" in html)
+
+print("[1h] 12월 26일 이후 — 감사 여정 마감 잠금")
+check("마감 판정 함수", "function isCampaignEnded" in html and "kstTodayUTC() >= s + SLOT_TOTAL * 86400000" in html)
+check("1일차를 모르면 개막일 12/5 기준", "if (s == null) s = Date.UTC(2026, 11, 5);" in html)
+check("마감 안내 문구", "12월 25일로 감사 여정이 마감되었어요." in html)
+check("장식 누를 때 막는다", "if (!full && isCampaignEnded()) { toast(ENDED_MSG); return; }" in html)
+check("감사 쓰기 창도 막는다", "if (isCampaignEnded()) { toast(ENDED_MSG); return; }" in html)
+check("지난 날짜 소급도 같은 길에서 막힌다", "openSheetNew(null, o.id, null, miss[0])" in html
+      and "function openSheetNew(pos, ornType, draftLines, dayISO) {" in html)
+check("저장 직전 한 번 더 막는다", "자리를 고르는 사이 자정이 지났을 수 있다" in html)
+check("트레이 안내도 마감 문구", "} else if (isCampaignEnded() && !full) {" in html)
+check("완주자 편지·인증서는 그대로", "function finishUnlocked" in html
+      and html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }") == 2)
+check("기록 보기는 잠그지 않는다", "endedRecords').addEventListener('click', function () { hideEnded(); openRecords(); }" in html)
+check("12/5 + 21일 = 12/26 00:00",
+      (datetime(2026, 12, 5, tzinfo=timezone.utc) + timedelta(days=21)).date().isoformat() == "2026-12-26")
 
 print("[1f] 인앱 브라우저 안내")
 check("인앱 안내띠 요소", 'id="inappBar"' in html and 'id="inappClose"' in html)

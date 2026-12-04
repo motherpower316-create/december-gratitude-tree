@@ -1268,6 +1268,7 @@
     font-family:var(--sans);font-size:calc(12.3 * var(--u));font-weight:600;
     letter-spacing:-.012em;color:#4A2A1A;}
   .lt-btn svg{flex:0 0 auto;width:calc(14.4 * var(--u));height:calc(14.4 * var(--u));color:#8E1B29;}
+  a.lt-btn{text-decoration:none;box-sizing:border-box;}
   .lt-btn:active{filter:brightness(.985);transform:translateY(1px);}
   .lt-close{display:block;margin:calc(9 * var(--u)) auto 0;padding:calc(4 * var(--u)) calc(12 * var(--u));
     background:none;border:0;cursor:pointer;
@@ -1330,6 +1331,8 @@
   .cert-name{position:absolute;left:0;right:0;top:37.4cqw;margin:0;
     font-family:'NanumBrush','Nanum Brush Script','Nanum Pen',cursive;
     font-size:6.1cqw;line-height:1.15;font-weight:400;letter-spacing:.01em;color:#33201B;}
+  /* 이름만 딥 버건디 — 나머지 '행복을 채워낸 …님'은 진한 먹색 그대로 */
+  .cert-who{color:#7c1521;}
   .cert-line{display:block;height:.11cqw;background:linear-gradient(90deg,
     rgba(122,32,42,0),rgba(122,32,42,.55) 12%,rgba(122,32,42,.55) 88%,rgba(122,32,42,0));}
   .cert-line.nm{position:absolute;left:25.85%;width:48.3%;top:45.36cqw;}
@@ -1377,6 +1380,53 @@
     font-family:var(--sans);font-size:12px;font-weight:400;color:rgba(240,224,198,.62);}
   .cert-close:active{color:rgba(255,244,226,.9);}
   body.cert-open .hud-top,body.cert-open .tray{opacity:0 !important;pointer-events:none;}
+
+  /* ---------- 21일이 끝난 뒤 미완주자 — 마무리 인사 (다크 글래스) ---------- */
+  .ended{position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .34s ease,visibility .34s;}
+  .ended.open{opacity:1;visibility:visible;pointer-events:auto;}
+  .ended-bg{position:absolute;inset:0;
+    background:radial-gradient(72% 48% at 50% 34%,rgba(255,206,148,.10) 0%,rgba(255,190,120,0) 72%),
+      linear-gradient(180deg,rgba(4,5,9,.88) 0%,rgba(6,6,10,.94) 100%);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+  .ended-card{position:relative;z-index:2;width:min(100%,392px);max-height:100%;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:26px 21px calc(18px + env(safe-area-inset-bottom));text-align:center;
+    border-radius:22px;border:1px solid rgba(235,206,158,.36);
+    background:
+      radial-gradient(120% 46% at 50% 0%,rgba(255,226,186,.14) 0%,rgba(255,226,186,0) 62%),
+      linear-gradient(180deg,rgba(74,13,23,.97) 0%,rgba(30,7,12,.985) 100%);
+    box-shadow:0 30px 64px -26px rgba(0,0,0,.92),inset 0 1px 0 rgba(255,238,208,.16);
+    transform:translateY(16px) scale(.97);opacity:.6;
+    transition:transform .42s cubic-bezier(.2,.8,.25,1),opacity .34s ease;}
+  .ended.open .ended-card{transform:none;opacity:1;}
+  .ended-kicker{display:block;margin:0;font-family:var(--sans);font-size:8.6px;font-weight:500;
+    letter-spacing:.34em;text-transform:uppercase;color:rgba(240,222,190,.62);}
+  .ended-lead{margin:12px 0 0;font-family:var(--sans);font-weight:700;
+    font-size:clamp(19px,5.4vw,21.5px);line-height:1.4;letter-spacing:-.032em;
+    color:#FFF8EC;text-shadow:0 2px 14px rgba(0,0,0,.42);word-break:keep-all;}
+  .ended-body{margin:15px 0 0;font-family:var(--sans);font-weight:400;font-size:13px;
+    line-height:1.72;letter-spacing:-.005em;color:rgba(252,238,214,.92);word-break:keep-all;}
+  .ended-quote{margin:16px 0 0;padding:12px 13px;border-radius:12px;
+    border:1px solid rgba(240,206,154,.26);background:rgba(20,6,11,.44);
+    font-family:var(--sans);font-weight:500;font-size:12.2px;line-height:1.66;letter-spacing:-.005em;
+    color:rgba(252,238,214,.90);word-break:keep-all;}
+  .ended-sum{margin:14px 0 0;font-family:var(--sans);font-size:11px;font-weight:500;
+    line-height:1.5;letter-spacing:.01em;color:rgba(240,222,190,.66);}
+  .ended-acts{display:flex;flex-direction:column;gap:8px;margin-top:20px;}
+  .ended-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+    padding:13px 12px;border-radius:12px;cursor:pointer;
+    border:1px solid rgba(235,206,158,.34);background:rgba(255,240,220,.06);
+    font-family:var(--sans);font-size:13.2px;font-weight:600;letter-spacing:-.012em;
+    color:#F6E8CE;text-decoration:none;box-sizing:border-box;}
+  .ended-btn svg{flex:0 0 auto;width:15px;height:15px;}
+  .ended-btn.primary{background:linear-gradient(180deg,#FDF6E6,#F1E2C6);
+    border-color:rgba(255,244,222,.62);color:#5A1A22;}
+  .ended-btn:active{transform:translateY(1px);filter:brightness(.985);}
+  .ended-btn.quiet{background:none;border-color:rgba(235,206,158,.20);
+    font-weight:400;font-size:12.4px;color:rgba(240,222,192,.70);}
+  body.ended-open .hud-top,body.ended-open .tray{opacity:0 !important;pointer-events:none;}
 
   body.done-open .hud-top,body.done-open .tray{opacity:0 !important;pointer-events:none;}
 
@@ -2268,7 +2318,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
             <span class="dn-div" aria-hidden="true"></span>
             <p class="dn-label">미안이와 친구들이 함께 만든 기부금</p>
             <p class="dn-all" id="dnAll">2,700원</p>
-            <p class="dn-sum" id="dnSum">전체 1명 참여 · 21일 완주 0명 · 10일 이상 0명</p>
+            <p class="dn-sum" id="dnSum">미안이 친구들 <b>1</b>명이 함께하고 있어요</p>
             <p class="dn-note">친구들이 실천한 감사만큼 미안이가 기부합니다.<br>우리의 감사가 아픈 아이들에게 따뜻한 마음으로 전달될 수 있도록 할게요.</p>
           </div>
           <div class="lt-body">
@@ -2284,6 +2334,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 5.4h6.2c.7 0 1.2.5 1.2 1.2v12.8c0-.7-.5-1.2-1.2-1.2H4.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M19.4 5.4h-6.2c-.7 0-1.2.5-1.2 1.2v12.8c0-.7.5-1.2 1.2-1.2h6.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 8.4h3M7 11.2h3M14 8.4h3M14 11.2h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
               <span>21일간의 내 감사 돌아보기</span>
             </button>
+            <a class="lt-btn lt-insta" id="doneInsta"
+               href="https://www.instagram.com/hajunmom_daily" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.1" cy="6.9" r="1.15" fill="currentColor" stroke="none"/></svg>
+              <span>개발자 인스타그램 구경가기</span>
+            </a>
           </div>
           <button type="button" class="lt-close" id="doneClose">닫기</button>
         </div>
@@ -2310,7 +2365,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           <span class="ct-txt">감사 완주 인증서</span>
           <span class="ct-line" aria-hidden="true"></span>
         </div>
-        <p class="cert-name" id="certName">행복을 채워낸 친구님</p>
+        <p class="cert-name" id="certName">행복을 채워낸 <span class="cert-who">친구</span>님</p>
         <span class="cert-line nm" aria-hidden="true"></span>
         <div class="cert-body">
           <p class="cert-text">평범한 날에도, 쉽지 않았던 날에도<br>감사할 이유를 찾으며<br>21일의 감사 여정을 완주하였습니다.</p>
@@ -2339,6 +2394,27 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <span>인증서 이미지 저장</span>
       </button>
       <button type="button" class="cert-close" id="certClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 21일이 끝난 뒤 미완주자 — 마무리 인사 ================= -->
+<div class="ended" id="endedModal" role="dialog" aria-modal="true" aria-labelledby="endedLead" aria-hidden="true">
+  <div class="ended-bg" id="endedBg"></div>
+  <div class="ended-card">
+    <p class="ended-kicker">THE GRATITUDE PROJECT</p>
+    <p class="ended-lead" id="endedLead">안녕하세요. 박미안 입니다</p>
+    <p class="ended-body" id="endedBody">21일 동안 매일 채우지는 못했더라도,<br>함께 감사하며 한 해를 돌아봐 주셔서 고맙습니다.</p>
+    <p class="ended-quote">21일 완주를 채우지 못해 완주 인증서는 열리지 않지만,<br>그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.</p>
+    <p class="ended-sum" id="endedSum">미안이 친구들 <b>0</b>명이 함께했습니다</p>
+    <div class="ended-acts">
+      <button type="button" class="ended-btn primary" id="endedRecords">내 감사 돌아보기</button>
+      <a class="ended-btn" id="endedInsta"
+         href="https://www.instagram.com/hajunmom_daily" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.1" cy="6.9" r="1.15" fill="currentColor" stroke="none"/></svg>
+        <span>개발자 인스타그램 구경가기</span>
+      </a>
+      <button type="button" class="ended-btn quiet" id="endedClose">닫기</button>
     </div>
   </div>
 </div>
@@ -3621,6 +3697,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (s == null) return -1;
     return Math.round((kstTodayUTC() - s) / 86400000);
   }
+  /* 21일 여정이 끝났는가 — 21일째(마지막 날) 다음 자정(KST)부터.
+     12/5 시작이면 2026-12-26 00:00. 1일차를 모르면 개막일(12/5)로 본다. */
+  function isCampaignEnded() {
+    if (PREVIEW === 'ended') return true;   /* 마감 화면 미리보기는 마감된 상태 그대로 보여 준다 */
+    var s = isoToUTC(groupStart);
+    if (s == null) s = Date.UTC(2026, 11, 5);
+    return kstTodayUTC() >= s + SLOT_TOTAL * 86400000;
+  }
+  var ENDED_MSG = '12월 25일로 감사 여정이 마감되었어요.';
   function dateLabel(off) {
     var s = isoToUTC(groupStart);
     if (s == null) return '';
@@ -4000,7 +4085,16 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   function paintCert() {
     var c = certInfo();
-    if ($('certName')) $('certName').textContent = c.line;
+    var nm = $('certName');
+    if (nm) {
+      /* 이름만 강조 — '행복을 채워낸 '과 '님'은 그대로, 이름만 딥 버건디 */
+      nm.textContent = '행복을 채워낸 ';
+      var who = d.createElement('span');
+      who.className = 'cert-who';
+      who.textContent = c.name;
+      nm.appendChild(who);
+      nm.appendChild(d.createTextNode('님'));
+    }
     if ($('certDate')) $('certDate').textContent = c.date;
     if ($('certDonation')) $('certDonation').textContent = c.donation;
     return c;
@@ -4026,6 +4120,62 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     $('certClose').addEventListener('click', hideCert);
     $('certBg').addEventListener('click', hideCert);
     $('certSave').addEventListener('click', certSavePng);
+  }
+
+  /* ================= 21일이 끝난 뒤 — 미완주자 마무리 인사 ================= */
+  var endedEl = $('endedModal');
+  var KEY_ENDED = 'gt_v8_ended_seen';
+  var endedArmed = false;
+  function endedSeen() {
+    if (PREVIEW === 'ended') return false;
+    try { return sessionStorage.getItem(KEY_ENDED) === '1'; } catch (e) { return false; }
+  }
+  function paintEnded() {
+    var body = $('endedBody');
+    if (body) {
+      var who = (myTitle || '').replace(/^\s+|\s+$/g, '');
+      body.textContent = (who ? who + '님, ' : '')
+        + '21일 동안 매일 채우지는 못했더라도, 함께 감사하며 한 해를 돌아봐 주셔서 고맙습니다.';
+    }
+    var sum = $('endedSum');
+    if (sum) sum.innerHTML = friendLine(lastStatsPeople, true);
+  }
+  function showEnded() {
+    if (!endedEl || endedEl.classList.contains('open')) return;
+    paintEnded();
+    endedEl.classList.add('open');
+    endedEl.setAttribute('aria-hidden', 'false');
+    d.body.classList.add('ended-open');
+    var card = endedEl.querySelector('.ended-card');
+    if (card) card.scrollTop = 0;
+    if (PREVIEW !== 'ended') { try { sessionStorage.setItem(KEY_ENDED, '1'); } catch (e) {} }
+  }
+  function hideEnded() {
+    if (!endedEl) return;
+    endedEl.classList.remove('open');
+    endedEl.setAttribute('aria-hidden', 'true');
+    d.body.classList.remove('ended-open');
+  }
+  /* 26일 이후에도 21개를 다 채운 완주자는 산타 → 편지 → 상장 인증서 흐름이 먼저다.
+     미완주자(entries.length < SLOT_TOTAL)에게만, 문을 열고 방에 들어온 뒤 한 번 인사한다. */
+  function armEnded(delay) {
+    if (!endedEl || endedArmed || endedSeen()) return;
+    if (PREVIEW !== 'ended') {
+      if (!isCampaignEnded()) return;
+      if (Math.min(SLOT_TOTAL, entries.length) >= SLOT_TOTAL) return;
+      if (finishUnlocked()) return;
+    }
+    endedArmed = true;
+    setTimeout(function tryShow(left) {
+      if (endedSeen()) return;
+      if (!introDone && left > 0) { setTimeout(function () { tryShow(left - 1); }, 400); return; }
+      showEnded();
+    }, Math.max(0, delay || 0), 60);
+  }
+  if (endedEl) {
+    $('endedClose').addEventListener('click', hideEnded);
+    $('endedBg').addEventListener('click', hideEnded);
+    $('endedRecords').addEventListener('click', function () { hideEnded(); openRecords(); });
   }
 
   /* 화면에 보이는 상장 그대로를 캔버스에 옮겨 2244×2804 PNG로 그린다.
@@ -4106,6 +4256,52 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         x0 += widths[n] + sp;
       }
     }
+    /* 왼쪽부터 이어 그리기 — 조각마다 색을 달리할 때 쓴다(이름 강조) */
+    function runWidth(t, font, sp) {
+      g.font = font;
+      var chars = t.split(''), i, total = 0;
+      for (i = 0; i < chars.length; i++) total += g.measureText(chars[i]).width;
+      if (chars.length > 1) total += sp * (chars.length - 1);
+      return total;
+    }
+    function runText(t, x, cy, font, color, sp) {
+      g.font = font; g.fillStyle = color; g.textBaseline = 'middle'; g.textAlign = 'left';
+      var chars = t.split(''), i, w, x0 = x;
+      for (i = 0; i < chars.length; i++) {
+        w = g.measureText(chars[i]).width;
+        g.fillText(chars[i], x0, cy);
+        x0 += w + sp;
+      }
+    }
+    /* 상장 이름 줄 — '행복을 채워낸 '·'님'은 진한 먹색, 이름만 딥 버건디(#7c1521) */
+    function drawCertName(el) {
+      if (!el) return;
+      var rr = rel(el), cs = getComputedStyle(el);
+      if (!rr.w && !rr.h) return;
+      var fs = parseFloat(cs.fontSize) * k;
+      if (!fs) return;
+      var font = (cs.fontStyle || 'normal') + ' ' + cs.fontWeight + ' ' + fs.toFixed(2) + 'px ' + cs.fontFamily;
+      var sp = cs.letterSpacing && cs.letterSpacing !== 'normal' ? (parseFloat(cs.letterSpacing) || 0) * k : 0;
+      var who = el.querySelector('.cert-who');
+      var name = who ? (who.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '') : '';
+      var full = (el.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      var base = cs.color, accent = (who && getComputedStyle(who).color) || '#7c1521';
+      var parts, colors, at = name ? full.indexOf(name) : -1;
+      if (!name || at < 0) { parts = [full]; colors = [base]; }
+      else {
+        parts = [full.slice(0, at), name, full.slice(at + name.length)];
+        colors = [base, accent, base];
+      }
+      var widths = [], total = 0, p;
+      for (p = 0; p < parts.length; p++) { widths[p] = runWidth(parts[p], font, sp); total += widths[p]; }
+      if (parts.length > 1) total += sp * (parts.length - 1);
+      var x = rr.x + rr.w / 2 - total / 2, cy = rr.y + rr.h / 2;
+      for (p = 0; p < parts.length; p++) {
+        if (!parts[p]) continue;
+        runText(parts[p], x, cy, font, colors[p], sp);
+        x += widths[p] + sp;
+      }
+    }
     function drawBlock(el) {
       if (!el) return;
       var rr = rel(el), cs = getComputedStyle(el);
@@ -4155,6 +4351,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       '.cert-text', '.ct-label', '.ct-num', '.ct-unit', '.cert-note',
       '.cert-date', '.cert-issuer', '.cert-mian'];
     ORDER.forEach(function (sel) {
+      if (sel === '.cert-name') { drawCertName(paper.querySelector('.cert-name')); return; }
       var nodes = paper.querySelectorAll(sel);
       for (var i = 0; i < nodes.length; i++) drawBlock(nodes[i]);
     });
@@ -4878,6 +5075,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   /* pos 없이 열면 "감사 쓰기부터" — 종류는 아래 장식 줄에서 이미 골랐다 */
   function openSheetNew(pos, ornType, draftLines, dayISO) {
+    /* 21일 여정이 끝난 뒤에는 새 감사를 쓰지 않는다 */
+    if (isCampaignEnded()) { toast(ENDED_MSG); return; }
     var dISO = dayISO || kstTodayISO();
     sheetCtx = {
       x: pos ? pos.x : null, y: pos ? pos.y : null, d: pos ? pos.d : null,
@@ -4927,6 +5126,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   /* 감사를 다 쓰고 "다 썼어요"를 누르면 — 시트를 닫고 자리 고르기로 */
   function beginPlacement() {
     if (!sheetCtx) return;
+    if (isCampaignEnded()) {
+      $('sheetErr').textContent = ENDED_MSG;
+      return;
+    }
     var lines = sheetLines.filter(Boolean).map(cp);
     if (lines.length < LINES_MAX) { $('sheetErr').textContent = '감사를 적어 주세요.'; return; }
     var short = shortLine();
@@ -4947,6 +5150,17 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   /* 자리를 눌렀을 때 — 그 자리에 장식가 달린다(3D 연출 + 위치에 따른 효과음) */
   function placeOrnament(p) {
     if (!pendingNew || !p) return;
+    /* 자리를 고르는 사이 자정이 지났을 수 있다 — 저장 전에 한 번 더 막는다 */
+    if (isCampaignEnded()) {
+      pendingNew = null;
+      placing = false;
+      selectedType = null;
+      d.body.classList.remove('picking', 'placing');
+      hidePlaceHints();
+      paintTrayHint();
+      toast(ENDED_MSG);
+      return;
+    }
     var pn = pendingNew;
     var dd = depthFor(p.y);
     /* 소급해 적은 감사는 그 날짜의 시각으로, 오늘 감사는 지금 시각으로 */
@@ -5083,7 +5297,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     row.textContent = '';
     var full = ornamentCount() >= SLOT_TOTAL;
     var t = todayOrn();
-    var closed = !!t || full;
+    var closed = !!t || full || isCampaignEnded();
     pickList().forEach(function (o, i) {
       var b = d.createElement('button');
       b.type = 'button';
@@ -5104,6 +5318,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (viewing) return;
+        /* 21일 여정이 끝난 뒤에는 새 감사·지난 날 채우기를 받지 않는다 */
+        if (!full && isCampaignEnded()) { toast(ENDED_MSG); return; }
         if (t) {
           /* 오늘은 썼어도 비어 있는 지난 날이 있으면 그 날을 채우러 간다 */
           var miss = missedDayList();
@@ -5139,6 +5355,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var hint;
     if (viewing) {
       hint = '읽기만 하는 방이에요';
+    } else if (isCampaignEnded() && !full) {
+      hint = ENDED_MSG;
     } else if (t) {
       var missN = missedDayList().length;
       if (missN && !full) hint = '지난 ' + missN + '일 감사 채우기 ›';
@@ -5868,6 +6086,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     refreshAll();
     if (!hadServer) migrateLocal();
     else if (pendingTitle) saveEntries();
+    /* 21일이 끝난 뒤 미완주자면 마무리 인사 (완주자는 산타·편지·인증서가 먼저) */
+    armEnded(1600);
   }
 
   /* ---------------- 미리보기: 21개를 채운 상태 만들기 ---------------- */
@@ -5895,16 +6115,18 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function startPreview() {
     var tag = $('previewTag');
     var pvLetter = PREVIEW === 'letter' || PREVIEW === 'cert';
+    var pvEnded = PREVIEW === 'ended';
     if (tag) {
       tag.hidden = false;
       tag.textContent = PREVIEW === 'final' ? '미리보기 · 완주 화면'
         : PREVIEW === 'letter' ? '미리보기 · 완주 편지'
         : PREVIEW === 'cert' ? '미리보기 · 완주 인증서'
+        : PREVIEW === 'ended' ? '미리보기 · 마무리 인사'
         : (PREVIEW === 'night' ? '미리보기 · 밤' : '미리보기 · 낮');
     }
     /* 미리보기로 들어와도 음악은 켜지도록 (막히면 첫 터치에 재시도) */
     armBgm();
-    if (PREVIEW !== 'final' && !pvLetter) return;
+    if (PREVIEW !== 'final' && !pvLetter && !pvEnded) return;
     intro.classList.add('gone');
     intro.style.display = 'none';
     d.documentElement.classList.remove('locked');
@@ -5913,6 +6135,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     layout();
     refreshAll();
     revealGifts(true);
+    if (pvEnded) {
+      /* 21일이 끝난 미완주자 화면 — 바로 마무리 인사 */
+      setTimeout(showEnded, 350);
+      return;
+    }
     if (pvLetter) {
       /* 편지·인증서 미리보기 — 산타 연출 없이 바로 */
       setTimeout(function () {
@@ -5927,12 +6154,13 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
 
   function boot() {
-    /* 완주 미리보기: 서버를 부르지 않고 이 화면 메모리에만 21개를 채운다 */
-    if (PREVIEW === 'final' || PREVIEW === 'letter' || PREVIEW === 'cert') {
+    /* 완주·마무리 미리보기: 서버를 부르지 않고 이 화면 메모리에만 만든다 */
+    if (PREVIEW === 'final' || PREVIEW === 'letter' || PREVIEW === 'cert' || PREVIEW === 'ended') {
       serverKnown = false;
-      myTitle = PREVIEW_NAME || '하준맘';
+      myTitle = PREVIEW_NAME || (PREVIEW === 'ended' ? '미안이' : '하준맘');
       paintTitle(myTitle);
-      entries = previewFill();
+      /* 마무리 인사 미리보기는 미완주자처럼 21일 중 아홉 날만 채운 상태 */
+      entries = PREVIEW === 'ended' ? previewFill().slice(0, 9) : previewFill();
       refreshAll();
       return;
     }
@@ -5953,6 +6181,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         paintTitle('');
         revealIntroName();
         refreshAll();
+        armEnded(1600);
       });
   }
 
@@ -6183,6 +6412,12 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
   /* ---------------- 함께 모인 금액 ---------------- */
   var lastStatsTotal = 0, lastStatsPeople = 0, lastStatsFinished = 0, lastStatsTen = 0;
+  /* 인원 요약은 한 줄로 — 진행 중에는 '미안이 친구들 N명이 함께하고 있어요',
+     마무리 화면은 지난 일이라 '미안이 친구들 N명이 함께했습니다' */
+  function friendLine(people, past) {
+    return '미안이 친구들 <b>' + (Number(people) || 0) + '명</b>이 '
+      + (past ? '함께했습니다' : '함께하고 있어요');
+  }
   /* 완주 편지의 기부금 박스 — 내 적립액과 모두의 기부금 */
   function paintDonation() {
     var mine = $('dnMine'), all = $('dnAll'), sum = $('dnSum');
@@ -6191,10 +6426,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     /* 서버 집계가 아직 0이거나 잠시 비어도 2,700원 아래로는 내려가지 않게 */
     var total = Math.max(lastStatsTotal, 2700);
     if (all) all.textContent = wonTxt(total);
-    if (sum) {
-      sum.textContent = '전체 ' + lastStatsPeople + '명 참여 · 21일 완주 ' + lastStatsFinished
-        + '명 · 10일 이상 ' + lastStatsTen + '명';
-    }
+    if (sum) sum.innerHTML = friendLine(lastStatsPeople);
   }
   function paintStats(st) {
     var el = $('hudStat'), tx = $('hudStatTxt'), sub = $('hudStatSub');
@@ -6205,6 +6437,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     lastStatsFinished = Number(st && st.finished) || 0;
     lastStatsTen = Number(st && st.tenPlus) || 0;
     paintDonation();
+    paintEnded();
     if (!el || !tx) return;
     /* 아직 모인 금액도 참여자도 없으면 통째로 숨긴다 */
     if (n <= 0 && people <= 0) { el.hidden = true; return; }
@@ -6217,11 +6450,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     }
     if (sub) {
       if (people > 0) {
-        sub.textContent = '전체 ' + people + '명 · 21일 완주 ' + lastStatsFinished
-          + '명 · 10일 이상 ' + lastStatsTen + '명';
+        sub.innerHTML = friendLine(people);
         sub.hidden = false;
       } else {
-        sub.textContent = '';
+        sub.innerHTML = '';
         sub.hidden = true;
       }
     }
@@ -6245,6 +6477,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   /* ---------------- keyboard / escape ---------------- */
   d.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
+    if (endedEl && endedEl.classList.contains('open')) { hideEnded(); return; }
     if (certEl && certEl.classList.contains('open')) { hideCert(); return; }
     if ($('inviteModal') && $('inviteModal').classList.contains('open')) { closeInvite(); return; }
     if ($('readModal').classList.contains('open')) { closeLetter(); return; }
