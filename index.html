@@ -1210,72 +1210,131 @@
     margin:0 auto calc(9 * var(--u));
     background:linear-gradient(90deg,rgba(178,140,86,0),rgba(178,140,86,.78),rgba(178,140,86,0));}
 
-  /* 벨벳 20% OFF 티켓 — 짙은 버건디 벨벳 + 샴페인 골드 레터링 + 위에서 내려온 새틴 리본 */
-  .lt-tk-wrap{position:relative;margin:calc(12 * var(--u)) 0 0;}
-  .lt-ticket{display:block;position:relative;margin:0;
-    padding:calc(20 * var(--u)) calc(15 * var(--u)) calc(16 * var(--u));
-    border-radius:calc(4.6 * var(--u));
+  /* 기부금 요약 박스 — 둥근 크림 박스 + 금색 구분선 */
+  .lt-donate{margin:calc(13 * var(--u)) 0 calc(2 * var(--u));
+    padding:calc(15 * var(--u)) calc(13 * var(--u)) calc(13 * var(--u));
+    border-radius:calc(9 * var(--u));text-align:center;
     background:
-      radial-gradient(130% 84% at 50% -30%,rgba(255,222,186,.22) 0%,rgba(255,222,186,0) 58%),
-      linear-gradient(112deg,rgba(255,240,220,.10) 0%,rgba(255,240,220,0) 24%,rgba(0,0,0,.16) 46%,rgba(255,232,204,.06) 66%,rgba(0,0,0,.20) 100%),
-      radial-gradient(98% 132% at 50% 44%,#801C29 0%,#671420 44%,#460A14 100%);
-    box-shadow:0 calc(20 * var(--u)) calc(30 * var(--u)) calc(-18 * var(--u)) rgba(58,8,14,.50),
-      inset 0 0 calc(34 * var(--u)) rgba(28,3,8,.38),
-      inset 0 1px 0 rgba(255,214,178,.16);
-    text-decoration:none;
-    clip-path:polygon(calc(7 * var(--u)) 0,calc(100% - 7 * var(--u)) 0,100% calc(7 * var(--u)),
-      100% calc(100% - 7 * var(--u)),calc(100% - 7 * var(--u)) 100%,calc(7 * var(--u)) 100%,
-      0 calc(100% - 7 * var(--u)),0 calc(7 * var(--u)));
-    -webkit-mask-image:radial-gradient(circle at 0 50%,transparent calc(6.1 * var(--u)),#000 calc(6.7 * var(--u))),
-      radial-gradient(circle at 100% 50%,transparent calc(6.1 * var(--u)),#000 calc(6.7 * var(--u)));
-    -webkit-mask-position:left top,right top;
-    -webkit-mask-size:51% 100%,51% 100%;
-    -webkit-mask-repeat:no-repeat,no-repeat;
-    mask-image:radial-gradient(circle at 0 50%,transparent calc(6.1 * var(--u)),#000 calc(6.7 * var(--u))),
-      radial-gradient(circle at 100% 50%,transparent calc(6.1 * var(--u)),#000 calc(6.7 * var(--u)));
-    mask-position:left top,right top;
-    mask-size:51% 100%,51% 100%;
-    mask-repeat:no-repeat,no-repeat;}
-  /* 안쪽 얇은 금색 실선 */
-  .lt-ticket::before{content:'';position:absolute;inset:calc(4.4 * var(--u));
-    border:calc(0.6 * var(--u)) solid rgba(228,190,136,.30);
-    border-radius:calc(2 * var(--u));pointer-events:none;}
-  .lt-ticket:active{filter:brightness(1.06);}
-  .tk-label{margin:0;text-align:center;font-family:var(--sans);font-size:calc(10.6 * var(--u));
-    font-weight:500;letter-spacing:calc(0.7 * var(--u));color:rgba(250,239,219,.94);}
-  .tk-off{display:flex;align-items:center;justify-content:center;gap:calc(5 * var(--u));
-    margin:calc(3 * var(--u)) 0 0;font-family:'CardBodoni',Georgia,'Times New Roman',serif;
-    font-weight:600;font-size:calc(33 * var(--u));line-height:1.06;letter-spacing:calc(-0.1 * var(--u));
-    white-space:nowrap;
-    background:linear-gradient(176deg,#FFFBEC 0%,#F9E5B8 28%,#E5BE80 50%,#B4823E 72%,#F1D8A6 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
-  .tk-off .laurel{flex:0 0 auto;width:calc(13 * var(--u));height:auto;
-    color:rgba(232,194,136,.88);}
-  .tk-off .laurel.r{transform:scaleX(-1);}
-  /* 가운데 다이아몬드가 놓인 금색 구분선 */
-  .tk-div{position:relative;display:block;width:calc(196 * var(--u));max-width:86%;height:calc(1 * var(--u));
-    margin:calc(9 * var(--u)) auto 0;
-    background:linear-gradient(90deg,rgba(232,196,140,0) 0%,rgba(242,212,160,.74) 16%,
-      rgba(242,212,160,.74) 84%,rgba(232,196,140,0) 100%);}
-  .tk-div i{position:absolute;left:50%;top:50%;width:calc(4.2 * var(--u));height:calc(4.2 * var(--u));
-    transform:translate(-50%,-50%) rotate(45deg);
-    background:linear-gradient(135deg,#FFF4DA,#DFB679);}
-  .tk-sub{margin:calc(9 * var(--u)) 0 0;text-align:center;font-family:var(--sans);
-    font-size:calc(11.2 * var(--u));font-weight:400;letter-spacing:calc(0.04 * var(--u));
-    color:rgba(250,239,219,.94);}
-  .lt-hint{margin:calc(9 * var(--u)) 0 0;text-align:center;font-family:var(--sans);
-    font-size:calc(9.6 * var(--u));line-height:1.4;letter-spacing:.005em;
-    color:rgba(104,80,58,.66);}
+      radial-gradient(124% 88% at 50% 0%,rgba(255,253,246,.94) 0%,rgba(255,253,246,0) 62%),
+      linear-gradient(180deg,#FAEEDA 0%,#F2E2C5 100%);
+    border:calc(.7 * var(--u)) solid rgba(178,140,84,.40);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.78),
+      0 calc(2 * var(--u)) calc(7 * var(--u)) rgba(120,86,44,.10);}
+  .dn-label{margin:0;font-family:var(--sans);font-size:calc(10.5 * var(--u));line-height:1.4;
+    font-weight:500;letter-spacing:.015em;color:#7C5C3C;}
+  .dn-mine{margin:calc(3 * var(--u)) 0 0;font-family:var(--sans);font-size:calc(24.5 * var(--u));
+    line-height:1.16;font-weight:700;letter-spacing:-.012em;color:#1E6B43;}
+  .dn-div{display:block;width:84%;height:1px;margin:calc(11 * var(--u)) auto calc(10 * var(--u));
+    background:linear-gradient(90deg,rgba(168,128,72,0),rgba(168,128,72,.58) 18%,rgba(168,128,72,.58) 82%,rgba(168,128,72,0));}
+  .dn-all{margin:calc(3 * var(--u)) 0 0;font-family:var(--sans);font-size:calc(28 * var(--u));
+    line-height:1.14;font-weight:700;letter-spacing:-.014em;color:#3A2117;}
+  .dn-note{margin:calc(10 * var(--u)) 0 0;font-family:var(--sans);font-size:calc(10.3 * var(--u));
+    line-height:1.62;font-weight:400;letter-spacing:-.005em;color:rgba(74,50,37,.84);word-break:keep-all;}
+  /* 마무리 한 줄 서명 */
+  .lt-body p.lt-sig{margin:calc(9 * var(--u)) 0 0;font-family:var(--sans);
+    font-size:calc(12.4 * var(--u));line-height:1.5;font-weight:600;letter-spacing:-.012em;color:#3A2117;}
 
-  /* 하단 한 줄 링크 */
-  .lt-links{display:flex;align-items:center;justify-content:center;white-space:nowrap;
-    gap:calc(11 * var(--u));margin-top:calc(15 * var(--u));padding-top:calc(12 * var(--u));
-    border-top:1px solid rgba(152,114,72,.26);}
-  .lt-links button,.lt-links a{font-family:var(--sans);font-size:calc(10.4 * var(--u));
-    font-weight:400;letter-spacing:-.005em;line-height:1.3;color:#6B5340;
-    background:none;border:0;padding:calc(3 * var(--u)) 0;text-decoration:none;cursor:pointer;}
-  .lt-links button:active,.lt-links a:active{color:#8E1B29;}
-  .lt-links i{font-style:normal;font-size:calc(9 * var(--u));line-height:1;color:rgba(152,114,72,.42);}
+  /* 편지 안 버튼 두 개 + 닫기 */
+  .lt-acts{display:flex;flex-direction:column;gap:calc(8 * var(--u));margin-top:calc(14 * var(--u));}
+  .lt-btn{display:flex;align-items:center;justify-content:center;gap:calc(7 * var(--u));
+    width:100%;padding:calc(12.5 * var(--u)) calc(10 * var(--u));
+    border-radius:calc(10 * var(--u));cursor:pointer;
+    border:calc(.85 * var(--u)) solid rgba(92,60,30,.30);
+    background:linear-gradient(180deg,rgba(255,252,244,.92),rgba(245,234,214,.78));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.82),
+      0 calc(1.5 * var(--u)) calc(3 * var(--u)) rgba(110,78,40,.09);
+    font-family:var(--sans);font-size:calc(12.3 * var(--u));font-weight:600;
+    letter-spacing:-.012em;color:#4A2A1A;}
+  .lt-btn svg{flex:0 0 auto;width:calc(14.4 * var(--u));height:calc(14.4 * var(--u));color:#8E1B29;}
+  .lt-btn:active{filter:brightness(.985);transform:translateY(1px);}
+  .lt-close{display:block;margin:calc(9 * var(--u)) auto 0;padding:calc(4 * var(--u)) calc(12 * var(--u));
+    background:none;border:0;cursor:pointer;
+    font-family:var(--sans);font-size:calc(10.4 * var(--u));font-weight:400;color:#6B5340;}
+  .lt-close:active{color:#8E1B29;}
+
+  /* ---------- 나의 감사 완주 인증서 (상장) ---------- */
+  .cert{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s;}
+  .cert.open{opacity:1;visibility:visible;pointer-events:auto;}
+  .cert-bg{position:absolute;inset:0;
+    background:radial-gradient(66% 42% at 50% 38%,rgba(255,206,148,.13) 0%,rgba(255,190,120,0) 74%),
+      linear-gradient(180deg,rgba(4,5,9,.86) 0%,rgba(6,6,10,.92) 100%);}
+  .cert-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;
+    padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+    max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .cert-paper{position:relative;flex:0 0 auto;container-type:inline-size;
+    width:min(92vw,430px,calc((100vh - 172px) * 0.7069));
+    aspect-ratio:1240 / 1754;
+    background:radial-gradient(80% 56% at 50% 0%,#FFFDF6 0%,#FBF4E2 48%,#F5EAD2 100%);
+    box-shadow:0 30px 64px -24px rgba(0,0,0,.90),0 2px 14px rgba(0,0,0,.45);
+    transform:translateY(20px) scale(.955);opacity:.55;
+    transition:transform .42s cubic-bezier(.2,.8,.25,1),opacity .34s ease;}
+  @supports (height:100svh){
+    .cert-paper{width:min(92vw,430px,calc((100svh - 172px) * 0.7069));}
+  }
+  .cert.open .cert-paper{transform:none;opacity:1;}
+  .cert-paper::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.6;
+    background:
+      repeating-linear-gradient(92deg,rgba(150,120,70,.055) 0 .5px,rgba(0,0,0,0) .5px 3px),
+      repeating-linear-gradient(2deg,rgba(150,120,70,.042) 0 .5px,rgba(0,0,0,0) .5px 4px);}
+  .cert-frame{position:absolute;inset:3.2cqw;z-index:2;border:.72cqw solid #7B1C29;pointer-events:none;}
+  .cert-frame::before{content:'';position:absolute;inset:.95cqw;border:.16cqw solid #C6A059;}
+  .cert-frame::after{content:'';position:absolute;inset:1.75cqw;border:.1cqw solid rgba(198,160,89,.55);}
+  .cf-c{position:absolute;width:1.5cqw;height:1.5cqw;transform:rotate(45deg);
+    background:linear-gradient(135deg,#F2DFAE,#B98B3C);}
+  .cf-c.tl{left:-.75cqw;top:-.75cqw}
+  .cf-c.tr{right:-.75cqw;top:-.75cqw}
+  .cf-c.bl{left:-.75cqw;bottom:-.75cqw}
+  .cf-c.br{right:-.75cqw;bottom:-.75cqw}
+  .cert-body{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;
+    padding:9.2cqw 10.2cqw 7.4cqw;text-align:center;}
+  .cert-crest{display:flex;align-items:center;justify-content:center;gap:1.6cqw;width:100%;color:#B08A4A;}
+  .cc-line{display:block;width:8cqw;height:.15cqw;
+    background:linear-gradient(90deg,rgba(176,138,74,0),rgba(176,138,74,.85));}
+  .cc-line.r{background:linear-gradient(90deg,rgba(176,138,74,.85),rgba(176,138,74,0));}
+  .cc-mark{width:3.6cqw;height:3.6cqw;}
+  .cert-kicker{margin:3.2cqw 0 0;font-family:'CardBodoni',Georgia,'Times New Roman',serif;
+    font-size:1.85cqw;font-weight:600;letter-spacing:.34em;text-indent:.34em;color:#9B7A3F;}
+  .cert-title{margin:.8cqw 0 0;font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
+    font-size:7.4cqw;line-height:1.22;font-weight:700;letter-spacing:.1em;text-indent:.1em;color:#5C1420;}
+  .cert-line{display:block;height:.15cqw;flex:0 0 auto;
+    background:linear-gradient(90deg,rgba(198,160,89,0),rgba(198,160,89,.95),rgba(198,160,89,0));}
+  .cert-line.tt{width:12cqw;margin:2.6cqw auto 0;}
+  .cert-line.nm{width:30cqw;margin:2.2cqw auto 0;opacity:.8;}
+  .cert-line.mid{width:44cqw;margin:6.6cqw auto 0;opacity:.55;}
+  .cert-namebox{width:100%;margin:5cqw 0 0;}
+  .cert-label{margin:0;font-family:var(--sans);font-size:2.2cqw;font-weight:500;
+    letter-spacing:.52em;text-indent:.52em;color:#96794F;}
+  .cert-name{margin:1.8cqw 0 0;font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
+    font-size:6.4cqw;line-height:1.34;font-weight:700;letter-spacing:.16em;text-indent:.16em;color:#2C1A10;}
+  .cert-text{margin:4.6cqw 0 0;font-family:var(--sans);font-size:2.82cqw;line-height:1.9;
+    font-weight:400;letter-spacing:.002em;color:#453024;word-break:keep-all;}
+  .cert-meta{margin:3.8cqw 0 0;font-family:var(--sans);font-size:2.45cqw;line-height:1.6;
+    font-weight:500;letter-spacing:.045em;color:#8A6C46;}
+  .cert-foot{width:100%;margin-top:auto;padding-top:3.4cqw;display:flex;align-items:flex-end;
+    justify-content:space-between;gap:2cqw;}
+  .cert-date{margin:0;font-family:var(--sans);font-size:2.45cqw;line-height:1.6;
+    font-weight:400;letter-spacing:.02em;color:#5B4432;text-align:left;}
+  .cert-signbox{position:relative;display:flex;flex-direction:column;align-items:flex-end;}
+  .cert-sign{margin:0;font-family:'Nanum Pen',var(--sans);font-size:5cqw;line-height:1;
+    font-weight:400;letter-spacing:.02em;color:#7E1B27;text-align:right;padding:0 .4cqw .6cqw;}
+  .cert-seal{position:absolute;right:-1.4cqw;bottom:-4.6cqw;
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;place-items:center;
+    width:9.2cqw;height:9.2cqw;border-radius:50%;transform:rotate(-7deg);
+    border:.44cqw solid rgba(179,38,30,.86);color:rgba(179,38,30,.9);opacity:.92;
+    font-family:'AppleMyungjo','Batang',serif;font-size:2.2cqw;line-height:1;font-weight:700;}
+  .cert-seal::before{content:'';position:absolute;inset:.55cqw;border-radius:50%;
+    border:.1cqw solid rgba(179,38,30,.6);}
+  .cert-seal i{font-style:normal;}
+  .cert-acts{display:flex;gap:8px;width:min(92vw,430px);flex:0 0 auto;}
+  .cert-btn{padding:13px 10px;border-radius:12px;cursor:pointer;flex:1 1 0;
+    font-family:var(--sans);font-size:13.5px;font-weight:600;letter-spacing:-.01em;
+    color:#F1E3CB;background:rgba(255,255,255,.07);
+    border:1px solid rgba(232,204,158,.34);}
+  .cert-btn.primary{color:#2A1206;border-color:rgba(255,235,200,.58);
+    background:linear-gradient(180deg,#F4E1B8,#DCBC80);}
+  .cert-btn:active{filter:brightness(1.05);}
+  body.cert-open .hud-top,body.cert-open .tray{opacity:0 !important;pointer-events:none;}
 
   body.done-open .hud-top,body.done-open .tray{opacity:0 !important;pointer-events:none;}
 
@@ -2149,45 +2208,79 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <div class="done-letter">
       <div class="lt-card">
         <div class="lt-inner" id="doneScroll">
-          <p class="lt-lead">친구들에게.</p>
+          <p class="lt-lead">안녕하세요! 하준맘 박미안이에요.</p>
           <div class="lt-body">
-            <p>안녕하세요? 박미안입니다.</p>
-            <p>우리 21일 동안 하루에 하나씩,<br>벌써 21개의 감사를 찾았어요!</p>
-            <p>사실 이 웹을 만들게 된 건,<br>스토리 무물에 친구들이 남겨준 고민들을<br>읽다가 같이 감사로 한 해를 마무리하면<br>좋겠다는 생각이 들어서였어요.</p>
-            <p>그렇게 애들 챙기랴, 회사 일 하랴,<br>이틀 반을 거의 밤새워가며 만들었답니다ㅋㅋㅋ</p>
-            <p>어때요? 별일 없던 날에도 찾아보니<br>감사할 게 있었고, 힘들었던 날에도<br>감사할 건 또 있었죠?</p>
-            <p>실제로 감사를 하면 행복감도 높아지고<br>삶의 만족도도 높아진다는 연구 결과가 있어요</p>
-            <p>그러니 우리 21일로 끝내지 말고,<br>내년에도 감사하는 습관을 쭉 이어가보는거 어때요.</p>
-            <p>좋은 일이 생기면 실컷 기뻐하고,<br>힘든 일이 생기면 그 안에서도 감사를 찾아보고요!</p>
-            <p>우리 내년에는 더 많이 웃고 더 행복합시다!</p>
-            <p class="lt-sign">메뤼 크리스마스~~🎄</p>
-            <p class="lt-by">개발자 하준맘 미안이 드림</p>
-            <p class="lt-note">21일 감사를 365일 습관으로 이어가요</p>
+            <p>제가 직접 개발한 감사트리 웹에<br>21일 동안 끝까지 함께해 줘서 고마워요!</p>
           </div>
-          <div class="lt-tk-wrap">
-            <a class="lt-ticket" href="https://rebuyforyou.com/exec/front/newcoupon/IssueDownload?coupon_no=6086939235900000241&amp;opener_url=https%3A%2F%2Frebuyforyou.com%2Fproduct%2Fdetail.html%3Fproduct_no%3D1795" target="_blank" rel="noopener noreferrer">
-              <p class="tk-label">감사트리 완주 선물</p>
-              <p class="tk-off">
-                <svg class="laurel" viewBox="0 0 20 44" aria-hidden="true"><path d="M16.6 42.4C10.8 34.2 8.2 25.4 9.2 14.6c.4-4.3 1.7-8.3 3.7-11.8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="8.4" cy="10.6" rx="1.7" ry="3.4" transform="rotate(24 8.4 10.6)"/><ellipse cx="7.6" cy="17.4" rx="1.7" ry="3.5" transform="rotate(10 7.6 17.4)"/><ellipse cx="7.9" cy="24.4" rx="1.7" ry="3.5" transform="rotate(-6 7.9 24.4)"/><ellipse cx="9.2" cy="31.4" rx="1.7" ry="3.4" transform="rotate(-22 9.2 31.4)"/><ellipse cx="12.2" cy="37.8" rx="1.7" ry="3.3" transform="rotate(-38 12.2 37.8)"/><ellipse cx="12.2" cy="9.4" rx="1.5" ry="3.1" transform="rotate(52 12.2 9.4)"/><ellipse cx="10.4" cy="16.2" rx="1.5" ry="3.2" transform="rotate(38 10.4 16.2)"/><ellipse cx="10.2" cy="23.4" rx="1.5" ry="3.2" transform="rotate(22 10.2 23.4)"/><ellipse cx="11.2" cy="30.4" rx="1.5" ry="3.2" transform="rotate(6 11.2 30.4)"/><ellipse cx="13.8" cy="36.6" rx="1.5" ry="3.1" transform="rotate(-10 13.8 36.6)"/></g></svg>
-                <span>20% OFF</span>
-                <svg class="laurel r" viewBox="0 0 20 44" aria-hidden="true"><path d="M16.6 42.4C10.8 34.2 8.2 25.4 9.2 14.6c.4-4.3 1.7-8.3 3.7-11.8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="8.4" cy="10.6" rx="1.7" ry="3.4" transform="rotate(24 8.4 10.6)"/><ellipse cx="7.6" cy="17.4" rx="1.7" ry="3.5" transform="rotate(10 7.6 17.4)"/><ellipse cx="7.9" cy="24.4" rx="1.7" ry="3.5" transform="rotate(-6 7.9 24.4)"/><ellipse cx="9.2" cy="31.4" rx="1.7" ry="3.4" transform="rotate(-22 9.2 31.4)"/><ellipse cx="12.2" cy="37.8" rx="1.7" ry="3.3" transform="rotate(-38 12.2 37.8)"/><ellipse cx="12.2" cy="9.4" rx="1.5" ry="3.1" transform="rotate(52 12.2 9.4)"/><ellipse cx="10.4" cy="16.2" rx="1.5" ry="3.2" transform="rotate(38 10.4 16.2)"/><ellipse cx="10.2" cy="23.4" rx="1.5" ry="3.2" transform="rotate(22 10.2 23.4)"/><ellipse cx="11.2" cy="30.4" rx="1.5" ry="3.2" transform="rotate(6 11.2 30.4)"/><ellipse cx="13.8" cy="36.6" rx="1.5" ry="3.1" transform="rotate(-10 13.8 36.6)"/></g></svg>
-              </p>
-              <span class="tk-div" aria-hidden="true"><i></i></span>
-              <p class="tk-sub">2027 감사다이어리 전용 할인쿠폰</p>
-            </a>
+          <div class="lt-donate">
+            <p class="dn-label">나의 감사로 이어진 기부금</p>
+            <p class="dn-mine" id="dnMine">2,700원</p>
+            <span class="dn-div" aria-hidden="true"></span>
+            <p class="dn-label">미안이와 친구들이 함께 만든 기부금</p>
+            <p class="dn-all" id="dnAll">2,700원</p>
+            <p class="dn-note">친구들이 실천한 감사만큼 미안이가 기부합니다.<br>우리의 감사가 아픈 아이들에게 따뜻한 마음으로 전달될 수 있도록 할게요.</p>
           </div>
-          <p class="lt-hint">티켓을 누르면 로그인 후 쿠폰이 발급돼요.</p>
-          <div class="lt-links">
-            <button type="button" id="doneBtn">내 감사 다시 보기</button>
-            <i aria-hidden="true">·</i>
-            <a href="https://rebuyforyou.com/product/detail.html?product_no=1795" target="_blank" rel="noopener noreferrer">감사다이어리 구경하기</a>
-            <i aria-hidden="true">·</i>
-            <button type="button" id="doneClose">닫기</button>
+          <div class="lt-body">
+            <p>우리 내년에도 더 많이 감사하고,<br>더 많이 웃고 행복하자고요!</p>
+            <p class="lt-sig">하준맘 박미안 드림</p>
           </div>
+          <div class="lt-acts">
+            <button type="button" class="lt-btn" id="certOpenBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="5.1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.6 13.2L7 21.4l5-2.5 5 2.5-1.6-8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              <span>나의 감사 완주 인증서 받기</span>
+            </button>
+            <button type="button" class="lt-btn" id="doneBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 5.4h6.2c.7 0 1.2.5 1.2 1.2v12.8c0-.7-.5-1.2-1.2-1.2H4.6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M19.4 5.4h-6.2c-.7 0-1.2.5-1.2 1.2v12.8c0-.7.5-1.2 1.2-1.2h6.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 8.4h3M7 11.2h3M14 8.4h3M14 11.2h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              <span>21일간의 내 감사 돌아보기</span>
+            </button>
+          </div>
+          <button type="button" class="lt-close" id="doneClose">닫기</button>
         </div>
         <span class="lt-fade" aria-hidden="true"></span>
       </div>
       <img class="lt-sprig" src="letter-sprig.png" alt="" aria-hidden="true">
+    </div>
+  </div>
+</div>
+
+<!-- ================= 나의 감사 완주 인증서 — 진짜 상장 스타일 ================= -->
+<div class="cert" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certTitle" aria-hidden="true">
+  <div class="cert-bg" id="certBg"></div>
+  <div class="cert-stage" id="certStage">
+    <div class="cert-paper" id="certPaper">
+      <div class="cert-frame" aria-hidden="true">
+        <span class="cf-c tl"></span><span class="cf-c tr"></span>
+        <span class="cf-c bl"></span><span class="cf-c br"></span>
+      </div>
+      <div class="cert-body">
+        <div class="cert-crest" aria-hidden="true">
+          <span class="cc-line"></span>
+          <svg class="cc-mark" viewBox="0 0 32 32"><path d="M16 3.4l2.7 6.9 7.4.5-5.7 4.8 1.9 7.2L16 18.7l-6.3 4.1 1.9-7.2-5.7-4.8 7.4-.5z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M9.4 25.6l6.6 3.6 6.6-3.6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <span class="cc-line r"></span>
+        </div>
+        <p class="cert-kicker">CERTIFICATE OF COMPLETION</p>
+        <h3 class="cert-title" id="certTitle">감사 완주 인증서</h3>
+        <span class="cert-line tt" aria-hidden="true"></span>
+        <div class="cert-namebox">
+          <p class="cert-label">성 명</p>
+          <p class="cert-name" id="certName">친구</p>
+          <span class="cert-line nm" aria-hidden="true"></span>
+        </div>
+        <p class="cert-text">위 사람은 21일 동안 매일 감사를 기록하여<br>트리를 완성하고, 아픈 아이들을 위한<br>따뜻한 나눔(2,700원 후원)에 함께하였기에<br>이 인증서를 드립니다.</p>
+        <p class="cert-meta" id="certMeta">2026. 12. 5 ~ 12. 25 · 21일 완주</p>
+        <span class="cert-line mid" aria-hidden="true"></span>
+        <div class="cert-foot">
+          <p class="cert-date" id="certDate">2026년 12월 5일</p>
+          <div class="cert-signbox">
+            <p class="cert-sign">하준맘 박미안</p>
+            <span class="cert-seal" role="img" aria-label="하준맘 박미안 직인"><i>박</i><i>미</i><i>안</i><i>인</i></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cert-acts">
+      <button type="button" class="cert-btn primary" id="certSave">이미지로 저장하기</button>
+      <button type="button" class="cert-btn" id="certClose">닫기</button>
     </div>
   </div>
 </div>
@@ -3760,6 +3853,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
     d.body.classList.add('done-open');
+    paintDonation();
     /* 편지 내용이 길어지면 카드 안에서 스크롤되므로 열 때마다 맨 위부터 보여준다 */
     var sc = el.querySelector('.lt-inner');
     if (sc) sc.scrollTop = 0;
@@ -3794,6 +3888,221 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   $('doneBtn').addEventListener('click', function () { hideDone(); openRecords(); });
   $('doneClose').addEventListener('click', hideDone);
   $('doneBg').addEventListener('click', hideDone);
+
+  /* ================= 나의 감사 완주 인증서 ================= */
+  var certEl = $('certModal');
+  function isoDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').replace(/^\s+|\s+$/g, ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  /* 1일차부터 21일째까지 — 서버가 준 1일차가 있으면 그걸 쓰고, 없으면 개막일 */
+  function certInfo() {
+    var start = isoDate(groupStart) || new Date(2026, 11, 5);
+    var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + SLOT_TOTAL - 1);
+    var now = new Date();
+    var dot = function (dt, withYear) {
+      return (withYear ? dt.getFullYear() + '. ' : '') + (dt.getMonth() + 1) + '. ' + dt.getDate();
+    };
+    return {
+      name: (myTitle || '').replace(/^\s+|\s+$/g, '') || '친구',
+      meta: dot(start, true) + ' ~ ' + dot(end, end.getFullYear() !== start.getFullYear())
+        + ' · ' + SLOT_TOTAL + '일 완주',
+      issued: now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일'
+    };
+  }
+  function paintCert() {
+    var c = certInfo();
+    if ($('certName')) $('certName').textContent = c.name;
+    if ($('certMeta')) $('certMeta').textContent = c.meta;
+    if ($('certDate')) $('certDate').textContent = c.issued;
+    return c;
+  }
+  function showCert() {
+    if (!certEl) return;
+    paintCert();
+    certEl.classList.add('open');
+    certEl.setAttribute('aria-hidden', 'false');
+    d.body.classList.add('cert-open');
+    var st = $('certStage');
+    if (st) st.scrollTop = 0;
+  }
+  function hideCert() {
+    if (!certEl) return;
+    certEl.classList.remove('open');
+    certEl.setAttribute('aria-hidden', 'true');
+    d.body.classList.remove('cert-open');
+  }
+  if (certEl) {
+    $('certOpenBtn').addEventListener('click', showCert);
+    $('certClose').addEventListener('click', hideCert);
+    $('certBg').addEventListener('click', hideCert);
+    $('certSave').addEventListener('click', certSavePng);
+  }
+
+  /* 화면에 보이는 상장 그대로를 캔버스에 옮겨 1240×1754 PNG로 그린다.
+     글자 위치·크기는 실제 배치를 재서 쓰기 때문에 화면과 그림이 어긋나지 않는다. */
+  function certDraw() {
+    var paper = $('certPaper');
+    if (!paper) return null;
+    var pw = paper.offsetWidth;
+    if (!pw) return null;
+    var W = 1240, H = 1754, k = W / pw, u = W / 100;
+    var box = paper.getBoundingClientRect();
+    var cv = d.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+
+    /* 종이 */
+    var bg = g.createLinearGradient(0, 0, W * .35, H);
+    bg.addColorStop(0, '#FFFDF6'); bg.addColorStop(.5, '#FBF4E2'); bg.addColorStop(1, '#F4E9D0');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 1400; i++) {
+      g.fillStyle = 'rgba(150,120,70,' + (0.012 + Math.random() * 0.028).toFixed(3) + ')';
+      g.fillRect(Math.random() * W, Math.random() * H, 5 + Math.random() * 18, .9);
+    }
+
+    /* 이중 테두리 + 모서리 장식 */
+    var fr = 3.2 * u;
+    g.strokeStyle = '#7B1C29'; g.lineWidth = .72 * u;
+    g.strokeRect(fr, fr, W - fr * 2, H - fr * 2);
+    g.strokeStyle = '#C6A059'; g.lineWidth = .16 * u;
+    g.strokeRect(fr + .95 * u, fr + .95 * u, W - (fr + .95 * u) * 2, H - (fr + .95 * u) * 2);
+    g.strokeStyle = 'rgba(198,160,89,.55)'; g.lineWidth = .1 * u;
+    g.strokeRect(fr + 1.75 * u, fr + 1.75 * u, W - (fr + 1.75 * u) * 2, H - (fr + 1.75 * u) * 2);
+    [[fr, fr], [W - fr, fr], [fr, H - fr], [W - fr, H - fr]].forEach(function (p) {
+      g.save(); g.translate(p[0], p[1]); g.rotate(Math.PI / 4);
+      var dg = g.createLinearGradient(-10, -10, 10, 10);
+      dg.addColorStop(0, '#F2DFAE'); dg.addColorStop(1, '#B98B3C');
+      g.fillStyle = dg; g.fillRect(-1.5 * u / 2, -1.5 * u / 2, 1.5 * u, 1.5 * u);
+      g.restore();
+    });
+
+    function rel(el) {
+      var r = el.getBoundingClientRect();
+      return { x: (r.left - box.left) * k, y: (r.top - box.top) * k, w: r.width * k, h: r.height * k };
+    }
+    function tracked(t, cx, cy, font, color, sp, align) {
+      g.font = font; g.fillStyle = color; g.textBaseline = 'middle';
+      var right = align === 'right' || align === 'end';
+      if (!sp) {
+        g.textAlign = align === 'center' ? 'center' : (right ? 'right' : 'left');
+        g.fillText(t, cx, cy);
+        return;
+      }
+      var chars = t.split(''), widths = [], total = 0, n;
+      for (n = 0; n < chars.length; n++) { widths[n] = g.measureText(chars[n]).width; total += widths[n]; }
+      total += sp * (chars.length - 1);
+      var x0 = align === 'center' ? cx - total / 2 : (right ? cx - total : cx);
+      g.textAlign = 'left';
+      for (n = 0; n < chars.length; n++) {
+        g.fillText(chars[n], x0, cy);
+        x0 += widths[n] + sp;
+      }
+    }
+    function rule(rr) {
+      var y = rr.y + rr.h / 2;
+      var gr = g.createLinearGradient(rr.x, 0, rr.x + rr.w, 0);
+      gr.addColorStop(0, 'rgba(198,160,89,0)');
+      gr.addColorStop(.18, 'rgba(198,160,89,.9)');
+      gr.addColorStop(.82, 'rgba(198,160,89,.9)');
+      gr.addColorStop(1, 'rgba(198,160,89,0)');
+      g.fillStyle = gr;
+      g.fillRect(rr.x, y - Math.max(1, rr.h / 2), rr.w, Math.max(2, rr.h));
+    }
+    var CREST = paper.querySelector('.cert-crest');
+    if (CREST) {
+      var cr = rel(CREST), cx = cr.x + cr.w / 2, cy = cr.y + cr.h / 2, s = cr.h * .44;
+      g.strokeStyle = 'rgba(176,138,74,.85)'; g.lineWidth = Math.max(1, s * .07);
+      g.beginPath();
+      g.moveTo(cx - s * 6.4, cy); g.lineTo(cx - s * 1.15, cy);
+      g.moveTo(cx + s * 1.15, cy); g.lineTo(cx + s * 6.4, cy);
+      g.stroke();
+      g.beginPath();
+      for (var p = 0; p < 10; p++) {
+        var rad = p % 2 ? s * .44 : s;
+        var ang = -Math.PI / 2 + p * Math.PI / 5;
+        var px2 = cx + Math.cos(ang) * rad, py2 = cy + Math.sin(ang) * rad;
+        if (p === 0) g.moveTo(px2, py2); else g.lineTo(px2, py2);
+      }
+      g.closePath(); g.stroke();
+    }
+    var ITEMS = paper.querySelectorAll('.cert-kicker,.cert-title,.cert-line,.cert-label,.cert-name,.cert-text,.cert-meta,.cert-date,.cert-sign,.cert-seal');
+    for (var q = 0; q < ITEMS.length; q++) {
+      var el = ITEMS[q], rr = rel(el), cs = getComputedStyle(el);
+      if (el.classList.contains('cert-line')) { rule(rr); continue; }
+      if (el.classList.contains('cert-seal')) {
+        var R = Math.min(rr.w, rr.h) / 2;
+        g.save();
+        g.translate(rr.x + rr.w / 2, rr.y + rr.h / 2);
+        g.rotate(-7 * Math.PI / 180);
+        g.strokeStyle = 'rgba(179,38,30,.9)';
+        g.lineWidth = Math.max(2, R * .1);
+        g.beginPath(); g.arc(0, 0, R - g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
+        g.lineWidth = Math.max(1, R * .028);
+        g.beginPath(); g.arc(0, 0, R * .84, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = 'rgba(179,38,30,.9)';
+        g.font = '700 ' + (R * .52).toFixed(1) + 'px "AppleMyungjo","Nanum Myeongjo","Batang",serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        var dd = R * .43, pos = [[-dd, -dd], [dd, -dd], [-dd, dd], [dd, dd]], ch = ['박', '미', '안', '인'];
+        for (var t2 = 0; t2 < 4; t2++) g.fillText(ch[t2], pos[t2][0], pos[t2][1]);
+        g.restore();
+        continue;
+      }
+      var fs = parseFloat(cs.fontSize) * k;
+      var lh = cs.lineHeight === 'normal' ? fs * 1.4 : parseFloat(cs.lineHeight) * k;
+      var font = (cs.fontStyle || 'normal') + ' ' + cs.fontWeight + ' ' + fs.toFixed(2) + 'px ' + cs.fontFamily;
+      var sp = cs.letterSpacing && cs.letterSpacing !== 'normal' ? (parseFloat(cs.letterSpacing) || 0) * k : 0;
+      var lines = el.innerHTML.split(/<br\s*\/?>/i).map(function (s2) {
+        return s2.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      }).filter(function (s2) { return s2 !== ''; });
+      if (!lines.length) lines = [(el.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '')];
+      var align = cs.textAlign || 'center';
+      var top = rr.y + (rr.h - lines.length * lh) / 2;
+      for (var li = 0; li < lines.length; li++) {
+        var cyy = top + lh / 2 + li * lh;
+        var cxx = align === 'center' ? rr.x + rr.w / 2
+          : (align === 'right' || align === 'end' ? rr.x + rr.w : rr.x);
+        tracked(lines[li], cxx, cyy, font, cs.color, sp, align);
+      }
+    }
+    return cv;
+  }
+  function certDownload(blob, fname, cv) {
+    var url = blob ? URL.createObjectURL(blob) : cv.toDataURL('image/png');
+    var a = d.createElement('a');
+    a.href = url; a.download = fname; a.rel = 'noopener';
+    d.body.appendChild(a); a.click();
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      if (blob) URL.revokeObjectURL(url);
+    }, 4000);
+  }
+  function certSavePng() {
+    paintCert();
+    var go = function () {
+      var cv = certDraw();
+      if (!cv) { toast('인증서를 그리지 못했어요. 잠시 뒤 다시 눌러 주세요'); return; }
+      var fname = '감사완주인증서_' + certInfo().name.replace(/[\\/:*?"<>|]/g, '') + '.png';
+      var send = function (blob) {
+        var file = null;
+        try { file = new File([blob], fname, { type: 'image/png' }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          /* 아이폰은 공유 시트에서 '이미지 저장'으로 사진 앨범에 넣는다 */
+          navigator.share({ files: [file], title: '나의 감사 완주 인증서' })
+            .catch(function () { certDownload(blob, fname); });
+        } else {
+          certDownload(blob, fname);
+        }
+      };
+      if (cv.toBlob) {
+        cv.toBlob(function (b) { if (b) send(b); else certDownload(null, fname, cv); }, 'image/png');
+      } else {
+        certDownload(null, fname, cv);
+      }
+    };
+    /* 서체가 다 받아진 뒤에 그려야 상장 글씨가 제 모양으로 나온다 */
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(go).catch(go); else go();
+  }
 
   function refreshAll() {
     renderTray();
@@ -5418,14 +5727,17 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   /* 미리보기 표시 + 완주 연출 시작 (저장은 하지 않는다) */
   function startPreview() {
     var tag = $('previewTag');
+    var pvLetter = PREVIEW === 'letter' || PREVIEW === 'cert';
     if (tag) {
       tag.hidden = false;
       tag.textContent = PREVIEW === 'final' ? '미리보기 · 완주 화면'
+        : PREVIEW === 'letter' ? '미리보기 · 완주 편지'
+        : PREVIEW === 'cert' ? '미리보기 · 완주 인증서'
         : (PREVIEW === 'night' ? '미리보기 · 밤' : '미리보기 · 낮');
     }
     /* 미리보기로 들어와도 음악은 켜지도록 (막히면 첫 터치에 재시도) */
     armBgm();
-    if (PREVIEW !== 'final') return;
+    if (PREVIEW !== 'final' && !pvLetter) return;
     intro.classList.add('gone');
     intro.style.display = 'none';
     d.documentElement.classList.remove('locked');
@@ -5434,6 +5746,14 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     layout();
     refreshAll();
     revealGifts(true);
+    if (pvLetter) {
+      /* 편지·인증서 미리보기 — 산타 연출 없이 바로 */
+      setTimeout(function () {
+        showDone();
+        if (PREVIEW === 'cert') setTimeout(showCert, 700);
+      }, 350);
+      return;
+    }
     prepareSanta();
     setTimeout(clearChime, 500);
     setTimeout(finale, 1100);
@@ -5441,7 +5761,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
   function boot() {
     /* 완주 미리보기: 서버를 부르지 않고 이 화면 메모리에만 21개를 채운다 */
-    if (PREVIEW === 'final') {
+    if (PREVIEW === 'final' || PREVIEW === 'letter' || PREVIEW === 'cert') {
       serverKnown = false;
       myTitle = '하준맘';
       paintTitle(myTitle);
@@ -5695,10 +6015,22 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
 
   /* ---------------- 함께 모인 금액 ---------------- */
+  var lastStatsTotal = 0;
+  /* 완주 편지의 기부금 박스 — 내 적립액과 모두의 기부금 */
+  function paintDonation() {
+    var mine = $('dnMine'), all = $('dnAll');
+    var my = myEarn().total;
+    if (mine) mine.textContent = wonTxt(my);
+    /* 서버 집계가 아직 0이거나 잠시 비어도 2,700원 아래로는 내려가지 않게 */
+    var total = Math.max(lastStatsTotal, my, 2700);
+    if (all) all.textContent = wonTxt(total);
+  }
   function paintStats(st) {
     var el = $('hudStat'), tx = $('hudStatTxt');
-    if (!el || !tx) return;
     var n = Number(st && st.total) || 0;
+    lastStatsTotal = n;
+    paintDonation();
+    if (!el || !tx) return;
     if (n <= 0) { el.hidden = true; return; }
     var line = '미안이와 친구들이 함께 <b>' + wonTxt(n) + '</b>의 마음을 모았어요.';
     if (st.finished > 0) line += ' · 완주 ' + st.finished + '명';
@@ -5723,6 +6055,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   /* ---------------- keyboard / escape ---------------- */
   d.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
+    if (certEl && certEl.classList.contains('open')) { hideCert(); return; }
     if ($('inviteModal') && $('inviteModal').classList.contains('open')) { closeInvite(); return; }
     if ($('readModal').classList.contains('open')) { closeLetter(); return; }
     if (sheet.classList.contains('open')) { closeSheet(true); return; }
