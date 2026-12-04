@@ -78,6 +78,11 @@ check("초대 창 웹 공유 버튼", 'id="inviteWebShare"' in html and "내 감
 check("깨끗한 주소 공유 함수", "cleanTreeUrl" in html and "location.origin + location.pathname" in html)
 check("복사 안내 문구", "내 감사는 보이지 않는 새 트리 주소가 복사됐어요" in html)
 
+print("[1d] 감사 15자 제한")
+check("15자 규칙 상수", "MIN_CHARS = 15" in html)
+check("실시간 글자 수", "공백 제외 ' + n + ' / ' + MIN_CHARS + '자" in html)
+check("짧은 감사 안내", "공백 제외 ' + MIN_CHARS + '자 이상 적어 주세요 (현재 ' + short + '/' + MIN_CHARS + '자)" in html)
+
 print("[2] 저장·불러오기")
 r = c.post("/api/entries", data=json.dumps({"title": "미안이", "entries": [entry("a1", "첫 감사")]}), headers=H("u1", "g1"))
 check("첫 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
