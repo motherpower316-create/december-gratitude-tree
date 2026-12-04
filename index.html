@@ -539,6 +539,14 @@
   .hud-stat{margin:0 0 10px;text-align:center;font-family:var(--sans);font-style:normal;font-weight:500;font-size:15px;
     line-height:1.45;letter-spacing:.01em;color:rgba(255,242,222,.9);text-shadow:0 1px 3px rgba(60,20,20,.5);}
   .hud-stat b{font-weight:700;color:#F8DFA8;font-size:15px;}
+  .hud-stat-main{display:block;}
+  .hud-stat-main[hidden]{display:none;}
+  /* 둘째 줄 — 참여자 수 요약, 작고 은은한 골드 */
+  .hud-stat-sub{display:block;margin-top:2px;font-size:10.5px;font-weight:400;
+    letter-spacing:.015em;line-height:1.35;white-space:nowrap;color:rgba(226,196,150,.74);
+    text-shadow:0 1px 2px rgba(50,18,14,.42);}
+  .hud-stat-sub[hidden]{display:none;}
+  @media (max-width:360px){.hud-stat-sub{font-size:9.6px;letter-spacing:0;}}
   .hud-stat[hidden]{display:none;}
   .hud-date{font-family:var(--sans);font-style:normal;font-weight:400;font-size:10px;letter-spacing:.26em;
     text-transform:uppercase;color:rgba(226,196,150,.9);}
@@ -1238,6 +1246,8 @@
     background:linear-gradient(90deg,rgba(168,128,72,0),rgba(168,128,72,.58) 18%,rgba(168,128,72,.58) 82%,rgba(168,128,72,0));}
   .dn-all{margin:calc(3 * var(--u)) 0 0;font-family:var(--sans);font-size:calc(28 * var(--u));
     line-height:1.14;font-weight:700;letter-spacing:-.014em;color:#3A2117;}
+  .dn-sum{margin:calc(5 * var(--u)) 0 0;font-family:var(--sans);font-size:calc(10.2 * var(--u));
+    line-height:1.5;font-weight:500;letter-spacing:-.004em;color:rgba(96,68,44,.86);word-break:keep-all;}
   .dn-note{margin:calc(10 * var(--u)) 0 0;font-family:var(--sans);font-size:calc(10.3 * var(--u));
     line-height:1.62;font-weight:400;letter-spacing:-.005em;color:rgba(74,50,37,.84);word-break:keep-all;}
   /* 마무리 한 줄 서명 */
@@ -1970,7 +1980,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     </div>
 
     <div class="hud hud-top">
-      <div class="hud-stat" id="hudStat" hidden><span id="hudStatTxt"></span></div>
+      <div class="hud-stat" id="hudStat" hidden><span class="hud-stat-main" id="hudStatTxt"></span><span class="hud-stat-sub" id="hudStatSub" hidden></span></div>
       <div class="hud-row">
         <span class="hud-date" id="hudDate">DEC 03</span>
         <div class="hud-actions">
@@ -2256,6 +2266,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
             <span class="dn-div" aria-hidden="true"></span>
             <p class="dn-label">미안이와 친구들이 함께 만든 기부금</p>
             <p class="dn-all" id="dnAll">2,700원</p>
+            <p class="dn-sum" id="dnSum">전체 1명 참여 · 21일 완주 0명 · 10일 이상 0명</p>
             <p class="dn-note">친구들이 실천한 감사만큼 미안이가 기부합니다.<br>우리의 감사가 아픈 아이들에게 따뜻한 마음으로 전달될 수 있도록 할게요.</p>
           </div>
           <div class="lt-body">
@@ -3890,9 +3901,16 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (PREVIEW === 'final') return false;   /* 미리보기는 늘 완주 연출을 보여 준다 */
     try { var v = localStorage.getItem(KEY_DONE); return v === '21' || v === '22'; } catch (e) { return false; }
   }
+  /* 21일을 다 채우기 전에는 편지·인증서를 절대 열지 않는다(미리보기만 예외) */
+  function finishUnlocked() {
+    if (PREVIEW) return true;
+    return Math.min(SLOT_TOTAL, entries.length) >= SLOT_TOTAL && ornamentCount() >= SLOT_TOTAL;
+  }
+  var NOT_FINISHED = '21일을 모두 채운 완주자만 인증서를 받을 수 있어요.';
   function showDone() {
     var el = $('done');
     if (!el) return;
+    if (!finishUnlocked()) { toast(NOT_FINISHED); return; }
     el.classList.remove('show-letter');
     el.classList.add('open');
     el.setAttribute('aria-hidden', 'false');
@@ -3965,6 +3983,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   function showCert() {
     if (!certEl) return;
+    if (!finishUnlocked()) { toast(NOT_FINISHED); return; }
     paintCert();
     certEl.classList.add('open');
     certEl.setAttribute('aria-hidden', 'false');
@@ -6139,26 +6158,49 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
 
   /* ---------------- 함께 모인 금액 ---------------- */
-  var lastStatsTotal = 0;
+  var lastStatsTotal = 0, lastStatsPeople = 0, lastStatsFinished = 0, lastStatsTen = 0;
   /* 완주 편지의 기부금 박스 — 내 적립액과 모두의 기부금 */
   function paintDonation() {
-    var mine = $('dnMine'), all = $('dnAll');
+    var mine = $('dnMine'), all = $('dnAll'), sum = $('dnSum');
     var my = myEarn().total;
     if (mine) mine.textContent = wonTxt(my);
     /* 서버 집계가 아직 0이거나 잠시 비어도 2,700원 아래로는 내려가지 않게 */
-    var total = Math.max(lastStatsTotal, my, 2700);
+    var total = Math.max(lastStatsTotal, 2700);
     if (all) all.textContent = wonTxt(total);
+    if (sum) {
+      sum.textContent = '전체 ' + lastStatsPeople + '명 참여 · 21일 완주 ' + lastStatsFinished
+        + '명 · 10일 이상 ' + lastStatsTen + '명';
+    }
   }
   function paintStats(st) {
-    var el = $('hudStat'), tx = $('hudStatTxt');
+    var el = $('hudStat'), tx = $('hudStatTxt'), sub = $('hudStatSub');
     var n = Number(st && st.total) || 0;
+    var people = Number(st && st.people) || 0;
     lastStatsTotal = n;
+    lastStatsPeople = people;
+    lastStatsFinished = Number(st && st.finished) || 0;
+    lastStatsTen = Number(st && st.tenPlus) || 0;
     paintDonation();
     if (!el || !tx) return;
-    if (n <= 0) { el.hidden = true; return; }
-    var line = '미안이와 친구들이 함께 <b>' + wonTxt(n) + '</b>의 마음을 모았어요.';
-    if (st.finished > 0) line += ' · 완주 ' + st.finished + '명';
-    tx.innerHTML = line;
+    /* 아직 모인 금액도 참여자도 없으면 통째로 숨긴다 */
+    if (n <= 0 && people <= 0) { el.hidden = true; return; }
+    if (n > 0) {
+      tx.innerHTML = '미안이와 친구들이 함께 <b>' + wonTxt(n) + '</b>의 마음을 모았어요.';
+      tx.hidden = false;
+    } else {
+      tx.innerHTML = '';
+      tx.hidden = true;
+    }
+    if (sub) {
+      if (people > 0) {
+        sub.textContent = '전체 ' + people + '명 · 21일 완주 ' + lastStatsFinished
+          + '명 · 10일 이상 ' + lastStatsTen + '명';
+        sub.hidden = false;
+      } else {
+        sub.textContent = '';
+        sub.hidden = true;
+      }
+    }
     el.hidden = false;
   }
   function loadStats() {

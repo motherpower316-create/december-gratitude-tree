@@ -663,38 +663,55 @@ def save_entries():
     )
 
 
+def _earned(n):
+    """화면과 같은 적립 규칙 — 하루 100원, 5·10·15·20일 +100원, 21일 완주 +200원."""
+    n = max(0, min(SLOT_TOTAL, int(n or 0)))
+    return n * 100 + 100 * min(4, n // 5) + (200 if n >= SLOT_TOTAL else 0)
+
+
+# 기부금에 넣는 최소 적립액 — 상무님 기준("최소 500원 이상만 기부금에 포함").
+MIN_DONATION = 500
+
+
 @app.get("/api/stats")
 def stats():
-    """함께 모인 금액 — 이 모임 방들의 적립 합계만 센다.
+    """함께 모인 마음 — 모임 구분 없이 전체 참여자(방)를 모두 모아 센다.
 
     감사 본문·사용자 이름은 절대 내보내지 않고 합계와 인원수만 돌려준다.
     적립 규칙은 화면과 같다: 하루 100원, 5·10·15·20일 +100원, 21일 완주 +200원.
+    total은 적립액이 500원 이상인 참여자만 더한다(5일째 600원부터 포함).
     """
-    g = _group()
     con = _db()
     try:
+        # 방 = (사람, 모임). 감사 줄이 매달린 장식이 하나 이상 있는 방만 참여자로 센다.
         rows = con.execute(
-            "SELECT user_id, created_at FROM lines WHERE group_id = ?", (g,)
+            "SELECT o.user_id, o.group_id, COUNT(*) FROM ornaments o"
+            " WHERE EXISTS (SELECT 1 FROM lines l"
+            "   WHERE l.user_id = o.user_id AND l.group_id = o.group_id"
+            "     AND l.orn_id = o.orn_id)"
+            " GROUP BY o.user_id, o.group_id"
         ).fetchall()
     finally:
         con.close()
 
-    days_by_user = {}
-    for uid, created in rows:
-        d = _kst_day(created)
-        if not d:
-            continue
-        days_by_user.setdefault(uid, set()).add(d)
-
-    total = 0
+    people = 0
     finished = 0
-    for days in days_by_user.values():
-        n = min(SLOT_TOTAL, len(days))
-        total += n * 100 + 100 * min(4, n // 5) + (200 if n >= SLOT_TOTAL else 0)
+    ten_plus = 0
+    total = 0
+    for _uid, _g, orn_count in rows:
+        n = min(SLOT_TOTAL, int(orn_count or 0))
+        if n <= 0:
+            continue
+        people += 1
         if n >= SLOT_TOTAL:
             finished += 1
+        if n >= 10:
+            ten_plus += 1
+        e = _earned(n)
+        if e >= MIN_DONATION:
+            total += e
 
-    return jsonify(total=total, people=len(days_by_user), finished=finished)
+    return jsonify(total=total, people=people, finished=finished, tenPlus=ten_plus)
 
 
 @app.get("/api/rooms")

@@ -83,6 +83,15 @@ check("15자 규칙 상수", "MIN_CHARS = 15" in html)
 check("실시간 글자 수", "공백 제외 ' + n + ' / ' + MIN_CHARS + '자" in html)
 check("짧은 감사 안내", "공백 제외 ' + MIN_CHARS + '자 이상 적어 주세요 (현재 ' + short + '/' + MIN_CHARS + '자)" in html)
 
+print("[1e] 상단 참여자 요약·완주 가드")
+check("상단 둘째 줄 요소", 'id="hudStatSub"' in html and "hud-stat-sub" in html)
+check("전체 참여자 문구", "'전체 ' + people + '명 · 21일 완주 '" in html)
+check("편지 요약 줄", 'id="dnSum"' in html and "전체 ' + lastStatsPeople + '명 참여 · 21일 완주 '" in html)
+check("완주 가드 함수", "function finishUnlocked" in html and "ornamentCount() >= SLOT_TOTAL" in html)
+check("완주 가드 문구", "21일을 모두 채운 완주자만 인증서를 받을 수 있어요." in html)
+check("showDone·showCert 모두 가드", html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }") == 2,
+      html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }"))
+
 print("[2] 저장·불러오기")
 r = c.post("/api/entries", data=json.dumps({"title": "미안이", "entries": [entry("a1", "첫 감사")]}), headers=H("u1", "g1"))
 check("첫 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
@@ -234,6 +243,38 @@ check("21개가 그대로", r.get_json()["count"] == 21, r.get_json()["count"])
 r = c.post("/api/entries", data=json.dumps({"entries": fill + [day_entry("full21", 21)]}),
            headers=H("uc", "gback"))
 check("22개는 여전히 409 limit", r.status_code == 409 and r.get_json()["error"] == "limit", r.status_code)
+
+print("[11] /api/stats — 전체 참여자 합계")
+
+def stats_of(headers=None):
+    r = c.get("/api/stats", headers=headers or {})
+    return r.get_json()
+
+# 지금까지 쌓인 방: u1 2일 · u21 21일 · uold 21일 · u2 1일 · ub 2일 · uc 21일
+st = stats_of()
+check("전체 참여자 6명", st.get("people") == 6, st)
+check("21일 완주 3명", st.get("finished") == 3, st)
+check("10일 이상 3명", st.get("tenPlus") == 3, st)
+check("500원 이상만 합산 8,100원", st.get("total") == 8100, st)
+
+# 모임을 넘겨도·다른 모임으로 들어와도 같은 전체 합계
+check("group 파라미터를 넘겨도 전체 합계",
+      stats_of(H("u1", "g1")) == st, stats_of(H("u1", "g1")))
+check("모임 없이 들어와도 전체 합계", stats_of(H("guest", "")) == st, stats_of(H("guest", "")))
+
+# 500원 경계 — 5일째 600원은 들어가고 4일째 400원은 빠진다
+c.get("/admin/set-start?token=test-token-123&group=gstat&date=" + START5)
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s5_%d" % i, 4 - i) for i in range(5)]}),
+           headers=H("us5", "gstat"))
+check("5일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s4_%d" % i, 3 - i) for i in range(4)]}),
+           headers=H("us4", "gstat"))
+check("4일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+st = stats_of()
+check("참여자 8명으로 늘어난다", st.get("people") == 8, st)
+check("완주·10일 이상은 그대로", st.get("finished") == 3 and st.get("tenPlus") == 3, st)
+check("5일 600원은 더하고 4일 400원은 뺀다 → 8,700원", st.get("total") == 8700, st)
+check("감사 본문은 응답에 없다", "감사" not in json.dumps(st, ensure_ascii=False), st)
 
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)
