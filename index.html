@@ -2411,7 +2411,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <p class="ended-kicker">THE GRATITUDE PROJECT</p>
     <p class="ended-lead" id="endedLead">안녕하세요. 박미안 입니다</p>
     <p class="ended-body" id="endedBody">21일 동안 매일 채우지는 못했더라도,<br>함께 감사하며 한 해를 돌아봐 주셔서 고맙습니다.</p>
-    <p class="ended-quote">21일 완주를 채우지 못해 완주 인증서는 열리지 않지만,<br>그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.</p>
+    <p class="ended-quote" id="endedQuote">아쉽게도 10일 이상 채우지 못해 기부와 완주 인증서는 열리지 않지만,<br>그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.</p>
     <p class="ended-sum" id="endedSum">미안이 친구들 <b>0</b>명이 함께했습니다</p>
     <div class="ended-acts">
       <button type="button" class="ended-btn primary" id="endedRecords">내 감사 돌아보기</button>
@@ -2449,6 +2449,16 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         .replace(/^\s+|\s+$/g, '').slice(0, 24);
     }
   } catch (e) { PREVIEW_NAME = ''; }
+  /* 마무리 인사 미리보기의 작성 일수 (?preview=ended&days=5) — 기본은 10일.
+     10일 이상/9일 이하 안내가 갈리는 지점을 바로 확인할 수 있다. */
+  var PREVIEW_DAYS = 10;
+  try {
+    var dyMatch = location.search.match(/[?&]days=(\d{1,2})/);
+    if (dyMatch) {
+      var dyNum = parseInt(dyMatch[1], 10);
+      if (dyNum > 0) PREVIEW_DAYS = Math.min(SLOT_TOTAL, dyNum);
+    }
+  } catch (e) { PREVIEW_DAYS = 10; }
 
   /* 매일 하나씩 바뀌는 감사 TIP 목록. 2026-12-04(한국 시각)가 0번이다. */
   var TIP_LIST = [
@@ -4143,6 +4153,21 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       var who = (myTitle || '').replace(/^\s+|\s+$/g, '');
       body.textContent = (who ? who + '님, ' : '')
         + '21일 동안 매일 채우지는 못했더라도, 함께 감사하며 한 해를 돌아봐 주셔서 고맙습니다.';
+    }
+    /* 마무리 안내는 채운 날수에 따라 나뉜다.
+       10일 이상: 그동안 모은 금액이 그대로 기부된다는 것을 일수·금액과 함께 알린다.
+       9일 이하: 기부·인증서는 열리지 않고, 적어 둔 감사만 남는다는 안내. */
+    var quote = $('endedQuote');
+    if (quote) {
+      var days = myPlacedCount();
+      if (days >= 10) {
+        quote.textContent = '21일 완주를 채우지 못해 완주 인증서는 열리지 않지만, '
+          + days + '일 동안 감사를 남기며 모으신 ' + wonTxt(myEarn().total)
+          + '은 아픈 아이들에게 꼭 기부됩니다.';
+      } else {
+        quote.textContent = '아쉽게도 10일 이상 채우지 못해 기부와 완주 인증서는 열리지 않지만, '
+          + '그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.';
+      }
     }
     var sum = $('endedSum');
     if (sum) sum.innerHTML = friendLine(lastStatsPeople, true);
@@ -6128,7 +6153,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       tag.textContent = PREVIEW === 'final' ? '미리보기 · 완주 화면'
         : PREVIEW === 'letter' ? '미리보기 · 완주 편지'
         : PREVIEW === 'cert' ? '미리보기 · 완주 인증서'
-        : PREVIEW === 'ended' ? '미리보기 · 마무리 인사'
+        : PREVIEW === 'ended' ? '미리보기 · 마무리 인사 ' + PREVIEW_DAYS + '일'
         : (PREVIEW === 'night' ? '미리보기 · 밤' : '미리보기 · 낮');
     }
     /* 미리보기로 들어와도 음악은 켜지도록 (막히면 첫 터치에 재시도) */
@@ -6166,8 +6191,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       serverKnown = false;
       myTitle = PREVIEW_NAME || (PREVIEW === 'ended' ? '미안이' : '하준맘');
       paintTitle(myTitle);
-      /* 마무리 인사 미리보기는 미완주자처럼 21일 중 아홉 날만 채운 상태 */
-      entries = PREVIEW === 'ended' ? previewFill().slice(0, 9) : previewFill();
+      /* 마무리 인사 미리보기는 미완주자처럼 21일 중 일부만 채운 상태 (기본 10일, &days=5 로 일수 테스트) */
+      entries = PREVIEW === 'ended' ? previewFill().slice(0, PREVIEW_DAYS) : previewFill();
       refreshAll();
       return;
     }

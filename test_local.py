@@ -113,6 +113,17 @@ check("마무리 모달 요소", 'id="endedModal"' in html and 'id="endedLead"' 
 check("마무리 인사 문구 그대로", "안녕하세요. 박미안 입니다" in html)
 check("인증서 안 열림 안내", "21일 완주를 채우지 못해 완주 인증서는 열리지 않지만," in html
       and "그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요." in html)
+check("마무리 안내 요소에 id", 'id="endedQuote"' in html and "$('endedQuote')" in html)
+check("10일 이상은 기부 금액 안내", "+ days + '일 동안 감사를 남기며 모으신 ' + wonTxt(myEarn().total)"
+      in html and "은 아픈 아이들에게 꼭 기부됩니다." in html and "if (days >= 10)" in html)
+check("9일 이하는 기부·인증서 안 열림 안내",
+      "'아쉽게도 10일 이상 채우지 못해 기부와 완주 인증서는 열리지 않지만, '" in html
+      and "'그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.'" in html)
+check("10일 = 1,200원 기준", "var EARN_PER = 100, EARN_STEP = 5, EARN_BONUS = 100" in html
+      and "var bonus = EARN_BONUS * Math.min(4, Math.floor(n / EARN_STEP));" in html
+      and (10 * 100 + 100 * min(4, 10 // 5)) == 1200)
+check("미리보기 일수 파라미터", "var PREVIEW_DAYS = 10" in html and "days=(\\d{1,2})" in html
+      and "previewFill().slice(0, PREVIEW_DAYS)" in html)
 check("마무리 화면 참여 현황은 과거형", "sum.innerHTML = friendLine(lastStatsPeople, true)" in html
       and '미안이 친구들 <b>0</b>명이 함께했습니다' in html)
 check("종료 판정은 1일차+21일", "function isCampaignEnded" in html and "s + SLOT_TOTAL * 86400000" in html)
