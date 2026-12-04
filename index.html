@@ -307,6 +307,37 @@
   body.picking #scene{touch-action:none;cursor:crosshair;}
   body.picking .orn{cursor:crosshair;}
   .orn.pop{animation:hangIn .92s cubic-bezier(.22,.9,.28,1) both;}
+  /* 자리를 누르면 오너먼트가 3D로 톡 튀어나온다 */
+  .orn.pop3d{animation:orn3d .82s cubic-bezier(.18,.9,.24,1.16) both;}
+  @keyframes orn3d{
+    0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(.18) rotateY(72deg);
+      filter:brightness(2.4) drop-shadow(0 0 24px rgba(255,232,180,1));}
+    34%{opacity:1;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(1.18) rotateY(-14deg);
+      filter:brightness(1.45) drop-shadow(0 0 18px rgba(255,214,150,.9));}
+    58%{transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(.94) rotateY(7deg);
+      filter:brightness(1.12) drop-shadow(0 0 10px rgba(255,206,140,.6));}
+    78%{transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(1.05) rotateY(-3deg);}
+    100%{opacity:1;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(1) rotateY(0deg);}
+  }
+  /* 자리를 고르는 동안 나무 위에 살짝 번지는 후보 자리 */
+  .slot-hint{position:absolute;width:8%;height:0;padding-bottom:8%;
+    transform:translate(-50%,-50%);pointer-events:none;z-index:4;
+    border-radius:50%;mix-blend-mode:screen;opacity:0;
+    background:radial-gradient(circle,rgba(255,240,200,.34) 0%,rgba(255,214,150,.14) 46%,rgba(255,196,120,0) 74%);
+    animation:slotGlow 2.6s ease-in-out infinite;}
+  .slot-hint::after{content:'';position:absolute;left:50%;top:50%;width:26%;height:26%;
+    transform:translate(-50%,-50%);border-radius:50%;background:rgba(255,248,224,.95);
+    box-shadow:0 0 8px rgba(255,226,168,.9),0 0 16px rgba(255,200,130,.5);}
+  @keyframes slotGlow{0%,100%{opacity:.20;}50%{opacity:.85;}}
+  /* 자리를 누른 순간 자리에서 터지는 빛 */
+  .orn-flash{position:absolute;width:26%;height:0;padding-bottom:26%;transform:translate(-50%,-50%);
+    pointer-events:none;z-index:9;mix-blend-mode:screen;
+    background:radial-gradient(circle,rgba(255,250,232,.95) 0%,rgba(255,226,170,.45) 30%,rgba(255,200,120,0) 66%);
+    animation:ornFlash .62s ease-out forwards;}
+  @keyframes ornFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.25);}
+    26%{opacity:1;transform:translate(-50%,-50%) scale(1);}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(1.5);}}
+  body.placing .corridor-cta{opacity:.28;pointer-events:none;}
   @keyframes hangIn{
     0%{transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) translateY(-130%) scale(.86);opacity:0;}
     32%{opacity:1;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) translateY(4%) scale(1.022);}
@@ -594,6 +625,9 @@
     padding:7px 20px 3px;}
   .tray-hint{font-family:var(--disp);font-weight:300;font-size:12.5px;letter-spacing:.06em;
     color:rgba(246,234,212,.82);}
+  /* 자리를 고르는 동안에는 안내를 눌러 그만둘 수 있다 */
+  .tray-hint.cancel{pointer-events:auto;cursor:pointer;color:#F6DCB0;
+    text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;}
   .tray-num{font-size:9.5px;letter-spacing:.14em;color:rgba(246,234,212,.42);white-space:nowrap;
     font-variant-numeric:tabular-nums;}
   .tray-write{border:1px solid rgba(216,184,120,.42);border-radius:999px;padding:5px 12px;
@@ -1606,7 +1640,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 </head>
 <body class="locked">
 
-<audio id="bgm" preload="metadata"></audio>
+<audio id="bgm" preload="auto"></audio>
 <audio id="sfxOrn" src="sfx-ornament.m4a" preload="auto"></audio>
 <audio id="sfxDoor" src="door-creak-soft.m4a" preload="auto"></audio>
 <audio id="sfxComplete" src="sfx-complete-xmas.m4a" preload="auto"></audio>
@@ -1896,7 +1930,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <path d="M12 6.2c2.6 0 4.4-1 4.4-2.3 0-1.1-.9-1.9-2-1.9-1.9 0-2.4 2.6-2.4 4.2z" fill="#F0D9A9" stroke="#B8913F" stroke-width=".9" stroke-linejoin="round"/>
       </svg><span>감사 세 가지를 <b>모두 작성해야</b><br>트리에 오너먼트를 달 수 있어요!</span></p>
       <div class="sheet-foot">
-        <button type="button" class="commit" id="commitBtn" disabled>오늘의 감사 달기<svg class="commit-tree" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 15.6 8.4H8.4Z M12 6.6 17.2 13.4H6.8Z M12 11.4 18.8 19.2H5.2Z M10.9 19.2h2.2v2.9h-2.2z" fill="currentColor"/></svg></button>
+        <button type="button" class="commit" id="commitBtn" disabled>다 썼어요 · 자리 고르기<svg class="commit-tree" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 15.6 8.4H8.4Z M12 6.6 17.2 13.4H6.8Z M12 11.4 18.8 19.2H5.2Z M10.9 19.2h2.2v2.9h-2.2z" fill="currentColor"/></svg></button>
       </div>
       <div class="sheet-tip" id="sheetTip">
         <svg class="tip-mark" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M13.6 9.1 16 4.6M10.1 10.1 5.3 5.6M9.2 12.7 3.8 11.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -2159,7 +2193,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
   var KEY_E = 'gt_v8_entries';   /* 옛 저장소 — 한 번만 서버로 옮기고 다시 쓰지 않는다 */
   var KEY_T = 'gt_v8_title';
-  var KEY_MUSIC = 'gt_v8_music';
+  var KEY_MUSIC = 'gt_v10_music';   /* 이번 배포에서 한 번 초기화(기본 켜짐) */
   var DEFAULT_TITLE = 'My Gratitude';
 
   /* 내 오너먼트들: { id, slot, orn, createdAt, texts:[{id,text,createdAt}] } */
@@ -2171,8 +2205,16 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   var pendingTitle = '';       /* 인트로에서 적은 이름 (서버 답보다 먼저 올 수 있다) */
   var viewing = null;          /* { userId, title, entries } 남의 방을 보는 중 */
   var selectedType = null;
+  /* 새 순서: 감사를 먼저 쓰고 → 트리에서 자리를 고른다.
+     pendingNew = { orn, lines } — 시트에서 "다 썼어요"를 누른 뒤 자리를 고르는 동안의 초안 */
+  var pendingNew = null;
+  var placing = false;
   var editing = null;          /* { slot, type, el } 트리에 달 대기 중인 오너먼트 */
   var musicOn = false;
+  var musicOffByUser = false;   /* 사용자가 직접 껐는지 */
+  var bgmBlocked = false;       /* 브라우저가 자동 재생을 막았는지 */
+  var bgmArmed = false;         /* 첫 터치 재시도를 걸어 뒀는지 */
+  var bgmSwitching = false;     /* 곡을 넘기는 중인지 */
   var idSeq = 0;
   var d = document;
   function $(id) { return d.getElementById(id); }
@@ -2477,40 +2519,83 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function bgmSetTrack(i, autoplay) {
     bgmIdx = ((i % BGM_LIST.length) + BGM_LIST.length) % BGM_LIST.length;
     try {
+      bgmSwitching = true;
       bgm.src = BGM_LIST[bgmIdx];
       bgm.load();
       if (autoplay) {
         var p = bgm.play();
         if (p && p.catch) p.catch(function () {});
       }
-    } catch (e) {}
+      setTimeout(function () { bgmSwitching = false; }, 400);
+    } catch (e) { bgmSwitching = false; }
   }
   bgm.addEventListener('ended', function () {
     var v = bgm.volume;
     bgmSetTrack(bgmIdx + 1, musicOn);
     try { bgm.volume = v; } catch (e) {}
   });
+  /* 버튼 표시는 실제 재생 상태를 따른다 */
+  bgm.addEventListener('playing', function () { musicOn = true; paintMusic(); });
+  bgm.addEventListener('play', function () { musicOn = true; paintMusic(); });
+  bgm.addEventListener('pause', function () {
+    if (bgmSwitching) return;          /* 곡 넘길 때 잠깐 멈추는 것은 "꺼짐"이 아니다 */
+    musicOn = false; paintMusic();
+  });
 
   function paintMusic() {
     var b = $('musicBtn');
+    if (!b) return;
     b.textContent = musicOn ? '음악 끄기' : '음악 켜기';
     b.classList.toggle('on', musicOn);
   }
+  function fadeBgmUp() {
+    try {
+      if (bgmFade) clearInterval(bgmFade);
+      bgmFade = setInterval(function () {
+        bgm.volume = Math.min(bgmTarget, bgm.volume + 0.03);
+        if (bgm.volume >= bgmTarget) { clearInterval(bgmFade); bgmFade = null; }
+      }, 120);
+    } catch (e) {}
+  }
   function startBgm() {
     try {
-      if (!bgm.src || bgmIdx < 0) bgmSetTrack(bgmStartIndex(), false);
+      if (!bgm.src) bgmSetTrack(bgmStartIndex(), false);
+      if (!bgm.paused && musicOn) return;      /* 이미 나고 있으면 그대로 */
       bgm.volume = 0;
       var p = bgm.play();
       if (p && p.then) p.then(function () {
-        musicOn = true; paintMusic();
-        if (bgmFade) clearInterval(bgmFade);
-        bgmFade = setInterval(function () {
-          bgm.volume = Math.min(bgmTarget, bgm.volume + 0.03);
-          if (bgm.volume >= bgmTarget) { clearInterval(bgmFade); bgmFade = null; }
-        }, 120);
-      }).catch(function () { musicOn = false; paintMusic(); });
-      else { musicOn = true; paintMusic(); }
-    } catch (e) {}
+        musicOn = true; bgmBlocked = false; paintMusic(); fadeBgmUp();
+      }).catch(function () {
+        musicOn = false; bgmBlocked = true; paintMusic(); armBgmRetry();
+      });
+      else { musicOn = true; bgmBlocked = false; paintMusic(); }
+    } catch (e) { armBgmRetry(); }
+  }
+  /* 자동 재생이 막힌 브라우저는 첫 터치에서 반드시 다시 시도한다 */
+  function armBgmRetry() {
+    if (bgmArmed) return;
+    bgmArmed = true;
+    var kick = function () {
+      bgmArmed = false;
+      d.removeEventListener('pointerdown', kick, true);
+      d.removeEventListener('touchstart', kick, true);
+      d.removeEventListener('click', kick, true);
+      d.removeEventListener('keydown', kick, true);
+      if (musicOffByUser) return;
+      startBgm();
+    };
+    d.addEventListener('pointerdown', kick, true);
+    d.addEventListener('touchstart', kick, true);
+    d.addEventListener('click', kick, true);
+    d.addEventListener('keydown', kick, true);
+  }
+  /* 어느 경로로 들어와도(미리보기 포함) 음악을 켜 본다 */
+  function armBgm() {
+    var pref = null;
+    try { pref = localStorage.getItem(KEY_MUSIC); } catch (e) {}
+    if (pref === 'off') { musicOffByUser = true; musicOn = false; paintMusic(); return; }
+    musicOffByUser = false;
+    startBgm();
   }
   function stopBgm() {
     try { bgm.pause(); musicOn = false; paintMusic(); } catch (e) {}
@@ -2520,6 +2605,45 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   function chime() {
     try { sfxOrn.currentTime = 0; sfxOrn.volume = 0.5; var p = sfxOrn.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  /* 오너먼트가 달리는 소리를 단 자리(좌/우)와 깊이에 따라 입체로 들려준다. */
+  var actx = null, ornNode = null, ornPan = null, ornGain = null;
+  function webAudio() {
+    if (actx) return actx;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    } catch (e) { actx = null; }
+    return actx;
+  }
+  function chimeAt(xPct, depth) {
+    var ac = webAudio();
+    var pan = ((Number(xPct) || 50) - 50) / 50;          /* -1(왼쪽) ~ +1(오른쪽) */
+    pan = Math.max(-0.8, Math.min(0.8, pan));
+    try {
+      if (!ac || !sfxOrn) { chime(); return; }
+      if (!ornNode) {
+        ornNode = ac.createMediaElementSource(sfxOrn);
+        if (ac.createStereoPanner) {
+          ornPan = ac.createStereoPanner();
+          ornGain = ac.createGain();
+          ornNode.connect(ornPan);
+          ornPan.connect(ornGain);
+          ornGain.connect(ac.destination);
+        } else {
+          ornNode.connect(ac.destination);
+        }
+      }
+      if (ac.state === 'suspended' && ac.resume) ac.resume();
+      if (ornPan) ornPan.pan.value = pan;
+      if (ornGain) ornGain.gain.value = (depth != null && depth < 0.5) ? 0.36 : 0.52;
+      sfxOrn.pause();
+      sfxOrn.currentTime = 0;
+      sfxOrn.volume = 1;
+      var p = sfxOrn.play();
+      if (p && p.catch) p.catch(function () {});
+      window.__ornPan = pan;   /* 검사용 표시 */
+    } catch (e) { chime(); }
   }
   /* 22번째 감사 → 봉투 편지: 크리스마스 캐럴 'We Wish You a Merry Christmas' 한 소절 */
   /* 효과음이 나는 동안 BGM은 0.12로 낮췄다가(ducking) 끝나면 원래 볼륨으로 돌아온다 */
@@ -2564,8 +2688,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   sfxComplete.addEventListener('ended', duckBgmUp);
   function toggleMusic() {
-    if (musicOn) { stopBgm(); try { localStorage.setItem(KEY_MUSIC, 'off'); } catch (e) {} }
-    else { startBgm(); try { localStorage.setItem(KEY_MUSIC, 'on'); } catch (e) {} }
+    if (musicOn) {
+      musicOffByUser = true;
+      stopBgm();
+      try { localStorage.setItem(KEY_MUSIC, 'off'); } catch (e) {}
+    } else {
+      musicOffByUser = false;
+      startBgm();
+      try { localStorage.setItem(KEY_MUSIC, 'on'); } catch (e) {}
+    }
   }
   $('musicBtn').addEventListener('click', function (ev) { ev.stopPropagation(); toggleMusic(); });
 
@@ -2739,9 +2870,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     opening = true;
     captureIntroName();
     creak();
-    var pref = null;
-    try { pref = localStorage.getItem(KEY_MUSIC); } catch (e) {}
-    if (pref !== 'off') startBgm();
+    armBgm();
     intro.classList.add('open');            // 안내 문구만 먼저 사라진다
     var played = false, settled = false;
 
@@ -3716,6 +3845,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     $('sheetRoundAll').textContent = SLOT_TOTAL + '회차까지';
     var pn = $('pickName');
     if (pn) pn.textContent = o.name;
+    var pick = $('ornPick');
+    if (pick) pick.style.display = sheetCtx.entryId ? '' : 'none';   /* 새 오너먼트는 이미 줄에서 골랐다 */
     paintPick();
   }
 
@@ -3783,8 +3914,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       btn.disabled = false;
     } else {
       var tree = '<svg class="commit-tree" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 15.6 8.4H8.4Z M12 6.6 17.2 13.4H6.8Z M12 11.4 18.8 19.2H5.2Z M10.9 19.2h2.2v2.9h-2.2z" fill="currentColor"/></svg>';
-      btn.innerHTML = '오늘의 감사 달기' + tree;
-      /* 세 칸을 모두 채워야 달 수 있다 */
+      btn.innerHTML = '다 썼어요 · 자리 고르기' + tree;
+      /* 세 칸을 모두 채워야 자리를 고를 수 있다 */
       btn.disabled = filledLines() < LINES_MAX;
     }
   }
@@ -3901,7 +4032,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
     setTimeout(function () { autosize(ta); fitKeyboard(); }, 60);
   }
-  function finishSheet() {
+  function finishSheet(keepPlacement) {
     sheet.classList.remove('open');
     if (sheetCard) { sheetCard.style.bottom = ''; sheetCard.classList.remove('kb'); }
     if (editing && editing.el && editing.el.parentNode) editing.el.parentNode.removeChild(editing.el);
@@ -3909,13 +4040,26 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     sheetCtx = null;
     activeLine = -1;
     sheetLines = [null, null, null];
-    selectType(null);
-    d.body.classList.remove('picking', 'sheet-open');
+    d.body.classList.remove('sheet-open');
+    if (!keepPlacement) {
+      pendingNew = null;
+      placing = false;
+      d.body.classList.remove('placing');
+      selectType(null);
+      hidePlaceHints();
+    }
   }
-  function openSheetNew(pos, ornType) {
-    sheetCtx = { x: pos.x, y: pos.y, d: pos.d, orn: ornType, entryId: null };
+  /* pos 없이 열면 "감사 쓰기부터" — 종류는 아래 오너먼트 줄에서 이미 골랐다 */
+  function openSheetNew(pos, ornType, draftLines) {
+    sheetCtx = {
+      x: pos ? pos.x : null, y: pos ? pos.y : null, d: pos ? pos.d : null,
+      orn: ornType, entryId: null
+    };
     sheetRound = Math.min(SLOT_TOTAL, ornamentCount() + 1);
     sheetLines = [null, null, null];
+    if (draftLines && draftLines.length) {
+      for (var i = 0; i < draftLines.length && i < LINES_MAX; i++) sheetLines[i] = cp(draftLines[i]);
+    }
     activeLine = -1;
     $('sheetErr').textContent = '';
     paintSheetHead();
@@ -3924,6 +4068,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     sheet.classList.add('open');
     d.body.classList.add('sheet-open');
     setTimeout(fitKeyboard, 60);
+    if (draftLines && draftLines.length) {
+      for (var k = 0; k < LINES_MAX; k++) if (!sheetLines[k]) { setTimeout(function () { startLine(k); }, 260); break; }
+    }
   }
   function openSheetEntry(id, focus) {
     var e = findEntry(id, entries);
@@ -3950,29 +4097,52 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     }
     if (idx >= 0) setTimeout(function () { startLine(idx); }, 260);
   }
-  function commitNew() {
+  /* 감사를 다 쓰고 "다 썼어요"를 누르면 — 시트를 닫고 자리 고르기로 */
+  function beginPlacement() {
     if (!sheetCtx) return;
     var lines = sheetLines.filter(Boolean).map(cp);
     if (lines.length < LINES_MAX) { $('sheetErr').textContent = '감사 세 가지를 모두 적어 주세요.'; return; }
+    pendingNew = { orn: sheetCtx.orn, lines: lines };
+    finishSheet(true);
+    placing = true;
+    selectedType = pendingNew.orn;
+    paintChipSel();
+    d.body.classList.add('picking', 'placing');
+    showPlaceHints();
+    paintTrayHint();
+    toast('트리에서 달 자리를 눌러 주세요');
+  }
+
+  /* 자리를 눌렀을 때 — 그 자리에 오너먼트가 달린다(3D 연출 + 위치에 따른 효과음) */
+  function placeOrnament(p) {
+    if (!pendingNew || !p) return;
+    var pn = pendingNew;
+    var dd = depthFor(p.y);
     var e = {
       id: mkId('o'),
       slot: -1,
-      x: sheetCtx.x,
-      y: sheetCtx.y,
-      d: sheetCtx.d,
-      orn: sheetCtx.orn,
-      createdAt: lines[0].createdAt || Date.now(),
-      texts: lines
+      x: p.x,
+      y: p.y,
+      d: dd,
+      orn: pn.orn,
+      createdAt: (pn.lines[0] && pn.lines[0].createdAt) || Date.now(),
+      texts: pn.lines
     };
     entries.unshift(e);
-    finishSheet();
+    pendingNew = null;
+    placing = false;
+    selectedType = null;
+    d.body.classList.remove('picking', 'placing');
+    hidePlaceHints();
     saveEntries();
     refreshAll();
     var el = ornLayer.querySelector('[data-id="' + e.id + '"]');
     if (el) {
-      el.classList.add('pop');
-      setTimeout(function () { el.classList.remove('pop'); }, 1000);
+      el.classList.add('pop3d');
+      setTimeout(function () { el.classList.remove('pop3d'); }, 900);
     }
+    flashAt(p);
+    chimeAt(p.x, dd);
     var isFinal = ornamentCount() >= SLOT_TOTAL;
     if (isFinal) { clearChime(); } else { setTimeout(chime, 560); }
     if (isFinal) {
@@ -3987,10 +4157,61 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       if (!inviteSeen()) setTimeout(function () { openInvite('first'); }, 1500);
     }
   }
+
+  /* 자리 고르기를 그만두고 쓰던 감사로 돌아간다 */
+  function cancelPlacement() {
+    var r = pendingNew;
+    placing = false;
+    d.body.classList.remove('picking', 'placing');
+    hidePlaceHints();
+    if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    ghost = null;
+    drag = null;
+    pendingNew = null;
+    selectedType = null;
+    paintChipSel();
+    paintTrayHint();
+    if (r) openSheetNew(null, r.orn, r.lines);
+  }
+
+  /* 자리 후보 — 나무 위에 살짝 빛나는 점 */
+  function showPlaceHints() {
+    hidePlaceHints();
+    var maxY = treeMaxY();
+    var spots = [
+      [44, 24], [56, 30], [43, 35], [57, 41], [50, 27],
+      [41, 45], [59, 48], [46, 51], [54, 55], [50, 38]
+    ];
+    for (var i = 0; i < spots.length; i++) {
+      var p = fitTree({ x: spots[i][0], y: spots[i][1] }, maxY);
+      var h = d.createElement('span');
+      h.className = 'slot-hint';
+      h.setAttribute('aria-hidden', 'true');
+      h.style.left = p.x + '%';
+      h.style.top = p.y + '%';
+      h.style.animationDelay = (i * 0.22).toFixed(2) + 's';
+      ornLayer.appendChild(h);
+    }
+  }
+  function hidePlaceHints() {
+    var hints = ornLayer.querySelectorAll('.slot-hint');
+    for (var i = 0; i < hints.length; i++) hints[i].parentNode.removeChild(hints[i]);
+  }
+  function flashAt(p) {
+    var f = d.createElement('span');
+    f.className = 'orn-flash';
+    f.setAttribute('aria-hidden', 'true');
+    f.style.left = p.x + '%';
+    f.style.top = p.y + '%';
+    ornLayer.appendChild(f);
+    setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 700);
+  }
+
   function closeSheet(cancel) {
     if (cancel && sheetCtx && !sheetCtx.entryId) {
-      if (filledLines() >= LINES_MAX) { commitNew(); return; }
-      if (filledLines() > 0) toast('감사 세 가지를 모두 적어야 오너먼트를 달 수 있어요');
+      finishSheet();
+      paintTrayHint();
+      return;
     }
     finishSheet();
     paintTrayHint();
@@ -4000,7 +4221,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (!sheetCtx) return;
     if (sheetCtx.entryId) { closeSheet(false); return; }
     if (filledLines() < LINES_MAX) { $('sheetErr').textContent = '감사 세 가지를 모두 적어 주세요.'; return; }
-    commitNew();
+    beginPlacement();
   });
 
   /* ---------------- tray ---------------- */
@@ -4025,8 +4246,17 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         if (viewing) return;
         if (t) { toast('오늘은 이미 오너먼트를 달았어요'); return; }
         if (full) { toast('트리가 다 찼어요'); return; }
-        if (selectedType === o.id) { selectType(null); return; }
-        selectType(o.id, true);
+        /* 자리를 고르는 중이면 종류만 바꾼다 */
+        if (placing && pendingNew) {
+          pendingNew.orn = o.id;
+          selectedType = o.id;
+          paintSheetOrnType(o.id);
+          paintChipSel();
+          return;
+        }
+        /* 새 순서: 오너먼트를 누르면 감사 쓰는 창이 먼저 뜬다 */
+        selectType(o.id);
+        openSheetNew(null, o.id);
       });
       row.appendChild(b);
     });
@@ -4047,13 +4277,33 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       hint = t.texts.length >= LINES_MAX ? '오늘은 세 줄을 다 썼어요' : '오늘의 오너먼트 · 감사 ' + t.texts.length + ' / 3';
     } else if (full) {
       hint = '트리가 다 찼어요';
-    } else if (selectedType) {
-      hint = '트리에서 원하는 자리를 톡 눌러 주세요';
+    } else if (placing) {
+      hint = '트리에서 달 자리를 눌러 주세요';
     } else {
-      hint = '오너먼트를 골라 주세요';
+      hint = '오너먼트를 눌러 오늘의 감사를 써 주세요';
     }
     $('trayHint').textContent = hint;
     $('trayNum').textContent = '오늘 감사 ' + todayLineCount() + ' / 3';
+    var th = $('trayHint');
+    if (th) th.classList.toggle('cancel', !!placing);
+  }
+
+  function paintChipSel() {
+    var chips = $('trayRow').children;
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle('sel', chips[i].getAttribute('data-type') === selectedType);
+    }
+  }
+  function paintSheetOrnType(id) {
+    var o = ornOf(id);
+    var head = $('sheetOrn');
+    if (head) head.src = o.src;
+    var ttl = $('sheetTitle');
+    if (ttl) ttl.textContent = o.name;
+    if (ghost) {
+      var art = ghost.querySelector('.art');
+      if (art) art.src = o.src;
+    }
   }
 
   function selectType(type, picking) {
@@ -4144,13 +4394,13 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
   var drag = null;   /* { x, y } 마지막으로 찍은 좌표 */
   function placeStart(ev) {
-    if (viewing || !selectedType) return;
-    if (todayOrn()) { toast('오늘은 이미 오너먼트를 달았어요'); selectType(null); return; }
+    if (viewing || !placing || !pendingNew) return;
+    if (todayOrn()) { toast('오늘은 이미 오너먼트를 달았어요'); cancelPlacement(); return; }
     if (ornamentCount() >= SLOT_TOTAL) { toast('트리가 다 찼어요'); return; }
     if (ev.target.closest && (ev.target.closest('.orn') || ev.target.closest('.hud'))) return;
     drag = scenePct(ev.clientX, ev.clientY);
     if (!ghost) {
-      ghost = buildGhost(selectedType);
+      ghost = buildGhost(pendingNew.orn);
       ornLayer.appendChild(ghost);
     }
     moveGhost(drag);
@@ -4167,13 +4417,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (!drag) return;
     var p = drag;
     drag = null;
-    if (!p || !selectedType) return;
-    var dd = depthFor(p.y);
+    if (!p || !placing || !pendingNew) return;
     if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
     ghost = null;
-    editing = buildPending({ x: p.x, y: p.y, d: dd }, selectedType);
-    d.body.classList.remove('picking');
-    openSheetNew({ x: p.x, y: p.y, d: dd }, selectedType);
+    placeOrnament(p);
   }
   function buildPending(pos, type) {
     var b = buildGhost(type);
@@ -4205,6 +4452,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     selectType(null);
     openSheetEntry(t.id, -1);
   });
+  /* 자리 고르는 중에 안내를 누르면 그만두고 쓰던 감사로 돌아간다 */
+  (function () {
+    var th = $('trayHint');
+    if (th) th.addEventListener('click', function () { if (placing) cancelPlacement(); });
+  })();
 
   /* ---------------- title: 인트로에서 정하고, 위에서도 고칠 수 있다 ---------------- */
   var titleWrap = $('titleWrap'), titleText = $('titleText'), titleInput = $('titleInput');
@@ -4704,6 +4956,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       tag.textContent = PREVIEW === 'final' ? '미리보기 · 완주 화면'
         : (PREVIEW === 'night' ? '미리보기 · 밤' : '미리보기 · 낮');
     }
+    /* 미리보기로 들어와도 음악은 켜지도록 (막히면 첫 터치에 재시도) */
+    armBgm();
     if (PREVIEW !== 'final') return;
     intro.classList.add('gone');
     intro.style.display = 'none';
@@ -4802,6 +5056,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if ($('inviteModal') && $('inviteModal').classList.contains('open')) { closeInvite(); return; }
     if ($('readModal').classList.contains('open')) { closeLetter(); return; }
     if (sheet.classList.contains('open')) { closeSheet(true); return; }
+    if (placing) { cancelPlacement(); return; }
     if (corridorPanel.classList.contains('open')) { closeCorridor(); return; }
     if (recPanel.classList.contains('open')) { closeRecords(); }
   });
@@ -4827,6 +5082,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   paintDate();
   paintMusic();
   paintTitle('');
+  /* 곡을 미리 받아 두고, 어느 경로로 들어와도 첫 터치에서 음악이 나게 준비 */
+  try { bgmSetTrack(bgmStartIndex(), false); } catch (e) {}
+  armBgm();
   boot();
   if (PREVIEW) startPreview();
   if (groupJumped) {
