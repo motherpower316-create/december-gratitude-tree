@@ -681,8 +681,9 @@ def _earned(n):
     return n * 100 + 100 * min(4, n // 5) + (200 if n >= SLOT_TOTAL else 0)
 
 
-# 기부금에 넣는 최소 적립액 — 상무님 기준("최소 500원 이상만 기부금에 포함").
-MIN_DONATION = 500
+# 기부금 합계에 넣는 기준 — 상무님 기준("10일 이상 감사를 작성한 분들의 적립금만").
+# 9일 이하는 아무리 적립액이 있어도 합계에서 뺀다.
+MIN_DONATION_DAYS = 10
 
 # /api/stats 결과는 5초 동안 메모리에 둔다 — 수천 명이 동시에 새로고침해도
 # DB 전체를 5초에 한 번만 읽는다. 새 감사가 저장되면 바로 비운다.
@@ -704,7 +705,7 @@ def stats():
 
     감사 본문·사용자 이름은 절대 내보내지 않고 합계와 인원수만 돌려준다.
     적립 규칙은 화면과 같다: 하루 100원, 5·10·15·20일 +100원, 21일 완주 +200원.
-    total은 적립액이 500원 이상인 참여자만 더한다(5일째 600원부터 포함).
+    total은 10일 이상 감사를 남긴 참여자의 적립금만 더한다(9일 이하는 제외).
     결과는 5초 캐시 — 같은 5초 안의 수천 번 호출은 DB 를 다시 읽지 않는다.
     """
     now = int(time.time() * 1000)
@@ -739,9 +740,8 @@ def stats():
             finished += 1
         if n >= 10:
             ten_plus += 1
-        e = _earned(n)
-        if e >= MIN_DONATION:
-            total += e
+        if n >= MIN_DONATION_DAYS:
+            total += _earned(n)
 
     data = {"total": total, "people": people, "finished": finished, "tenPlus": ten_plus}
     with _stats_lock:

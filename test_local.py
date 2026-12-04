@@ -56,7 +56,7 @@ check("app.py 는 안 열린다", c.get("/app.py").status_code == 404)
 
 print("[1b] 완주 편지·인증서")
 html = r.get_data(as_text=True)
-check("편지 인사말", "하준맘 박미안이에요" in html)
+check("편지 인사말", "안녕하세요 박미안입니다" in html and "하준맘 박미안이에요" not in html)
 check("인증서 열기 버튼", 'id="certOpenBtn"' in html and "나의 감사 완주 인증서 받기" in html)
 check("21일 돌아보기 버튼", 'id="doneBtn"' in html and "21일간의 내 감사 돌아보기" in html)
 check("기부금 박스", 'id="dnMine"' in html and 'id="dnAll"' in html and "나의 감사로 이어진 기부금" in html)
@@ -110,7 +110,8 @@ check("캔버스 이름 줄은 전용 함수로", "if (sel === '.cert-name') { d
 # 2) 26일 이후 미완주자 마무리 인사
 check("마무리 모달 요소", 'id="endedModal"' in html and 'id="endedLead"' in html
       and 'id="endedSum"' in html and 'id="endedRecords"' in html and 'id="endedClose"' in html)
-check("마무리 인사 문구 그대로", "안녕하세요. 박미안 입니다" in html)
+check("마무리 인사도 같은 인사", "안녕하세요 박미안입니다" in html
+      and html.count("안녕하세요 박미안입니다") >= 2, html.count("안녕하세요 박미안입니다"))
 check("인증서 안 열림 안내", "21일 완주를 채우지 못해 완주 인증서는 열리지 않지만," in html
       and "그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요." in html)
 check("마무리 안내 요소에 id", 'id="endedQuote"' in html and "$('endedQuote')" in html)
@@ -332,25 +333,31 @@ st = stats_of()
 check("전체 참여자 6명", st.get("people") == 6, st)
 check("21일 완주 3명", st.get("finished") == 3, st)
 check("10일 이상 3명", st.get("tenPlus") == 3, st)
-check("500원 이상만 합산 8,100원", st.get("total") == 8100, st)
+check("10일 이상만 합산 8,100원", st.get("total") == 8100, st)
 
 # 모임을 넘겨도·다른 모임으로 들어와도 같은 전체 합계
 check("group 파라미터를 넘겨도 전체 합계",
       stats_of(H("u1", "g1")) == st, stats_of(H("u1", "g1")))
 check("모임 없이 들어와도 전체 합계", stats_of(H("guest", "")) == st, stats_of(H("guest", "")))
 
-# 500원 경계 — 5일째 600원은 들어가고 4일째 400원은 빠진다
+# 10일 경계 — 9일(1,000원)은 합계에서 빠지고, 10일(1,200원)부터 들어간다
 c.get("/admin/set-start?token=test-token-123&group=gstat&date=" + START5)
-r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s5_%d" % i, 4 - i) for i in range(5)]}),
-           headers=H("us5", "gstat"))
-check("5일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
-r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s4_%d" % i, 3 - i) for i in range(4)]}),
-           headers=H("us4", "gstat"))
-check("4일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s9_%d" % i, 8 - i) for i in range(9)]}),
+           headers=H("us9", "gstat"))
+check("9일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+st = stats_of()
+check("참여자 7명으로 늘어난다", st.get("people") == 7, st)
+check("9일은 합계에서 뺀다 → 8,100원 그대로", st.get("total") == 8100, st)
+check("완주·10일 이상은 그대로", st.get("finished") == 3 and st.get("tenPlus") == 3, st)
+
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s10_%d" % i, 9 - i) for i in range(10)]}),
+           headers=H("us10", "gstat"))
+check("10일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
 st = stats_of()
 check("참여자 8명으로 늘어난다", st.get("people") == 8, st)
-check("완주·10일 이상은 그대로", st.get("finished") == 3 and st.get("tenPlus") == 3, st)
-check("5일 600원은 더하고 4일 400원은 뺀다 → 8,700원", st.get("total") == 8700, st)
+check("10일 이상 4명", st.get("tenPlus") == 4, st)
+check("10일 1,200원을 더한다 → 9,300원", st.get("total") == 9300, st)
+check("9일 이하는 0원으로 잡힌다", gt.MIN_DONATION_DAYS == 10, gt.MIN_DONATION_DAYS)
 check("감사 본문은 응답에 없다", "감사" not in json.dumps(st, ensure_ascii=False), st)
 
 print("[12] 대량 접속 대비 — WAL·통계 5초 캐시")
