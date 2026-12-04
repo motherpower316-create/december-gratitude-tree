@@ -552,6 +552,13 @@
     box-shadow:inset 0 0 0 1px rgba(232,202,152,.06);}
   .pill-accent:active{border-color:rgba(246,226,186,.92);background:rgba(84,17,29,.78);}
   .pill.on{border-color:rgba(226,196,150,.55);color:rgba(232,204,158,.95);}
+  .pill-share{padding:6px 11px;color:rgba(246,234,212,.82);}
+  @media (max-width:410px){
+    .hud-actions{gap:4px;}
+    .hud-actions .pill{padding:6px 9px;font-size:9px;letter-spacing:.1em;}
+    .hud-actions .invite-pill{padding:6px 9px;gap:4px;}
+    .hud-actions .invite-ico{width:12px;height:12px;}
+  }
   /* 상단 친구 초대 — 샴페인 골드 테두리로 먼저 눈에 띄게 */
   .invite-pill{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;
     border-color:rgba(240,206,154,.80);color:#FFF7E8;
@@ -1108,6 +1115,7 @@
   @font-face{font-family:'CardBodoni';src:url('fonts/bodoni-600.woff') format('woff');font-weight:600;font-style:normal;font-display:block;}
   @font-face{font-family:'CardScript';src:url('fonts/rbfy-script.woff') format('woff');font-weight:400;font-style:normal;font-display:block;}
   @font-face{font-family:'Nanum Pen';src:url('fonts/NanumPen.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
+  @font-face{font-family:'NanumBrush';src:url('fonts/NanumBrush.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap;}
 
   .done{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:0;
     pointer-events:none;opacity:0;visibility:hidden;
@@ -1257,83 +1265,103 @@
     opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s;}
   .cert.open{opacity:1;visibility:visible;pointer-events:auto;}
   .cert-bg{position:absolute;inset:0;
-    background:radial-gradient(66% 42% at 50% 38%,rgba(255,206,148,.13) 0%,rgba(255,190,120,0) 74%),
+    background:radial-gradient(70% 46% at 50% 36%,rgba(255,206,148,.10) 0%,rgba(255,190,120,0) 74%),
       linear-gradient(180deg,rgba(4,5,9,.86) 0%,rgba(6,6,10,.92) 100%);}
   .cert-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;
     padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
     max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-  .cert-paper{position:relative;flex:0 0 auto;container-type:inline-size;
-    width:min(92vw,430px,calc((100vh - 172px) * 0.7069));
-    aspect-ratio:1240 / 1754;
-    background:radial-gradient(80% 56% at 50% 0%,#FFFDF6 0%,#FBF4E2 48%,#F5EAD2 100%);
-    box-shadow:0 30px 64px -24px rgba(0,0,0,.90),0 2px 14px rgba(0,0,0,.45);
+  .cert-paper{position:relative;flex:0 0 auto;container-type:inline-size;overflow:hidden;
+    width:min(92vw,430px,calc((100vh - 176px) * 0.8003));
+    aspect-ratio:1122 / 1402;
+    background:linear-gradient(158deg,#6B0E19 0%,#570913 42%,#48040B 74%,#3D0206 100%);
+    box-shadow:0 30px 64px -24px rgba(0,0,0,.92),0 2px 14px rgba(0,0,0,.45);
     transform:translateY(20px) scale(.955);opacity:.55;
     transition:transform .42s cubic-bezier(.2,.8,.25,1),opacity .34s ease;}
   @supports (height:100svh){
-    .cert-paper{width:min(92vw,430px,calc((100svh - 172px) * 0.7069));}
+    .cert-paper{width:min(92vw,430px,calc((100svh - 176px) * 0.8003));}
   }
   .cert.open .cert-paper{transform:none;opacity:1;}
-  .cert-paper::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.6;
-    background:
-      repeating-linear-gradient(92deg,rgba(150,120,70,.055) 0 .5px,rgba(0,0,0,0) .5px 3px),
-      repeating-linear-gradient(2deg,rgba(150,120,70,.042) 0 .5px,rgba(0,0,0,0) .5px 4px);}
-  .cert-frame{position:absolute;inset:3.2cqw;z-index:2;border:.72cqw solid #7B1C29;pointer-events:none;}
-  .cert-frame::before{content:'';position:absolute;inset:.95cqw;border:.16cqw solid #C6A059;}
-  .cert-frame::after{content:'';position:absolute;inset:1.75cqw;border:.1cqw solid rgba(198,160,89,.55);}
-  .cf-c{position:absolute;width:1.5cqw;height:1.5cqw;transform:rotate(45deg);
-    background:linear-gradient(135deg,#F2DFAE,#B98B3C);}
-  .cf-c.tl{left:-.75cqw;top:-.75cqw}
-  .cf-c.tr{right:-.75cqw;top:-.75cqw}
-  .cf-c.bl{left:-.75cqw;bottom:-.75cqw}
-  .cf-c.br{right:-.75cqw;bottom:-.75cqw}
-  .cert-body{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;
-    padding:10.4cqw 10.2cqw 10cqw;text-align:center;}
-  .cert-crest{display:flex;align-items:center;justify-content:center;gap:1.6cqw;width:100%;color:#B08A4A;}
-  .cc-line{display:block;width:8cqw;height:.15cqw;
-    background:linear-gradient(90deg,rgba(176,138,74,0),rgba(176,138,74,.85));}
-  .cc-line.r{background:linear-gradient(90deg,rgba(176,138,74,.85),rgba(176,138,74,0));}
-  .cc-mark{width:4.2cqw;height:4.2cqw;}
-  .cert-kicker{margin:3.2cqw 0 0;font-family:'CardBodoni',Georgia,'Times New Roman',serif;
-    font-size:1.85cqw;font-weight:600;letter-spacing:.34em;text-indent:.34em;color:#9B7A3F;}
-  .cert-title{margin:.8cqw 0 0;font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
-    font-size:7.9cqw;line-height:1.22;font-weight:700;letter-spacing:.1em;text-indent:.1em;color:#5C1420;}
-  .cert-line{display:block;height:.15cqw;flex:0 0 auto;
-    background:linear-gradient(90deg,rgba(198,160,89,0),rgba(198,160,89,.95),rgba(198,160,89,0));}
-  .cert-line.tt{width:12cqw;margin:2.6cqw auto 0;}
-  .cert-line.nm{width:30cqw;margin:2.2cqw auto 0;opacity:.8;}
-  .cert-line.mid{width:52cqw;margin:7.4cqw auto 0;opacity:.62;}
-  .cert-namebox{width:100%;margin:5.6cqw 0 0;}
-  .cert-label{margin:0;font-family:var(--sans);font-size:2.2cqw;font-weight:500;
-    letter-spacing:.52em;text-indent:.52em;color:#96794F;}
-  .cert-name{margin:1.8cqw 0 0;font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
-    font-size:6.4cqw;line-height:1.34;font-weight:700;letter-spacing:.16em;text-indent:.16em;color:#2C1A10;}
-  .cert-text{margin:5.2cqw 0 0;font-family:var(--sans);font-size:2.95cqw;line-height:1.9;
-    font-weight:400;letter-spacing:.002em;color:#453024;word-break:keep-all;}
-  .cert-meta{margin:4.2cqw 0 0;font-family:var(--sans);font-size:2.5cqw;line-height:1.6;
-    font-weight:500;letter-spacing:.045em;color:#8A6C46;}
-  .cert-foot{width:100%;margin-top:auto;padding-top:3.4cqw;display:flex;align-items:flex-end;
-    justify-content:space-between;gap:2cqw;}
-  .cert-date{margin:0;font-family:var(--sans);font-size:2.45cqw;line-height:1.6;
-    font-weight:400;letter-spacing:.02em;color:#5B4432;text-align:left;}
-  .cert-signbox{position:relative;display:flex;flex-direction:column;align-items:flex-end;}
-  .cert-sign{margin:0;font-family:'Nanum Pen',var(--sans);font-size:5cqw;line-height:1;
-    font-weight:400;letter-spacing:.02em;color:#7E1B27;text-align:right;padding:0 .4cqw .6cqw;}
-  .cert-seal{position:absolute;right:-.6cqw;bottom:-1.6cqw;
-    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;place-items:center;
-    width:9.6cqw;height:9.6cqw;border-radius:50%;transform:rotate(-7deg);
-    border:.44cqw solid rgba(179,38,30,.9);color:rgba(179,38,30,.92);opacity:.95;
-    font-family:'AppleMyungjo','Batang',serif;font-size:2.2cqw;line-height:1;font-weight:700;}
-  .cert-seal::before{content:'';position:absolute;inset:.55cqw;border-radius:50%;
-    border:.1cqw solid rgba(179,38,30,.6);}
-  .cert-seal i{font-style:normal;}
-  .cert-acts{display:flex;gap:8px;width:min(92vw,430px);flex:0 0 auto;}
-  .cert-btn{padding:13px 10px;border-radius:12px;cursor:pointer;flex:1 1 0;
-    font-family:var(--sans);font-size:13.5px;font-weight:600;letter-spacing:-.01em;
-    color:#F1E3CB;background:rgba(255,255,255,.07);
-    border:1px solid rgba(232,204,158,.34);}
-  .cert-btn.primary{color:#2A1206;border-color:rgba(255,235,200,.58);
-    background:linear-gradient(180deg,#F4E1B8,#DCBC80);}
-  .cert-btn:active{filter:brightness(1.05);}
+
+  /* 상장지 */
+  .cert-sheet{position:absolute;left:5.79%;right:6.06%;top:3.42%;bottom:3.49%;
+    background:radial-gradient(72% 46% at 46% 12%,#FDF9F2 0%,#F9F2E9 46%,#F5EDE2 100%);
+    box-shadow:0 16px 34px -12px rgba(20,0,4,.55),0 2px 6px rgba(20,0,4,.35);}
+  .cert-sheet::before,.cert-sheet::after{content:'';position:absolute;pointer-events:none;}
+  .cert-sheet::before{inset:1.78cqw;border:.13cqw solid rgba(122,32,42,.55);}
+  .cert-sheet::after{inset:2.76cqw;border:.1cqw solid rgba(122,32,42,.42);}
+
+  /* 우표 · 리본 · 실링 */
+  .cert-stamp{position:absolute;left:9.9%;top:7.13%;width:11.5%;height:auto;z-index:3;
+    filter:drop-shadow(0 .3cqw .5cqw rgba(60,10,14,.18));}
+  .cert-ribbon{position:absolute;right:-6.5%;top:-5.5%;width:28%;height:auto;z-index:5;
+    transform:rotate(9deg);transform-origin:70% 30%;
+    filter:drop-shadow(-.6cqw .9cqw 1.2cqw rgba(24,0,3,.45));}
+  .cert-seal{position:absolute;left:65.24%;top:75.03%;width:20.3%;height:auto;z-index:4;
+    filter:drop-shadow(0 .35cqw .7cqw rgba(70,20,6,.28));}
+
+  .cert-inner{position:absolute;inset:0;z-index:4;text-align:center;}
+
+  .cert-kicker{position:absolute;left:0;right:0;top:11.94cqw;margin:0;
+    font-family:'Didot','Bodoni 72','Bodoni MT',Georgia,'Times New Roman',serif;
+    font-size:2.32cqw;line-height:1;font-weight:400;letter-spacing:.55cqw;text-indent:.55cqw;
+    color:#7A1B24;}
+  .cert-script{position:absolute;left:0;right:0;top:14.6cqw;margin:0;
+    font-family:'CardScript',cursive;font-size:7.6cqw;line-height:1;font-weight:400;
+    color:#6E1420;white-space:nowrap;}
+  .cert-title{position:absolute;left:0;right:0;top:28.4cqw;display:flex;align-items:center;
+    justify-content:center;gap:3.5cqw;}
+  .ct-txt{font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
+    font-size:4cqw;line-height:1.1;font-weight:500;letter-spacing:.14em;text-indent:.14em;color:#6E1420;}
+  .ct-line{display:block;width:10.5cqw;height:.1cqw;background:rgba(110,20,32,.62);}
+  .cert-name{position:absolute;left:0;right:0;top:38.2cqw;margin:0;
+    font-family:'NanumBrush','Nanum Brush Script','Nanum Pen',cursive;
+    font-size:5.6cqw;line-height:1.15;font-weight:400;letter-spacing:.01em;color:#33201B;}
+  .cert-line{display:block;height:.11cqw;background:linear-gradient(90deg,
+    rgba(122,32,42,0),rgba(122,32,42,.55) 12%,rgba(122,32,42,.55) 88%,rgba(122,32,42,0));}
+  .cert-line.nm{position:absolute;left:25.85%;width:48.3%;top:45.36cqw;}
+  .cert-body{position:absolute;left:0;right:0;top:48.4cqw;}
+  .cert-text{margin:0;font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
+    font-size:3.03cqw;line-height:1.25;font-weight:400;letter-spacing:-.002em;color:#3B2A22;word-break:keep-all;}
+  .cert-text.second{margin-top:2.65cqw;}
+
+  /* 2칸 표 */
+  .cert-table{position:absolute;left:17.29%;width:65.42%;top:73.62cqw;height:13.9cqw;
+    display:flex;box-sizing:border-box;
+    border-top:.1cqw solid rgba(110,20,32,.5);border-bottom:.1cqw solid rgba(110,20,32,.5);}
+  .ct-cell{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;
+    padding:1.2cqw 0 .6cqw;}
+  .ct-cell + .ct-cell{border-left:.1cqw solid rgba(110,20,32,.42);}
+  .ct-label{margin:0;font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
+    font-size:2.55cqw;line-height:1.3;font-weight:400;letter-spacing:.02em;color:#3B2A22;}
+  .ct-value{margin:.9cqw 0 0;font-family:'Didot','Bodoni 72','Bodoni MT',Georgia,'Times New Roman',serif;
+    font-size:5.9cqw;line-height:1;font-weight:400;letter-spacing:.01em;color:#6E1420;}
+  .ct-num{margin-right:.7cqw;}
+  .ct-unit{font-size:4.6cqw;letter-spacing:.06em;}
+
+  .cert-note{position:absolute;left:0;right:0;top:89.4cqw;margin:0;
+    font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
+    font-size:2.9cqw;line-height:1.3;font-weight:400;letter-spacing:-.002em;color:#3B2A22;}
+
+  .cert-date{position:absolute;left:16.4%;top:101.2cqw;margin:0;text-align:left;
+    font-family:'Didot','Bodoni 72','Bodoni MT',Georgia,'Times New Roman',serif;
+    font-size:2.1cqw;line-height:1;font-weight:400;letter-spacing:.3cqw;color:#5A3A32;}
+  .cert-issuer{position:absolute;left:16.4%;top:104.3cqw;margin:0;text-align:left;
+    font-family:'AppleMyungjo','Nanum Myeongjo','Apple SD Gothic Neo','Batang',serif;
+    font-size:3.1cqw;line-height:1;font-weight:500;letter-spacing:.04em;color:#3A241C;}
+  .cert-mian{position:absolute;left:0;right:0;top:101.6cqw;margin:0;
+    font-family:'CardScript',cursive;font-size:8.6cqw;line-height:1;font-weight:400;color:#7E1B27;}
+
+  /* 상장 아래 — 작은 다운로드 링크 */
+  .cert-acts{display:flex;align-items:center;justify-content:center;gap:14px;flex:0 0 auto;}
+  .cert-dl{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;
+    cursor:pointer;font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:-.005em;
+    color:rgba(247,231,205,.9);background:rgba(255,255,255,.06);
+    border:1px solid rgba(226,192,142,.34);}
+  .cert-dl svg{width:14px;height:14px;flex:0 0 auto;}
+  .cert-dl:active{background:rgba(255,255,255,.12);}
+  .cert-close{padding:8px 6px;background:none;border:0;cursor:pointer;
+    font-family:var(--sans);font-size:12px;font-weight:400;color:rgba(240,224,198,.62);}
+  .cert-close:active{color:rgba(255,244,226,.9);}
   body.cert-open .hud-top,body.cert-open .tray{opacity:0 !important;pointer-events:none;}
 
   body.done-open .hud-top,body.done-open .tray{opacity:0 !important;pointer-events:none;}
@@ -1769,6 +1797,12 @@
     font-family:var(--sans);font-size:13.6px;font-weight:600;letter-spacing:-.01em;
     color:#F6E8CE;background:rgba(255,240,220,.05);}
   .invite-copy2:active{color:#FFF3DC;background:rgba(255,240,220,.10);}
+  .invite-webshare{display:block;width:100%;margin:4px 0 0;padding:10px 2px;
+    border:0;background:none;text-decoration:underline;text-underline-offset:3px;
+    text-decoration-color:rgba(235,206,158,.38);
+    font-family:var(--sans);font-size:11.8px;font-weight:400;letter-spacing:-.005em;
+    color:rgba(240,222,192,.66);}
+  .invite-webshare:active{color:#FFF3DC;}
   @media (max-height:700px){
     .invite-modal-card{padding:22px 18px 18px;}
     .invite-lead{margin-top:11px;padding:10px 11px;font-size:11.8px;}
@@ -1944,6 +1978,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           </button>
           <button type="button" class="pill" id="recordsBtn">감사 기록</button>
           <button type="button" class="pill" id="musicBtn">음악 끄기</button>
+          <button type="button" class="pill pill-share" id="webShareBtn" aria-label="내 감사는 보이지 않게 웹만 공유">웹 공유</button>
         </div>
       </div>
       <div class="hud-row2">
@@ -2085,6 +2120,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     </button>
     <p class="invite-share-note">공유 창이 안 열리면 링크를 복사해 카카오톡 채팅방에 붙여넣어 주세요</p>
     <button type="button" class="invite-copy2" id="inviteCopyModal">초대 링크 복사하기</button>
+    <button type="button" class="invite-webshare" id="inviteWebShare">내 감사 안 보이고 웹만 추천하기</button>
   </div>
 </div>
 
@@ -2244,47 +2280,53 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 </div>
 
 <!-- ================= 나의 감사 완주 인증서 — 진짜 상장 스타일 ================= -->
-<div class="cert" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certTitle" aria-hidden="true">
+<div class="cert" id="certModal" role="dialog" aria-modal="true" aria-labelledby="certKicker" aria-hidden="true">
   <div class="cert-bg" id="certBg"></div>
   <div class="cert-stage" id="certStage">
     <div class="cert-paper" id="certPaper">
-      <div class="cert-frame" aria-hidden="true">
-        <span class="cf-c tl"></span><span class="cf-c tr"></span>
-        <span class="cf-c bl"></span><span class="cf-c br"></span>
-      </div>
-      <div class="cert-body">
-        <div class="cert-crest" aria-hidden="true">
-          <span class="cc-line"></span>
-          <svg class="cc-mark" viewBox="0 0 32 32"><path d="M16 3.4l2.7 6.9 7.4.5-5.7 4.8 1.9 7.2L16 18.7l-6.3 4.1 1.9-7.2-5.7-4.8 7.4-.5z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="M9.4 25.6l6.6 3.6 6.6-3.6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
-          <span class="cc-line r"></span>
+      <div class="cert-sheet" id="certSheet"></div>
+      <img class="cert-ribbon" id="certRibbon" src="letter-bow-velvet.png" alt="" aria-hidden="true">
+      <img class="cert-stamp" id="certStamp" src="cert-stamp.png" alt="" aria-hidden="true">
+      <div class="cert-inner">
+        <p class="cert-kicker" id="certKicker">THE GRATITUDE PROJECT</p>
+        <p class="cert-script">21 Days of Gratitude</p>
+        <div class="cert-title">
+          <span class="ct-line" aria-hidden="true"></span>
+          <span class="ct-txt">감사 완주 인증서</span>
+          <span class="ct-line" aria-hidden="true"></span>
         </div>
-        <p class="cert-kicker">CERTIFICATE OF COMPLETION</p>
-        <h3 class="cert-title" id="certTitle">감사 완주 인증서</h3>
-        <span class="cert-line tt" aria-hidden="true"></span>
-        <div class="cert-namebox">
-          <p class="cert-label">성 명</p>
-          <p class="cert-name" id="certName">친구</p>
-          <span class="cert-line nm" aria-hidden="true"></span>
+        <p class="cert-name" id="certName">행복을 채워낸 친구님</p>
+        <span class="cert-line nm" aria-hidden="true"></span>
+        <div class="cert-body">
+          <p class="cert-text">평범한 날에도, 쉽지 않았던 날에도<br>감사할 이유를 찾으며<br>21일의 감사 여정을 완주하였습니다.</p>
+          <p class="cert-text second">올해의 마지막을 감사로 채운<br>당신을 진심으로 축하합니다.</p>
         </div>
-        <p class="cert-text">위 사람은 21일 동안 매일 감사를 기록하여<br>트리를 완성하고, 아픈 아이들을 위한<br>따뜻한 나눔(2,700원 후원)에 함께하였기에<br>이 인증서를 드립니다.</p>
-        <p class="cert-meta" id="certMeta">2026. 12. 5 ~ 12. 25 · 21일 완주</p>
-        <span class="cert-line mid" aria-hidden="true"></span>
-        <div class="cert-foot">
-          <p class="cert-date" id="certDate">2026년 12월 5일</p>
-          <div class="cert-signbox">
-            <p class="cert-sign">하준맘 박미안</p>
-            <span class="cert-seal" role="img" aria-label="하준맘 박미안 직인"><i>박</i><i>미</i><i>안</i><i>인</i></span>
+        <div class="cert-table">
+          <div class="ct-cell">
+            <p class="ct-label">감사를 실천한 날</p>
+            <p class="ct-value"><span class="ct-num">21</span><span class="ct-unit">DAYS</span></p>
+          </div>
+          <div class="ct-cell">
+            <p class="ct-label">감사로 이어진 기부금</p>
+            <p class="ct-value" id="certDonation">₩2,700</p>
           </div>
         </div>
+        <p class="cert-note">친구들이 실천한 감사만큼 미안이가 기부합니다.</p>
+        <p class="cert-date" id="certDate">DECEMBER 25, 2026</p>
+        <p class="cert-issuer">하준맘 박미안</p>
+        <p class="cert-mian">Mian</p>
+        <img class="cert-seal" id="certSeal" src="cert-seal.png" alt="" aria-hidden="true">
       </div>
     </div>
     <div class="cert-acts">
-      <button type="button" class="cert-btn primary" id="certSave">이미지로 저장하기</button>
-      <button type="button" class="cert-btn" id="certClose">닫기</button>
+      <button type="button" class="cert-dl" id="certSave">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2v11m0 0l-4-4m4 4l4-4M5 19.2h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>인증서 이미지 저장</span>
+      </button>
+      <button type="button" class="cert-close" id="certClose">닫기</button>
     </div>
   </div>
 </div>
-
 <script>
 (function () {
   'use strict';
@@ -3891,30 +3933,32 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
   /* ================= 나의 감사 완주 인증서 ================= */
   var certEl = $('certModal');
+  var CERT_MON = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST',
+    'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
   function isoDate(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').replace(/^\s+|\s+$/g, ''));
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
   }
-  /* 1일차부터 21일째까지 — 서버가 준 1일차가 있으면 그걸 쓰고, 없으면 개막일 */
+  function numTxt(n) {
+    return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  /* 1일차부터 21일째까지 — 서버가 준 1일차가 있으면 그걸 쓰고, 없으면 개막일(12/5) */
   function certInfo() {
     var start = isoDate(groupStart) || new Date(2026, 11, 5);
     var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + SLOT_TOTAL - 1);
-    var now = new Date();
-    var dot = function (dt, withYear) {
-      return (withYear ? dt.getFullYear() + '. ' : '') + (dt.getMonth() + 1) + '. ' + dt.getDate();
-    };
+    var name = (myTitle || '').replace(/^\s+|\s+$/g, '') || '친구';
     return {
-      name: (myTitle || '').replace(/^\s+|\s+$/g, '') || '친구',
-      meta: dot(start, true) + ' ~ ' + dot(end, end.getFullYear() !== start.getFullYear())
-        + ' · ' + SLOT_TOTAL + '일 완주',
-      issued: now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일'
+      name: name,
+      line: '행복을 채워낸 ' + name + '님',
+      date: CERT_MON[end.getMonth()] + ' ' + end.getDate() + ', ' + end.getFullYear(),
+      donation: '₩' + numTxt(myEarn().total)
     };
   }
   function paintCert() {
     var c = certInfo();
-    if ($('certName')) $('certName').textContent = c.name;
-    if ($('certMeta')) $('certMeta').textContent = c.meta;
-    if ($('certDate')) $('certDate').textContent = c.issued;
+    if ($('certName')) $('certName').textContent = c.line;
+    if ($('certDate')) $('certDate').textContent = c.date;
+    if ($('certDonation')) $('certDonation').textContent = c.donation;
     return c;
   }
   function showCert() {
@@ -3939,48 +3983,66 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     $('certSave').addEventListener('click', certSavePng);
   }
 
-  /* 화면에 보이는 상장 그대로를 캔버스에 옮겨 1240×1754 PNG로 그린다.
+  /* 화면에 보이는 상장 그대로를 캔버스에 옮겨 2244×2804 PNG로 그린다.
      글자 위치·크기는 실제 배치를 재서 쓰기 때문에 화면과 그림이 어긋나지 않는다. */
   function certDraw() {
     var paper = $('certPaper');
     if (!paper) return null;
     var pw = paper.offsetWidth;
     if (!pw) return null;
-    var W = 1240, H = 1754, k = W / pw, u = W / 100;
+    var S = 2;                                   /* 인쇄용 2배 해상도 */
+    var W = 1122 * S, H = 1402 * S, k = W / pw;
     var box = paper.getBoundingClientRect();
     var cv = d.createElement('canvas');
     cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
 
-    /* 종이 */
-    var bg = g.createLinearGradient(0, 0, W * .35, H);
-    bg.addColorStop(0, '#FFFDF6'); bg.addColorStop(.5, '#FBF4E2'); bg.addColorStop(1, '#F4E9D0');
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    for (var i = 0; i < 1400; i++) {
-      g.fillStyle = 'rgba(150,120,70,' + (0.012 + Math.random() * 0.028).toFixed(3) + ')';
-      g.fillRect(Math.random() * W, Math.random() * H, 5 + Math.random() * 18, .9);
-    }
-
-    /* 이중 테두리 + 모서리 장식 */
-    var fr = 3.2 * u;
-    g.strokeStyle = '#7B1C29'; g.lineWidth = .72 * u;
-    g.strokeRect(fr, fr, W - fr * 2, H - fr * 2);
-    g.strokeStyle = '#C6A059'; g.lineWidth = .16 * u;
-    g.strokeRect(fr + .95 * u, fr + .95 * u, W - (fr + .95 * u) * 2, H - (fr + .95 * u) * 2);
-    g.strokeStyle = 'rgba(198,160,89,.55)'; g.lineWidth = .1 * u;
-    g.strokeRect(fr + 1.75 * u, fr + 1.75 * u, W - (fr + 1.75 * u) * 2, H - (fr + 1.75 * u) * 2);
-    [[fr, fr], [W - fr, fr], [fr, H - fr], [W - fr, H - fr]].forEach(function (p) {
-      g.save(); g.translate(p[0], p[1]); g.rotate(Math.PI / 4);
-      var dg = g.createLinearGradient(-10, -10, 10, 10);
-      dg.addColorStop(0, '#F2DFAE'); dg.addColorStop(1, '#B98B3C');
-      g.fillStyle = dg; g.fillRect(-1.5 * u / 2, -1.5 * u / 2, 1.5 * u, 1.5 * u);
-      g.restore();
-    });
-
     function rel(el) {
       var r = el.getBoundingClientRect();
       return { x: (r.left - box.left) * k, y: (r.top - box.top) * k, w: r.width * k, h: r.height * k };
     }
+
+    /* 배경 — 딥 버건디 */
+    var bg = g.createLinearGradient(0, 0, W * .55, H);
+    bg.addColorStop(0, '#6B0E19'); bg.addColorStop(.42, '#570913');
+    bg.addColorStop(.74, '#48040B'); bg.addColorStop(1, '#3D0206');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    /* 상장지 */
+    var sh = rel($('certSheet'));
+    g.save();
+    g.shadowColor = 'rgba(18,0,3,.55)';
+    g.shadowBlur = 16 * S; g.shadowOffsetY = 8 * S;
+    var sg = g.createRadialGradient(sh.x + sh.w * .46, sh.y + sh.h * .12, 0,
+      sh.x + sh.w * .46, sh.y + sh.h * .12, sh.w * .95);
+    sg.addColorStop(0, '#FDF9F2'); sg.addColorStop(.46, '#F9F2E9'); sg.addColorStop(1, '#F5EDE2');
+    g.fillStyle = sg;
+    g.fillRect(sh.x, sh.y, sh.w, sh.h);
+    g.restore();
+    /* 상장지 테두리 두 줄 */
+    [[.0178, .0013], [.0276, .0010]].forEach(function (b) {
+      var ix = W * b[0], iy = H * b[0] * 0.88;
+      g.strokeStyle = 'rgba(122,32,42,' + (b[0] < .02 ? .55 : .42) + ')';
+      g.lineWidth = W * b[1] / 1.1;
+      g.strokeRect(sh.x + ix, sh.y + W * b[0], sh.w - ix * 2, sh.h - W * b[0] * 2);
+    });
+
+    /* 그림 — 리본 · 우표 · 실링 */
+    ['.cert-ribbon', '.cert-stamp', '.cert-seal'].forEach(function (sel) {
+      var im = paper.querySelector(sel);
+      if (!im || !im.complete || !im.naturalWidth) return;
+      var r = rel(im);
+      g.save();
+      if (sel === '.cert-ribbon') {
+        g.translate(r.x + r.w * .7, r.y + r.h * .3);
+        g.rotate(9 * Math.PI / 180);
+        g.drawImage(im, -r.w * .7, -r.h * .3, r.w, r.h);
+      } else {
+        g.drawImage(im, r.x, r.y, r.w, r.h);
+      }
+      g.restore();
+    });
+
     function tracked(t, cx, cy, font, color, sp, align) {
       g.font = font; g.fillStyle = color; g.textBaseline = 'middle';
       var right = align === 'right' || align === 'end';
@@ -3999,72 +4061,63 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         x0 += widths[n] + sp;
       }
     }
-    function rule(rr) {
-      var y = rr.y + rr.h / 2;
-      var gr = g.createLinearGradient(rr.x, 0, rr.x + rr.w, 0);
-      gr.addColorStop(0, 'rgba(198,160,89,0)');
-      gr.addColorStop(.18, 'rgba(198,160,89,.9)');
-      gr.addColorStop(.82, 'rgba(198,160,89,.9)');
-      gr.addColorStop(1, 'rgba(198,160,89,0)');
-      g.fillStyle = gr;
-      g.fillRect(rr.x, y - Math.max(1, rr.h / 2), rr.w, Math.max(2, rr.h));
-    }
-    var CREST = paper.querySelector('.cert-crest');
-    if (CREST) {
-      var cr = rel(CREST), cx = cr.x + cr.w / 2, cy = cr.y + cr.h / 2, s = cr.h * .44;
-      g.strokeStyle = 'rgba(176,138,74,.85)'; g.lineWidth = Math.max(1, s * .07);
-      g.beginPath();
-      g.moveTo(cx - s * 6.4, cy); g.lineTo(cx - s * 1.15, cy);
-      g.moveTo(cx + s * 1.15, cy); g.lineTo(cx + s * 6.4, cy);
-      g.stroke();
-      g.beginPath();
-      for (var p = 0; p < 10; p++) {
-        var rad = p % 2 ? s * .44 : s;
-        var ang = -Math.PI / 2 + p * Math.PI / 5;
-        var px2 = cx + Math.cos(ang) * rad, py2 = cy + Math.sin(ang) * rad;
-        if (p === 0) g.moveTo(px2, py2); else g.lineTo(px2, py2);
-      }
-      g.closePath(); g.stroke();
-    }
-    var ITEMS = paper.querySelectorAll('.cert-kicker,.cert-title,.cert-line,.cert-label,.cert-name,.cert-text,.cert-meta,.cert-date,.cert-sign,.cert-seal');
-    for (var q = 0; q < ITEMS.length; q++) {
-      var el = ITEMS[q], rr = rel(el), cs = getComputedStyle(el);
-      if (el.classList.contains('cert-line')) { rule(rr); continue; }
-      if (el.classList.contains('cert-seal')) {
-        var R = Math.min(rr.w, rr.h) / 2;
-        g.save();
-        g.translate(rr.x + rr.w / 2, rr.y + rr.h / 2);
-        g.rotate(-7 * Math.PI / 180);
-        g.strokeStyle = 'rgba(179,38,30,.9)';
-        g.lineWidth = Math.max(2, R * .1);
-        g.beginPath(); g.arc(0, 0, R - g.lineWidth / 2, 0, Math.PI * 2); g.stroke();
-        g.lineWidth = Math.max(1, R * .028);
-        g.beginPath(); g.arc(0, 0, R * .84, 0, Math.PI * 2); g.stroke();
-        g.fillStyle = 'rgba(179,38,30,.9)';
-        g.font = '700 ' + (R * .52).toFixed(1) + 'px "AppleMyungjo","Nanum Myeongjo","Batang",serif';
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        var dd = R * .43, pos = [[-dd, -dd], [dd, -dd], [-dd, dd], [dd, dd]], ch = ['박', '미', '안', '인'];
-        for (var t2 = 0; t2 < 4; t2++) g.fillText(ch[t2], pos[t2][0], pos[t2][1]);
-        g.restore();
-        continue;
-      }
+    function drawBlock(el) {
+      if (!el) return;
+      var rr = rel(el), cs = getComputedStyle(el);
+      if (!rr.w && !rr.h) return;
       var fs = parseFloat(cs.fontSize) * k;
-      var lh = cs.lineHeight === 'normal' ? fs * 1.4 : parseFloat(cs.lineHeight) * k;
+      if (!fs) return;
+      var lh = cs.lineHeight === 'normal' ? fs * 1.35 : parseFloat(cs.lineHeight) * k;
       var font = (cs.fontStyle || 'normal') + ' ' + cs.fontWeight + ' ' + fs.toFixed(2) + 'px ' + cs.fontFamily;
       var sp = cs.letterSpacing && cs.letterSpacing !== 'normal' ? (parseFloat(cs.letterSpacing) || 0) * k : 0;
-      var lines = el.innerHTML.split(/<br\s*\/?>/i).map(function (s2) {
-        return s2.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
-      }).filter(function (s2) { return s2 !== ''; });
+      var lines = el.innerHTML.split(/<br\s*\/?>/i).map(function (s) {
+        return s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      }).filter(function (s) { return s !== ''; });
       if (!lines.length) lines = [(el.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '')];
+      if (!lines[0]) return;
       var align = cs.textAlign || 'center';
       var top = rr.y + (rr.h - lines.length * lh) / 2;
-      for (var li = 0; li < lines.length; li++) {
-        var cyy = top + lh / 2 + li * lh;
-        var cxx = align === 'center' ? rr.x + rr.w / 2
+      for (var i = 0; i < lines.length; i++) {
+        var cy = top + lh / 2 + i * lh;
+        var cx = align === 'center' ? rr.x + rr.w / 2
           : (align === 'right' || align === 'end' ? rr.x + rr.w : rr.x);
-        tracked(lines[li], cxx, cyy, font, cs.color, sp, align);
+        tracked(lines[i], cx, cy, font, cs.color, sp, align);
       }
     }
+    function drawRule(el) {
+      var rr = rel(el);
+      var gr = g.createLinearGradient(rr.x, 0, rr.x + rr.w, 0);
+      gr.addColorStop(0, 'rgba(122,32,42,0)');
+      gr.addColorStop(.14, 'rgba(122,32,42,.55)');
+      gr.addColorStop(.86, 'rgba(122,32,42,.55)');
+      gr.addColorStop(1, 'rgba(122,32,42,0)');
+      g.fillStyle = gr;
+      g.fillRect(rr.x, rr.y + rr.h / 2 - Math.max(1, rr.h / 2), rr.w, Math.max(2, rr.h));
+    }
+    /* 표 안쪽 세로줄 */
+    var cells = paper.querySelectorAll('.ct-cell');
+    if (cells.length > 1) {
+      var cr = rel(cells[1]);
+      g.strokeStyle = 'rgba(110,20,32,.42)';
+      g.lineWidth = Math.max(1, 1.1 * S);
+      g.beginPath();
+      g.moveTo(cr.x, cr.y + cr.h * .06);
+      g.lineTo(cr.x, cr.y + cr.h * .94);
+      g.stroke();
+    }
+
+    var ORDER = ['.cert-kicker', '.cert-script', '.ct-txt', '.cert-name',
+      '.cert-body', '.ct-label', '.ct-num', '.ct-unit', '.cert-note',
+      '.cert-date', '.cert-issuer', '.cert-mian'];
+    ORDER.forEach(function (sel) {
+      var nodes = paper.querySelectorAll(sel);
+      for (var i = 0; i < nodes.length; i++) drawBlock(nodes[i]);
+    });
+    /* 기부금 숫자($ 없이 span 이 없는 경우) */
+    var dn = $('certDonation');
+    if (dn && !dn.querySelector('span')) drawBlock(dn);
+    var lines = paper.querySelectorAll('.ct-line, .cert-line');
+    for (var li = 0; li < lines.length; li++) drawRule(lines[li]);
     return cv;
   }
   function certDownload(blob, fname, cv) {
@@ -4100,8 +4153,19 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         certDownload(null, fname, cv);
       }
     };
-    /* 서체가 다 받아진 뒤에 그려야 상장 글씨가 제 모양으로 나온다 */
-    if (d.fonts && d.fonts.ready) d.fonts.ready.then(go).catch(go); else go();
+    /* 서체·그림이 다 준비된 뒤에 그려야 상장이 제 모양으로 나온다 */
+    var ready = (d.fonts && d.fonts.ready) ? d.fonts.ready : Promise.resolve();
+    var imgs = ['.cert-ribbon', '.cert-stamp', '.cert-seal'].map(function (sel) {
+      var im = $('certPaper') && $('certPaper').querySelector(sel);
+      if (!im) return Promise.resolve();
+      if (im.complete && im.naturalWidth) return Promise.resolve();
+      return new Promise(function (res) {
+        im.addEventListener('load', res, { once: true });
+        im.addEventListener('error', res, { once: true });
+        setTimeout(res, 3000);
+      });
+    });
+    Promise.all([ready].concat(imgs)).then(go).catch(go);
   }
 
   function refreshAll() {
@@ -5408,6 +5472,36 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   if ($('inviteCopyModal')) $('inviteCopyModal').addEventListener('click', copyInvite);
   if ($('inviteClose')) $('inviteClose').addEventListener('click', closeInvite);
   if ($('inviteBg')) $('inviteBg').addEventListener('click', closeInvite);
+
+  /* ---------------- 내 감사 안 보이는 깨끗한 주소만 공유 ---------------- */
+  /* group·me·preview 같은 값을 모두 뺀 기본 주소. 이 주소를 연 사람은
+     내 감사를 볼 수 없고, 자기 트리만 새로 시작한다. */
+  function cleanTreeUrl() {
+    try { return location.origin + location.pathname; }
+    catch (e) { return String(location.href).split('?')[0]; }
+  }
+  function shareCleanTree() {
+    var url = cleanTreeUrl();
+    var copied = function () {
+      copyText(url, function (ok) {
+        if (ok) toast('내 감사는 보이지 않는 새 트리 주소가 복사됐어요.');
+        else { try { window.prompt('아래 링크를 길게 눌러 복사해 주세요', url); } catch (e) {} }
+      });
+    };
+    if (navigator.share) {
+      try {
+        navigator.share({
+          title: '12월의 감사 트리',
+          text: '하루 한 가지 감사로 크리스마스까지 트리를 채워요.',
+          url: url
+        }).then(function () {}, function () { copied(); });
+        return;
+      } catch (e) {}
+    }
+    copied();
+  }
+  if ($('webShareBtn')) $('webShareBtn').addEventListener('click', shareCleanTree);
+  if ($('inviteWebShare')) $('inviteWebShare').addEventListener('click', shareCleanTree);
 
   var roomsSeq = 0;
   function loadRooms() {

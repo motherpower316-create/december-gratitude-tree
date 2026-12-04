@@ -60,10 +60,23 @@ check("편지 인사말", "하준맘 박미안이에요" in html)
 check("인증서 열기 버튼", 'id="certOpenBtn"' in html and "나의 감사 완주 인증서 받기" in html)
 check("21일 돌아보기 버튼", 'id="doneBtn"' in html and "21일간의 내 감사 돌아보기" in html)
 check("기부금 박스", 'id="dnMine"' in html and 'id="dnAll"' in html and "나의 감사로 이어진 기부금" in html)
-check("인증서 모달·저장 버튼", 'id="certModal"' in html and 'id="certSave"' in html)
-check("상장 내용", "감사 완주 인증서" in html and "이미지로 저장하기" in html and "21일 완주" in html)
+check("인증서 모달", 'id="certModal"' in html and 'id="certName"' in html and 'id="certDonation"' in html)
+check("상장 문구", "THE GRATITUDE PROJECT" in html and "21 Days of Gratitude" in html
+      and "행복을 채워낸" in html and "감사 완주 인증서" in html)
+check("상장 표·서명", "감사를 실천한 날" in html and "감사로 이어진 기부금" in html
+      and "Mian" in html and "DECEMBER" in html)
+check("상장 다운로드 링크", 'id="certSave"' in html and "인증서 이미지 저장" in html
+      and "certDraw" in html and "toBlob" in html)
+check("상장 그림 자산", c.get("/cert-stamp.png").status_code == 200
+      and c.get("/cert-seal.png").status_code == 200)
 check("쿠폰 티켓 제거", "rebuyforyou" not in html and "20% OFF" not in html)
 check("빼기로 한 문장 없음", "이렇게 좋은 일까지 함께하게" not in html)
+
+print("[1c] 웹만 공유")
+check("상단 웹 공유 버튼", 'id="webShareBtn"' in html and 'class="pill pill-share"' in html)
+check("초대 창 웹 공유 버튼", 'id="inviteWebShare"' in html and "내 감사 안 보이고 웹만 추천하기" in html)
+check("깨끗한 주소 공유 함수", "cleanTreeUrl" in html and "location.origin + location.pathname" in html)
+check("복사 안내 문구", "내 감사는 보이지 않는 새 트리 주소가 복사됐어요" in html)
 
 print("[2] 저장·불러오기")
 r = c.post("/api/entries", data=json.dumps({"title": "미안이", "entries": [entry("a1", "첫 감사")]}), headers=H("u1", "g1"))

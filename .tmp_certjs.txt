@@ -1,0 +1,236 @@
+  /* ================= 나의 감사 완주 인증서 ================= */
+  var certEl = $('certModal');
+  var CERT_MON = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST',
+    'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+  function isoDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '').replace(/^\s+|\s+$/g, ''));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function numTxt(n) {
+    return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  /* 1일차부터 21일째까지 — 서버가 준 1일차가 있으면 그걸 쓰고, 없으면 개막일(12/5) */
+  function certInfo() {
+    var start = isoDate(groupStart) || new Date(2026, 11, 5);
+    var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + SLOT_TOTAL - 1);
+    var name = (myTitle || '').replace(/^\s+|\s+$/g, '') || '친구';
+    return {
+      name: name,
+      line: '행복을 채워낸 ' + name + '님',
+      date: CERT_MON[end.getMonth()] + ' ' + end.getDate() + ', ' + end.getFullYear(),
+      donation: '₩' + numTxt(myEarn().total)
+    };
+  }
+  function paintCert() {
+    var c = certInfo();
+    if ($('certName')) $('certName').textContent = c.line;
+    if ($('certDate')) $('certDate').textContent = c.date;
+    if ($('certDonation')) $('certDonation').textContent = c.donation;
+    return c;
+  }
+  function showCert() {
+    if (!certEl) return;
+    paintCert();
+    certEl.classList.add('open');
+    certEl.setAttribute('aria-hidden', 'false');
+    d.body.classList.add('cert-open');
+    var st = $('certStage');
+    if (st) st.scrollTop = 0;
+  }
+  function hideCert() {
+    if (!certEl) return;
+    certEl.classList.remove('open');
+    certEl.setAttribute('aria-hidden', 'true');
+    d.body.classList.remove('cert-open');
+  }
+  if (certEl) {
+    $('certOpenBtn').addEventListener('click', showCert);
+    $('certClose').addEventListener('click', hideCert);
+    $('certBg').addEventListener('click', hideCert);
+    $('certSave').addEventListener('click', certSavePng);
+  }
+
+  /* 화면에 보이는 상장 그대로를 캔버스에 옮겨 2244×2804 PNG로 그린다.
+     글자 위치·크기는 실제 배치를 재서 쓰기 때문에 화면과 그림이 어긋나지 않는다. */
+  function certDraw() {
+    var paper = $('certPaper');
+    if (!paper) return null;
+    var pw = paper.offsetWidth;
+    if (!pw) return null;
+    var S = 2;                                   /* 인쇄용 2배 해상도 */
+    var W = 1122 * S, H = 1402 * S, k = W / pw;
+    var box = paper.getBoundingClientRect();
+    var cv = d.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+
+    function rel(el) {
+      var r = el.getBoundingClientRect();
+      return { x: (r.left - box.left) * k, y: (r.top - box.top) * k, w: r.width * k, h: r.height * k };
+    }
+
+    /* 배경 — 딥 버건디 */
+    var bg = g.createLinearGradient(0, 0, W * .55, H);
+    bg.addColorStop(0, '#6B0E19'); bg.addColorStop(.42, '#570913');
+    bg.addColorStop(.74, '#48040B'); bg.addColorStop(1, '#3D0206');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+
+    /* 상장지 */
+    var sh = rel($('certSheet'));
+    g.save();
+    g.shadowColor = 'rgba(18,0,3,.55)';
+    g.shadowBlur = 16 * S; g.shadowOffsetY = 8 * S;
+    var sg = g.createRadialGradient(sh.x + sh.w * .46, sh.y + sh.h * .12, 0,
+      sh.x + sh.w * .46, sh.y + sh.h * .12, sh.w * .95);
+    sg.addColorStop(0, '#FDF9F2'); sg.addColorStop(.46, '#F9F2E9'); sg.addColorStop(1, '#F5EDE2');
+    g.fillStyle = sg;
+    g.fillRect(sh.x, sh.y, sh.w, sh.h);
+    g.restore();
+    /* 상장지 테두리 두 줄 */
+    [[.0178, .0013], [.0276, .0010]].forEach(function (b) {
+      var ix = W * b[0], iy = H * b[0] * 0.88;
+      g.strokeStyle = 'rgba(122,32,42,' + (b[0] < .02 ? .55 : .42) + ')';
+      g.lineWidth = W * b[1] / 1.1;
+      g.strokeRect(sh.x + ix, sh.y + W * b[0], sh.w - ix * 2, sh.h - W * b[0] * 2);
+    });
+
+    /* 그림 — 리본 · 우표 · 실링 */
+    ['.cert-ribbon', '.cert-stamp', '.cert-seal'].forEach(function (sel) {
+      var im = paper.querySelector(sel);
+      if (!im || !im.complete || !im.naturalWidth) return;
+      var r = rel(im);
+      g.save();
+      if (sel === '.cert-ribbon') {
+        g.translate(r.x + r.w * .7, r.y + r.h * .3);
+        g.rotate(9 * Math.PI / 180);
+        g.drawImage(im, -r.w * .7, -r.h * .3, r.w, r.h);
+      } else {
+        g.drawImage(im, r.x, r.y, r.w, r.h);
+      }
+      g.restore();
+    });
+
+    function tracked(t, cx, cy, font, color, sp, align) {
+      g.font = font; g.fillStyle = color; g.textBaseline = 'middle';
+      var right = align === 'right' || align === 'end';
+      if (!sp) {
+        g.textAlign = align === 'center' ? 'center' : (right ? 'right' : 'left');
+        g.fillText(t, cx, cy);
+        return;
+      }
+      var chars = t.split(''), widths = [], total = 0, n;
+      for (n = 0; n < chars.length; n++) { widths[n] = g.measureText(chars[n]).width; total += widths[n]; }
+      total += sp * (chars.length - 1);
+      var x0 = align === 'center' ? cx - total / 2 : (right ? cx - total : cx);
+      g.textAlign = 'left';
+      for (n = 0; n < chars.length; n++) {
+        g.fillText(chars[n], x0, cy);
+        x0 += widths[n] + sp;
+      }
+    }
+    function drawBlock(el) {
+      if (!el) return;
+      var rr = rel(el), cs = getComputedStyle(el);
+      if (!rr.w && !rr.h) return;
+      var fs = parseFloat(cs.fontSize) * k;
+      if (!fs) return;
+      var lh = cs.lineHeight === 'normal' ? fs * 1.35 : parseFloat(cs.lineHeight) * k;
+      var font = (cs.fontStyle || 'normal') + ' ' + cs.fontWeight + ' ' + fs.toFixed(2) + 'px ' + cs.fontFamily;
+      var sp = cs.letterSpacing && cs.letterSpacing !== 'normal' ? (parseFloat(cs.letterSpacing) || 0) * k : 0;
+      var lines = el.innerHTML.split(/<br\s*\/?>/i).map(function (s) {
+        return s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+      }).filter(function (s) { return s !== ''; });
+      if (!lines.length) lines = [(el.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '')];
+      if (!lines[0]) return;
+      var align = cs.textAlign || 'center';
+      var top = rr.y + (rr.h - lines.length * lh) / 2;
+      for (var i = 0; i < lines.length; i++) {
+        var cy = top + lh / 2 + i * lh;
+        var cx = align === 'center' ? rr.x + rr.w / 2
+          : (align === 'right' || align === 'end' ? rr.x + rr.w : rr.x);
+        tracked(lines[i], cx, cy, font, cs.color, sp, align);
+      }
+    }
+    function drawRule(el) {
+      var rr = rel(el);
+      var gr = g.createLinearGradient(rr.x, 0, rr.x + rr.w, 0);
+      gr.addColorStop(0, 'rgba(122,32,42,0)');
+      gr.addColorStop(.14, 'rgba(122,32,42,.55)');
+      gr.addColorStop(.86, 'rgba(122,32,42,.55)');
+      gr.addColorStop(1, 'rgba(122,32,42,0)');
+      g.fillStyle = gr;
+      g.fillRect(rr.x, rr.y + rr.h / 2 - Math.max(1, rr.h / 2), rr.w, Math.max(2, rr.h));
+    }
+    /* 표 안쪽 세로줄 */
+    var cells = paper.querySelectorAll('.ct-cell');
+    if (cells.length > 1) {
+      var cr = rel(cells[1]);
+      g.strokeStyle = 'rgba(110,20,32,.42)';
+      g.lineWidth = Math.max(1, 1.1 * S);
+      g.beginPath();
+      g.moveTo(cr.x, cr.y + cr.h * .06);
+      g.lineTo(cr.x, cr.y + cr.h * .94);
+      g.stroke();
+    }
+
+    var ORDER = ['.cert-kicker', '.cert-script', '.ct-txt', '.cert-name',
+      '.cert-body', '.ct-label', '.ct-num', '.ct-unit', '.cert-note',
+      '.cert-date', '.cert-issuer', '.cert-mian'];
+    ORDER.forEach(function (sel) {
+      var nodes = paper.querySelectorAll(sel);
+      for (var i = 0; i < nodes.length; i++) drawBlock(nodes[i]);
+    });
+    /* 기부금 숫자($ 없이 span 이 없는 경우) */
+    var dn = $('certDonation');
+    if (dn && !dn.querySelector('span')) drawBlock(dn);
+    var lines = paper.querySelectorAll('.ct-line, .cert-line');
+    for (var li = 0; li < lines.length; li++) drawRule(lines[li]);
+    return cv;
+  }
+  function certDownload(blob, fname, cv) {
+    var url = blob ? URL.createObjectURL(blob) : cv.toDataURL('image/png');
+    var a = d.createElement('a');
+    a.href = url; a.download = fname; a.rel = 'noopener';
+    d.body.appendChild(a); a.click();
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      if (blob) URL.revokeObjectURL(url);
+    }, 4000);
+  }
+  function certSavePng() {
+    paintCert();
+    var go = function () {
+      var cv = certDraw();
+      if (!cv) { toast('인증서를 그리지 못했어요. 잠시 뒤 다시 눌러 주세요'); return; }
+      var fname = '감사완주인증서_' + certInfo().name.replace(/[\\/:*?"<>|]/g, '') + '.png';
+      var send = function (blob) {
+        var file = null;
+        try { file = new File([blob], fname, { type: 'image/png' }); } catch (e) {}
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          /* 아이폰은 공유 시트에서 '이미지 저장'으로 사진 앨범에 넣는다 */
+          navigator.share({ files: [file], title: '나의 감사 완주 인증서' })
+            .catch(function () { certDownload(blob, fname); });
+        } else {
+          certDownload(blob, fname);
+        }
+      };
+      if (cv.toBlob) {
+        cv.toBlob(function (b) { if (b) send(b); else certDownload(null, fname, cv); }, 'image/png');
+      } else {
+        certDownload(null, fname, cv);
+      }
+    };
+    /* 서체·그림이 다 준비된 뒤에 그려야 상장이 제 모양으로 나온다 */
+    var ready = (d.fonts && d.fonts.ready) ? d.fonts.ready : Promise.resolve();
+    var imgs = ['.cert-ribbon', '.cert-stamp', '.cert-seal'].map(function (sel) {
+      var im = $('certPaper') && $('certPaper').querySelector(sel);
+      if (!im) return Promise.resolve();
+      if (im.complete && im.naturalWidth) return Promise.resolve();
+      return new Promise(function (res) {
+        im.addEventListener('load', res, { once: true });
+        im.addEventListener('error', res, { once: true });
+        setTimeout(res, 3000);
+      });
+    });
+    Promise.all([ready].concat(imgs)).then(go).catch(go);
+  }
