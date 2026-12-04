@@ -4526,9 +4526,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       setTimeout(function () { el.classList.remove('pop3d'); }, 900);
     }
     flashAt(p);
-    chimeAt(p.x, dd);
     var isFinal = ornamentCount() >= SLOT_TOTAL;
-    if (isFinal) { clearChime(); } else { setTimeout(chime, 560); }
+    /* 소리는 적립 띠링 한 번만 — 장식 다는 소리와 겹치면 세 번 울려 시끄럽다 */
+    if (isFinal) { clearChime(); }
     if (isFinal) {
       setTimeout(finale, 900);
       if (!doneSeen()) prepareSanta();
