@@ -802,12 +802,14 @@
   .me-link button:active{background:rgba(226,196,150,.10);}
   .me-link-note{display:block;margin-top:7px;font-size:9.5px;line-height:1.65;
     letter-spacing:.01em;color:rgba(226,196,150,.34);word-break:keep-all;}
-  /* 인앱 브라우저 안내 띠 */
-  .inapp-bar{position:absolute;left:10px;right:10px;bottom:12px;z-index:95;display:flex;align-items:center;gap:8px;
+  /* 인앱 브라우저 안내 띠 — 화면 위에 늘 붙어 있고, 보일 때만 상단 바를 그만큼 내린다 */
+  .inapp-bar{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:92;
+    display:flex;align-items:center;gap:8px;
     padding:10px 10px 10px 13px;border-radius:12px;border:1px solid rgba(216,184,120,.30);
     background:rgba(18,12,10,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
     box-shadow:0 16px 34px -12px rgba(0,0,0,.8);}
   .inapp-bar[hidden]{display:none;}
+  body.inapp-on .hud-top{padding-top:calc(var(--inapp-h, 72px) + 14px + env(safe-area-inset-top));}
   .inapp-txt{flex:1;font-size:10.5px;line-height:1.6;letter-spacing:.01em;color:rgba(246,236,216,.86);word-break:keep-all;}
   .inapp-txt b{color:#f0dfbe;font-weight:600;}
   .inapp-copy{flex:0 0 auto;padding:7px 11px;border:1px solid rgba(200,164,102,.42);border-radius:8px;
@@ -1861,6 +1863,13 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 </head>
 <body class="locked">
 
+<!-- 인앱 브라우저(인스타·카톡 등) 안내 띠 — 그런 앱에서 열렸을 때만 JS가 보여 준다 -->
+<div class="inapp-bar" id="inappBar" hidden>
+  <span class="inapp-txt">인스타·카톡 안에서는 저장이 제한될 수 있어요. 오른쪽 위 <b>···</b> → <b>Safari로 열기</b>를 눌러 주세요.</span>
+  <button type="button" class="inapp-copy" id="inappCopy">링크 복사</button>
+  <button type="button" class="inapp-close" id="inappClose" aria-label="안내 닫기">&times;</button>
+</div>
+
 <audio id="bgm" preload="auto"></audio>
 <audio id="sfxOrn" src="sfx-ornament.m4a" preload="auto"></audio>
 <audio id="sfxDoor" src="door-creak-soft.m4a" preload="auto"></audio>
@@ -1883,13 +1892,6 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       </span>
       <span class="kr" id="introOpenHint">문을 눌러 들어가요<span class="dot"></span></span>
     </div>
-  </div>
-
-  <!-- 카카오톡·인스타 등 인앱 브라우저 안내 -->
-  <div class="inapp-bar" id="inappBar" hidden>
-    <span class="inapp-txt">카카오톡·인스타 안에서는 감사가 저장되지 않을 수 있어요. 오른쪽 위 <b>⋯</b> → <b>다른 브라우저로 열기</b>로 열어 주세요.</span>
-    <button type="button" class="inapp-copy" id="inappCopy">링크 복사</button>
-    <button type="button" class="inapp-close" id="inappClose" aria-label="안내 닫기">&times;</button>
   </div>
 
   <!-- 문 열기 전 안내 카드 -->
@@ -2355,6 +2357,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var pvMatch = location.search.match(/[?&]preview=([a-zA-Z]+)/);
     if (pvMatch) PREVIEW = String(pvMatch[1]).toLowerCase();
   } catch (e) {}
+  /* 미리보기에 이름을 붙여 볼 수 있다 (?preview=final&name=하준맘) — 저장되지 않는 화면 */
+  var PREVIEW_NAME = '';
+  try {
+    var nmMatch = location.search.match(/[?&]name=([^&#]*)/);
+    if (nmMatch) {
+      PREVIEW_NAME = decodeURIComponent(String(nmMatch[1]).replace(/\+/g, ' '))
+        .replace(/^\s+|\s+$/g, '').slice(0, 24);
+    }
+  } catch (e) { PREVIEW_NAME = ''; }
 
   /* 매일 하나씩 바뀌는 감사 TIP 목록. 2026-12-04(한국 시각)가 0번이다. */
   var TIP_LIST = [
@@ -3425,18 +3436,27 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     });
   })();
 
-  /* 카카오톡·인스타 같은 인앱 브라우저 — 저장이 풀릴 수 있어 브라우저로 열도록 안내 */
+  /* 카카오톡·인스타 같은 인앱 브라우저 — 저장이 제한될 수 있어 브라우저로 열도록 안내 */
   (function inappNotice() {
     var bar = $('inappBar');
-    if (!bar) return;
+    if (!bar || PREVIEW) return;
     var ua = navigator.userAgent || '';
-    var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|Twitter/i.test(ua);
+    var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|Twitter|Threads|WhatsApp|DaumApps|everytimeApp/i.test(ua);
     var seen = false;
     try { seen = localStorage.getItem('gt_inapp_off') === '1'; } catch (e) {}
     if (!inApp || seen) return;
+    function placeBar() {
+      d.body.classList.add('inapp-on');
+      d.documentElement.style.setProperty('--inapp-h', bar.offsetHeight + 'px');
+    }
     bar.hidden = false;
+    placeBar();
+    setTimeout(placeBar, 300);
+    window.addEventListener('resize', placeBar);
+    window.addEventListener('orientationchange', function () { setTimeout(placeBar, 200); });
     $('inappClose').addEventListener('click', function () {
       bar.hidden = true;
+      d.body.classList.remove('inapp-on');
       try { localStorage.setItem('gt_inapp_off', '1'); } catch (e) {}
     });
     $('inappCopy').addEventListener('click', function () {
@@ -5906,7 +5926,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     /* 완주 미리보기: 서버를 부르지 않고 이 화면 메모리에만 21개를 채운다 */
     if (PREVIEW === 'final' || PREVIEW === 'letter' || PREVIEW === 'cert') {
       serverKnown = false;
-      myTitle = '하준맘';
+      myTitle = PREVIEW_NAME || '하준맘';
       paintTitle(myTitle);
       entries = previewFill();
       refreshAll();

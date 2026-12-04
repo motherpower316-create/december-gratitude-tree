@@ -91,6 +91,15 @@ check("완주 가드 함수", "function finishUnlocked" in html and "ornamentCou
 check("완주 가드 문구", "21일을 모두 채운 완주자만 인증서를 받을 수 있어요." in html)
 check("showDone·showCert 모두 가드", html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }") == 2,
       html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }"))
+check("미리보기 이름 파라미터", "var PREVIEW_NAME = ''" in html and "myTitle = PREVIEW_NAME || '하준맘'" in html)
+
+print("[1f] 인앱 브라우저 안내")
+check("인앱 안내띠 요소", 'id="inappBar"' in html and 'id="inappClose"' in html)
+check("인앱 안내 문구", "인스타·카톡 안에서는 저장이 제한될 수 있어요" in html and "Safari로 열기" in html)
+check("인앱 UA 감지", "function inappNotice" in html and "navigator.userAgent" in html
+      and all(t in html for t in ("KAKAOTALK", "Instagram", "FBAN", "FBAV", "NAVER", "Line\\/", "Twitter")))
+check("일반 브라우저는 숨김(기본 hidden)", 'class="inapp-bar" id="inappBar" hidden' in html)
+check("닫기 기억", "gt_inapp_off" in html)
 
 print("[2] 저장·불러오기")
 r = c.post("/api/entries", data=json.dumps({"title": "미안이", "entries": [entry("a1", "첫 감사")]}), headers=H("u1", "g1"))
