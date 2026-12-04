@@ -744,6 +744,41 @@ def room(user_id):
     )
 
 
+@app.route("/admin/set-start", methods=["GET", "POST"])
+def admin_set_start():
+    """모임의 1일차만 바꾼다. 방·장식·감사 글은 하나도 건드리지 않는다.
+
+    개막 날짜를 정할 때만 쓴다(예: 12월 5일 시작이면 date=2026-12-05).
+    `?token=`(또는 X-Admin-Token 헤더)이 ADMIN_TOKEN과 같아야 한다.
+    """
+    token = (request.args.get("token") or request.headers.get("X-Admin-Token") or "")
+    if not ADMIN_TOKEN or token != ADMIN_TOKEN:
+        return jsonify(ok=False, error="forbidden"), 403
+    key = "".join(
+        c for c in (request.args.get("group") or "").strip() if c.isalnum() or c in "-_"
+    )[:32]
+    if not key:
+        return jsonify(ok=False, error="no_group"), 400
+    day = (request.args.get("date") or "").strip()
+    try:
+        parsed = datetime.strptime(day, "%Y-%m-%d").date()
+    except Exception:
+        return jsonify(ok=False, error="bad_date"), 400
+    con = _db()
+    try:
+        before = _start_date(con, key)
+        con.execute(
+            "INSERT INTO groups (group_key, start_date, created_at) VALUES (?, ?, ?)"
+            " ON CONFLICT(group_key) DO UPDATE SET start_date = excluded.start_date",
+            (key, parsed.isoformat(), int(time.time() * 1000)),
+        )
+        con.commit()
+        after = _start_date(con, key)
+    finally:
+        con.close()
+    return jsonify(ok=True, group=key, before=before, startDate=after)
+
+
 @app.get("/admin/export")
 def admin_export():
     """전체 백업 — 모임·방·장식·감사를 JSON 한 파일로 내려받는다.

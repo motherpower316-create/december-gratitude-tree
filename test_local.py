@@ -124,6 +124,22 @@ print("[8] ?me= 복구는 프런트가 처리 — 서버는 X-Web-User 만 본�
 r = c.get("/api/me", headers=H("u1", "g1"))
 check("복구한 id 그대로 내 방", r.get_json()["count"] == 2, r.get_json()["count"])
 
+print("[9] 1일차 바꾸기(/admin/set-start)")
+check("열쇠 없으면 403", c.get("/admin/set-start?group=g1&date=2026-12-05").status_code == 403)
+check("날짜 형식 틀리면 400",
+      c.get("/admin/set-start?token=test-token-123&group=g1&date=nope").status_code == 400)
+check("모임 없으면 400", c.get("/admin/set-start?token=test-token-123&date=2026-12-05").status_code == 400)
+r = c.get("/admin/set-start?token=test-token-123&group=g1&date=2026-12-05")
+check("1일차 변경 200", r.status_code == 200 and r.get_json().get("startDate") == "2026-12-05",
+      r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("u1", "g1"))
+check("앱이 새 1일차를 받는다", r.get_json()["startDate"] == "2026-12-05", r.get_json()["startDate"])
+check("감사 글은 그대로 남는다", r.get_json()["count"] == 2, r.get_json()["count"])
+r = c.get("/admin/export?token=test-token-123")
+check("백업의 startDate도 2026-12-05",
+      any(g["key"] == "g1" and g["startDate"] == "2026-12-05" for g in r.get_json()["groups"]),
+      r.get_json()["groups"])
+
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)
 raise SystemExit(1 if fail else 0)
