@@ -329,17 +329,11 @@
     100%{opacity:1;transform:translate(-50%,-50%) scale(1.5);
       filter:drop-shadow(0 0 52px rgba(255,244,214,1));}
   }
-  /* 산타 영상 자리 — santa.mp4 가 생기면 이 레이어에 재생된다 */
+  /* 산타 영상 — iOS Safari에서 영상 레이어에 마스크·변형 애니메이션을 걸면
+     프레임이 끊기거나 검게 비친다. 첫 프레임이 준비된 다음 opacity만 부드럽게 올린다. */
   .santa-layer{position:fixed;inset:0;z-index:78;width:100%;height:100%;object-fit:cover;
     opacity:0;pointer-events:none;background:transparent;
-    --sg-feather:18%;
-    /* 오른쪽에서 걸어 들어오는 동안만 왼쪽 가장자리를 부드럽게 페더링 (배경과 칼날 경계 방지) */
-    -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0) 0%,#000 var(--sg-feather),#000 100%);
-    mask-image:linear-gradient(to right,rgba(0,0,0,0) 0%,#000 var(--sg-feather),#000 100%);
-    transition:opacity .6s ease,--sg-feather .6s ease;will-change:transform,opacity;}
-  @property --sg-feather{syntax:'<percentage>';inherits:false;initial-value:18%;}
-  /* 진입이 끝나면 페더를 걷어 화면을 꽉 채운다 */
-  .santa-layer.walked{--sg-feather:0%;}
+    transition:opacity .55s ease;}
   /* 산타 할아버지가 내미는 봉투 위에 떠오르는 편지받기 버튼 (레퍼런스: 딥 버건디 알약 + 얇은 샴페인 골드 테두리 + 크림 봉투) */
   .santa-gift{position:fixed;left:51%;top:69%;z-index:88;display:none;align-items:center;gap:9px;
     padding:10px 20px 10px 14px;border-radius:999px;transform:translate(-50%,-50%) scale(.94);opacity:0;
@@ -361,13 +355,8 @@
     50%{box-shadow:inset 0 0 0 1px rgba(30,5,10,.38),inset 0 1px 0 rgba(255,244,222,.22),
       0 10px 24px rgba(0,0,0,.55),0 0 32px rgba(244,196,130,.54);}}
   .santa-layer.play{opacity:1;}
-  /* 오른쪽 바깥에서 중앙으로 걸어 들어온다 (페이드인 + 미세 스케일 0.96→1.0) */
-  .santa-layer.play.walk-in{animation:santaWalk 1.6s cubic-bezier(.22,.62,.24,1) both;}
-  @keyframes santaWalk{0%{opacity:0;transform:translateX(38%) scale(.96);}
-    26%{opacity:1;}
-    100%{opacity:1;transform:translateX(0) scale(1);}}
   @media (prefers-reduced-motion:reduce){.topper.play{animation-duration:.01ms;}
-    .santa-layer{transition:none;}.santa-layer.play.walk-in{animation:none;}}
+    .santa-layer{transition:none;}}
   .finale{position:absolute;inset:0;pointer-events:none;opacity:0;
     background:radial-gradient(46% 38% at 52% 38%,rgba(255,232,180,.9) 0%,rgba(255,205,130,.35) 34%,rgba(255,190,110,0) 68%);
     mix-blend-mode:screen;}
@@ -728,8 +717,6 @@
   .tip-txt:empty{display:none;}
   .sheet-err{font-size:11px;letter-spacing:.01em;color:#e6a6a0;text-align:center;padding-top:6px;}
   .sheet-err:empty{display:none;}
-  .sheet-note{margin:11px 2px 1px;font-size:11px;line-height:1.65;letter-spacing:-.002em;
-    text-align:center;color:rgba(240,226,204,.52);white-space:pre-line;word-break:keep-all;}
 
   /* ---------- LETTER ---------- */
   .modal{position:fixed;inset:0;z-index:105;display:none;align-items:center;justify-content:center;padding:18px;
@@ -907,6 +894,20 @@
     width:calc(104 * var(--u));height:auto;pointer-events:none;
     filter:drop-shadow(0 calc(7 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.5));}
 
+  /* 카드 아래에 글이 더 있다는 신호 — 끝까지 내리면 사라진다 */
+  .lt-fade{position:absolute;left:0;right:0;bottom:0;height:calc(64 * var(--u));z-index:4;
+    pointer-events:none;opacity:1;transition:opacity .3s ease;
+    background:linear-gradient(180deg,rgba(238,228,209,0) 0%,rgba(237,226,206,.55) 44%,
+      rgba(234,223,202,.96) 80%,#E9DDC7 100%);}
+  .lt-fade::after{content:'';position:absolute;left:50%;bottom:calc(12 * var(--u));
+    width:calc(8 * var(--u));height:calc(8 * var(--u));
+    border-right:calc(1.3 * var(--u)) solid rgba(146,108,62,.50);
+    border-bottom:calc(1.3 * var(--u)) solid rgba(146,108,62,.50);
+    transform:translateX(-50%) rotate(45deg);
+    animation:fadeNudge 1.9s ease-in-out infinite;}
+  @keyframes fadeNudge{0%,100%{transform:translateX(-50%) translateY(0) rotate(45deg);}
+    50%{transform:translateX(-50%) translateY(calc(2.6 * var(--u))) rotate(45deg);}}
+  .lt-card.at-end .lt-fade{opacity:0;}
   .lt-inner{position:absolute;left:0;right:0;top:calc(96 * var(--u));bottom:0;z-index:3;
     overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     padding:calc(66 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u));}
@@ -928,52 +929,70 @@
   .lt-body p.lt-by{font-size:calc(10.8 * var(--u));line-height:1.6;font-weight:400;
     letter-spacing:.005em;color:#6C5340;}
 
-  /* 벨벳 20% OFF 티켓 */
-  .lt-ticket{display:block;position:relative;margin:calc(17 * var(--u)) 0 0;
-    padding:calc(13 * var(--u)) calc(13 * var(--u)) calc(11 * var(--u));
-    border-radius:calc(3 * var(--u));
+  /* 벨벳 20% OFF 티켓 — 짙은 버건디 벨벳 + 샴페인 골드 레터링 + 위에서 내려온 새틴 리본 */
+  .lt-tk-wrap{position:relative;margin:calc(98 * var(--u)) 0 0;}
+  .lt-ticket{display:block;position:relative;margin:0;
+    padding:calc(20 * var(--u)) calc(15 * var(--u)) calc(16 * var(--u));
+    border-radius:calc(4.6 * var(--u));
     background:
-      radial-gradient(120% 90% at 50% -30%,rgba(255,214,170,.20) 0%,rgba(255,214,170,0) 62%),
-      linear-gradient(158deg,#7C1628 0%,#560E1B 44%,#34050E 100%);
-    box-shadow:0 calc(16 * var(--u)) calc(26 * var(--u)) calc(-16 * var(--u)) rgba(64,8,14,.42),
-      inset 0 0 calc(26 * var(--u)) rgba(0,0,0,.32);
+      radial-gradient(130% 84% at 50% -30%,rgba(255,222,186,.22) 0%,rgba(255,222,186,0) 58%),
+      linear-gradient(112deg,rgba(255,240,220,.10) 0%,rgba(255,240,220,0) 24%,rgba(0,0,0,.16) 46%,rgba(255,232,204,.06) 66%,rgba(0,0,0,.20) 100%),
+      radial-gradient(98% 132% at 50% 44%,#801C29 0%,#671420 44%,#460A14 100%);
+    box-shadow:0 calc(20 * var(--u)) calc(30 * var(--u)) calc(-18 * var(--u)) rgba(58,8,14,.50),
+      inset 0 0 calc(34 * var(--u)) rgba(28,3,8,.38),
+      inset 0 1px 0 rgba(255,214,178,.16);
     text-decoration:none;
-    clip-path:polygon(calc(6 * var(--u)) 0,calc(100% - 6 * var(--u)) 0,100% calc(6 * var(--u)),
-      100% calc(100% - 6 * var(--u)),calc(100% - 6 * var(--u)) 100%,calc(6 * var(--u)) 100%,
-      0 calc(100% - 6 * var(--u)),0 calc(6 * var(--u)));
-    -webkit-mask-image:radial-gradient(circle at 0 50%,transparent calc(5.2 * var(--u)),#000 calc(5.8 * var(--u))),
-      radial-gradient(circle at 100% 50%,transparent calc(5.2 * var(--u)),#000 calc(5.8 * var(--u)));
+    clip-path:polygon(calc(7 * var(--u)) 0,calc(100% - 7 * var(--u)) 0,100% calc(7 * var(--u)),
+      100% calc(100% - 7 * var(--u)),calc(100% - 7 * var(--u)) 100%,calc(7 * var(--u)) 100%,
+      0 calc(100% - 7 * var(--u)),0 calc(7 * var(--u)));
+    -webkit-mask-image:radial-gradient(circle at 0 50%,transparent calc(6.1 * var(--u)),#000 calc(6.7 * var(--u))),
+      radial-gradient(circle at 100% 50%,transparent calc(6.1 * var(--u)),#000 calc(6.7 * var(--u)));
     -webkit-mask-position:left top,right top;
     -webkit-mask-size:51% 100%,51% 100%;
     -webkit-mask-repeat:no-repeat,no-repeat;
-    mask-image:radial-gradient(circle at 0 50%,transparent calc(5.2 * var(--u)),#000 calc(5.8 * var(--u))),
-      radial-gradient(circle at 100% 50%,transparent calc(5.2 * var(--u)),#000 calc(5.8 * var(--u)));
+    mask-image:radial-gradient(circle at 0 50%,transparent calc(6.1 * var(--u)),#000 calc(6.7 * var(--u))),
+      radial-gradient(circle at 100% 50%,transparent calc(6.1 * var(--u)),#000 calc(6.7 * var(--u)));
     mask-position:left top,right top;
     mask-size:51% 100%,51% 100%;
     mask-repeat:no-repeat,no-repeat;}
-  .lt-ticket::before{content:'';position:absolute;inset:calc(4.6 * var(--u));
-    border:1px dotted rgba(228,190,134,.52);border-radius:calc(1.6 * var(--u));pointer-events:none;}
+  /* 안쪽 얇은 금색 실선 */
+  .lt-ticket::before{content:'';position:absolute;inset:calc(4.4 * var(--u));
+    border:calc(0.6 * var(--u)) solid rgba(228,190,136,.30);
+    border-radius:calc(2 * var(--u));pointer-events:none;}
   .lt-ticket:active{filter:brightness(1.06);}
-  .tk-label{margin:0;text-align:center;font-family:var(--sans);font-size:calc(10.4 * var(--u));
-    font-weight:600;letter-spacing:calc(0.5 * var(--u));color:#E8CA97;}
-  .tk-off{display:flex;align-items:center;justify-content:center;gap:calc(7 * var(--u));
-    margin:calc(1.5 * var(--u)) 0 0;font-family:'CardBodoni',Georgia,'Times New Roman',serif;
-    font-weight:600;font-size:calc(36 * var(--u));line-height:1.08;letter-spacing:0;
-    background:linear-gradient(180deg,#FFF8E2 0%,#F3D69C 36%,#B9843F 100%);
+  .tk-label{margin:0;text-align:center;font-family:var(--sans);font-size:calc(10.6 * var(--u));
+    font-weight:500;letter-spacing:calc(0.7 * var(--u));color:rgba(250,239,219,.94);}
+  .tk-off{display:flex;align-items:center;justify-content:center;gap:calc(5 * var(--u));
+    margin:calc(3 * var(--u)) 0 0;font-family:'CardBodoni',Georgia,'Times New Roman',serif;
+    font-weight:600;font-size:calc(33 * var(--u));line-height:1.06;letter-spacing:calc(-0.1 * var(--u));
+    white-space:nowrap;
+    background:linear-gradient(176deg,#FFFBEC 0%,#F9E5B8 28%,#E5BE80 50%,#B4823E 72%,#F1D8A6 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
   .tk-off .laurel{flex:0 0 auto;width:calc(13 * var(--u));height:auto;
-    color:rgba(226,186,124,.82);}
-  .tk-sub{margin:calc(3.4 * var(--u)) 0 0;text-align:center;font-family:var(--sans);
-    font-size:calc(10.4 * var(--u));font-weight:400;letter-spacing:calc(0.02 * var(--u));
-    color:rgba(248,232,206,.9);}
-  .tk-bow{position:absolute;right:calc(3 * var(--u));top:calc(-14 * var(--u));
-    width:calc(58 * var(--u));height:auto;pointer-events:none;transform:rotate(-5deg);
-    filter:drop-shadow(0 calc(4 * var(--u)) calc(7 * var(--u)) rgba(0,0,0,.45));}
-  .lt-tk-wrap{position:relative;margin:calc(17 * var(--u)) 0 0;}
-  .lt-tk-wrap .lt-ticket{margin:0;}
-  .tk-holly{position:absolute;z-index:2;right:calc(-5 * var(--u));bottom:calc(-9 * var(--u));
-    width:calc(58 * var(--u));height:auto;pointer-events:none;
-    filter:drop-shadow(0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(60,20,10,.28));}
+    color:rgba(232,194,136,.88);}
+  .tk-off .laurel.r{transform:scaleX(-1);}
+  /* 가운데 다이아몬드가 놓인 금색 구분선 */
+  .tk-div{position:relative;display:block;width:calc(196 * var(--u));max-width:86%;height:calc(1 * var(--u));
+    margin:calc(9 * var(--u)) auto 0;
+    background:linear-gradient(90deg,rgba(232,196,140,0) 0%,rgba(242,212,160,.74) 16%,
+      rgba(242,212,160,.74) 84%,rgba(232,196,140,0) 100%);}
+  .tk-div i{position:absolute;left:50%;top:50%;width:calc(4.2 * var(--u));height:calc(4.2 * var(--u));
+    transform:translate(-50%,-50%) rotate(45deg);
+    background:linear-gradient(135deg,#FFF4DA,#DFB679);}
+  .tk-sub{margin:calc(9 * var(--u)) 0 0;text-align:center;font-family:var(--sans);
+    font-size:calc(11.2 * var(--u));font-weight:400;letter-spacing:calc(0.04 * var(--u));
+    color:rgba(250,239,219,.94);}
+  /* 위에서 내려와 티켓 위에서 매듭지는 새틴 리본 */
+  .tk-ribbon{position:absolute;z-index:1;left:50%;top:calc(-104 * var(--u));
+    width:calc(13 * var(--u));height:calc(48 * var(--u));transform:translateX(-50%);
+    background:linear-gradient(90deg,#390810 0%,#6C1320 22%,#932B38 48%,#6A1220 74%,#36070F 100%);
+    box-shadow:inset calc(1.4 * var(--u)) 0 0 rgba(255,196,180,.10),
+      inset calc(-1.6 * var(--u)) 0 calc(2 * var(--u)) rgba(0,0,0,.45);
+    -webkit-mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.35) 22%,rgba(0,0,0,.85) 54%,#000 78%,#000 100%);
+    mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.35) 22%,rgba(0,0,0,.85) 54%,#000 78%,#000 100%);}
+  .tk-bow{position:absolute;z-index:3;left:50%;top:calc(-66 * var(--u));
+    width:calc(66 * var(--u));height:auto;transform:translateX(-50%);pointer-events:none;
+    filter:drop-shadow(0 calc(4 * var(--u)) calc(7 * var(--u)) rgba(40,4,10,.42));}
 
   .lt-hint{margin:calc(9 * var(--u)) 0 0;text-align:center;font-family:var(--sans);
     font-size:calc(9.6 * var(--u));line-height:1.4;letter-spacing:.005em;
@@ -981,18 +1000,19 @@
 
   /* 하단 한 줄 링크 */
   .lt-links{display:flex;align-items:center;justify-content:center;white-space:nowrap;
-    gap:calc(9 * var(--u));margin-top:calc(13 * var(--u));padding-top:calc(11 * var(--u));
-    border-top:1px solid rgba(152,114,72,.32);}
-  .lt-links button,.lt-links a{font-family:var(--sans);font-size:calc(10.8 * var(--u));
-    font-weight:400;letter-spacing:-.01em;line-height:1.3;color:#5C4531;
+    gap:calc(11 * var(--u));margin-top:calc(15 * var(--u));padding-top:calc(12 * var(--u));
+    border-top:1px solid rgba(152,114,72,.26);}
+  .lt-links button,.lt-links a{font-family:var(--sans);font-size:calc(10.4 * var(--u));
+    font-weight:400;letter-spacing:-.005em;line-height:1.3;color:#6B5340;
     background:none;border:0;padding:calc(3 * var(--u)) 0;text-decoration:none;cursor:pointer;}
   .lt-links button:active,.lt-links a:active{color:#8E1B29;}
-  .lt-links i{font-style:normal;font-size:calc(9.4 * var(--u));color:rgba(152,114,72,.48);}
+  .lt-links i{font-style:normal;font-size:calc(9 * var(--u));line-height:1;color:rgba(152,114,72,.42);}
 
   body.done-open .hud-top,body.done-open .tray{opacity:0 !important;pointer-events:none;}
   @media (prefers-reduced-motion:reduce){
     .done-env,.done.open.show-letter .done-env,.env-flap,
     .done-letter,.done.open.show-letter .done-letter{transition-duration:.01ms !important;transition-delay:0ms !important;}
+    .lt-fade::after{animation:none;}
   }
 
   /* ---------- INTRO: 이름 먼저, 그다음 문 ---------- */
@@ -1744,8 +1764,6 @@
         <p class="tip-txt" id="tipText"></p>
       </div>
       <div class="sheet-err" id="sheetErr"></div>
-      <p class="sheet-note">사소한 일도 좋아요.
-평범한 하루 속에서도 감사는 충분히 찾아져요.</p>
     </div>
   </div>
 </div>
@@ -1783,7 +1801,8 @@
     <circle cx="16" cy="13.6" r="2.6" fill="#6B1521" stroke="#D9AE6E" stroke-width="0.9"/>
   </svg><span class="sg-txt">편지받기 →</span>
 </button>
-<video class="santa-layer" id="santaLayer" muted playsinline preload="none" aria-hidden="true">
+<video class="santa-layer" id="santaLayer" muted playsinline webkit-playsinline preload="metadata"
+       poster="santa-poster.jpg" disablepictureinpicture aria-hidden="true">
   <source src="santa.mp4" type="video/mp4">
 </video>
 
@@ -1801,36 +1820,42 @@
         <div class="lt-inner" id="doneScroll">
           <p class="lt-lead">친구들에게.</p>
           <div class="lt-body">
-            <p>22일 동안 하루에 세 가지씩, 우리 벌써 66개의 감사를 찾았네요!</p>
-            <p>별일 없던 날에도 찾아보니 감사할 게 있었고, 힘들었던 날에도 감사할 건 또 있었죠?</p>
-            <p>여러분과 함께 감사로 한 해를 마무리하고 싶어서 저도 며칠 밤을 새워가며 직접 만들어봤는데, 끝까지 함께해 줘서 고마워요!</p>
-            <p>내년에도 좋은 일이 생기면 실컷 기뻐하고, 힘든 일이 생기면 그 안에서도 감사를 찾아봐요.</p>
-            <p>우리 내년에는 더 많이 웃고 더 행복하자고요! 올 한 해도 정말 수고 많았어요🤍</p>
+            <p>안녕하세요? 박미안입니다.</p>
+            <p>우리 22일 동안 하루에 세 가지씩,<br>벌써 66개의 감사를 찾았어요!</p>
+            <p>사실 이 웹을 만들게 된 건,<br>스토리 무물에 친구들이 남겨준 고민들을<br>읽다가 같이 감사로 한 해를 마무리하면<br>좋겠다는 생각이 들어서였어요.</p>
+            <p>그렇게 애들 챙기랴, 회사 일 하랴,<br>이틀 반을 거의 밤새워가며 만들었답니다ㅋㅋㅋ</p>
+            <p>어때요? 별일 없던 날에도 찾아보니<br>감사할 게 있었고, 힘들었던 날에도<br>감사할 건 또 있었죠?</p>
+            <p>실제로 감사를 하면 행복감도 높아지고<br>삶의 만족도도 높아진다는 연구 결과가 있어요</p>
+            <p>그러니 우리 22일로 끝내지 말고,<br>내년에도 감사하는 습관을 쭉 이어가보는거 어때요.</p>
+            <p>좋은 일이 생기면 실컷 기뻐하고,<br>힘든 일이 생기면 그 안에서도 감사를 찾아보고요!</p>
+            <p>우리 내년에는 더 많이 웃고 더 행복합시다!</p>
             <p class="lt-sign">메뤼 크리스마스~~🎄</p>
             <p class="lt-by">개발자 하준맘 미안이 드림</p>
           </div>
           <div class="lt-tk-wrap">
-          <a class="lt-ticket" href="https://rebuyforyou.com/exec/front/newcoupon/IssueDownload?coupon_no=6086939235900000241&amp;opener_url=https%3A%2F%2Frebuyforyou.com%2Fproduct%2Fdetail.html%3Fproduct_no%3D1795" target="_blank" rel="noopener noreferrer">
-            <p class="tk-label">감사트리 완주 선물</p>
-            <p class="tk-off">
-              <svg class="laurel" viewBox="0 0 20 44" aria-hidden="true"><path d="M16.6 42.4C10.8 34.2 8.2 25.4 9.2 14.6c.4-4.3 1.7-8.3 3.7-11.8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="8.4" cy="10.6" rx="1.7" ry="3.4" transform="rotate(24 8.4 10.6)"/><ellipse cx="7.6" cy="17.4" rx="1.7" ry="3.5" transform="rotate(10 7.6 17.4)"/><ellipse cx="7.9" cy="24.4" rx="1.7" ry="3.5" transform="rotate(-6 7.9 24.4)"/><ellipse cx="9.2" cy="31.4" rx="1.7" ry="3.4" transform="rotate(-22 9.2 31.4)"/><ellipse cx="12.2" cy="37.8" rx="1.7" ry="3.3" transform="rotate(-38 12.2 37.8)"/><ellipse cx="12.2" cy="9.4" rx="1.5" ry="3.1" transform="rotate(52 12.2 9.4)"/><ellipse cx="10.4" cy="16.2" rx="1.5" ry="3.2" transform="rotate(38 10.4 16.2)"/><ellipse cx="10.2" cy="23.4" rx="1.5" ry="3.2" transform="rotate(22 10.2 23.4)"/><ellipse cx="11.2" cy="30.4" rx="1.5" ry="3.2" transform="rotate(6 11.2 30.4)"/><ellipse cx="13.8" cy="36.6" rx="1.5" ry="3.1" transform="rotate(-10 13.8 36.6)"/></g></svg>
-              <span>20% OFF</span>
-              <svg class="laurel" viewBox="0 0 20 44" aria-hidden="true"><path d="M16.6 42.4C10.8 34.2 8.2 25.4 9.2 14.6c.4-4.3 1.7-8.3 3.7-11.8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="8.4" cy="10.6" rx="1.7" ry="3.4" transform="rotate(24 8.4 10.6)"/><ellipse cx="7.6" cy="17.4" rx="1.7" ry="3.5" transform="rotate(10 7.6 17.4)"/><ellipse cx="7.9" cy="24.4" rx="1.7" ry="3.5" transform="rotate(-6 7.9 24.4)"/><ellipse cx="9.2" cy="31.4" rx="1.7" ry="3.4" transform="rotate(-22 9.2 31.4)"/><ellipse cx="12.2" cy="37.8" rx="1.7" ry="3.3" transform="rotate(-38 12.2 37.8)"/><ellipse cx="12.2" cy="9.4" rx="1.5" ry="3.1" transform="rotate(52 12.2 9.4)"/><ellipse cx="10.4" cy="16.2" rx="1.5" ry="3.2" transform="rotate(38 10.4 16.2)"/><ellipse cx="10.2" cy="23.4" rx="1.5" ry="3.2" transform="rotate(22 10.2 23.4)"/><ellipse cx="11.2" cy="30.4" rx="1.5" ry="3.2" transform="rotate(6 11.2 30.4)"/><ellipse cx="13.8" cy="36.6" rx="1.5" ry="3.1" transform="rotate(-10 13.8 36.6)"/></g></svg>
-            </p>
-            <p class="tk-sub">2027 감사다이어리 전용 할인쿠폰</p>
-            <img class="tk-bow" src="letter-bow-gold.png" alt="" aria-hidden="true">
-          </a>
-            <img class="tk-holly" src="letter-holly.png" alt="" aria-hidden="true">
+            <span class="tk-ribbon" aria-hidden="true"></span>
+            <img class="tk-bow" src="letter-bow-velvet.png" alt="" aria-hidden="true">
+            <a class="lt-ticket" href="https://rebuyforyou.com/exec/front/newcoupon/IssueDownload?coupon_no=6086939235900000241&amp;opener_url=https%3A%2F%2Frebuyforyou.com%2Fproduct%2Fdetail.html%3Fproduct_no%3D1795" target="_blank" rel="noopener noreferrer">
+              <p class="tk-label">감사트리 완주 선물</p>
+              <p class="tk-off">
+                <svg class="laurel" viewBox="0 0 20 44" aria-hidden="true"><path d="M16.6 42.4C10.8 34.2 8.2 25.4 9.2 14.6c.4-4.3 1.7-8.3 3.7-11.8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="8.4" cy="10.6" rx="1.7" ry="3.4" transform="rotate(24 8.4 10.6)"/><ellipse cx="7.6" cy="17.4" rx="1.7" ry="3.5" transform="rotate(10 7.6 17.4)"/><ellipse cx="7.9" cy="24.4" rx="1.7" ry="3.5" transform="rotate(-6 7.9 24.4)"/><ellipse cx="9.2" cy="31.4" rx="1.7" ry="3.4" transform="rotate(-22 9.2 31.4)"/><ellipse cx="12.2" cy="37.8" rx="1.7" ry="3.3" transform="rotate(-38 12.2 37.8)"/><ellipse cx="12.2" cy="9.4" rx="1.5" ry="3.1" transform="rotate(52 12.2 9.4)"/><ellipse cx="10.4" cy="16.2" rx="1.5" ry="3.2" transform="rotate(38 10.4 16.2)"/><ellipse cx="10.2" cy="23.4" rx="1.5" ry="3.2" transform="rotate(22 10.2 23.4)"/><ellipse cx="11.2" cy="30.4" rx="1.5" ry="3.2" transform="rotate(6 11.2 30.4)"/><ellipse cx="13.8" cy="36.6" rx="1.5" ry="3.1" transform="rotate(-10 13.8 36.6)"/></g></svg>
+                <span>20% OFF</span>
+                <svg class="laurel r" viewBox="0 0 20 44" aria-hidden="true"><path d="M16.6 42.4C10.8 34.2 8.2 25.4 9.2 14.6c.4-4.3 1.7-8.3 3.7-11.8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="8.4" cy="10.6" rx="1.7" ry="3.4" transform="rotate(24 8.4 10.6)"/><ellipse cx="7.6" cy="17.4" rx="1.7" ry="3.5" transform="rotate(10 7.6 17.4)"/><ellipse cx="7.9" cy="24.4" rx="1.7" ry="3.5" transform="rotate(-6 7.9 24.4)"/><ellipse cx="9.2" cy="31.4" rx="1.7" ry="3.4" transform="rotate(-22 9.2 31.4)"/><ellipse cx="12.2" cy="37.8" rx="1.7" ry="3.3" transform="rotate(-38 12.2 37.8)"/><ellipse cx="12.2" cy="9.4" rx="1.5" ry="3.1" transform="rotate(52 12.2 9.4)"/><ellipse cx="10.4" cy="16.2" rx="1.5" ry="3.2" transform="rotate(38 10.4 16.2)"/><ellipse cx="10.2" cy="23.4" rx="1.5" ry="3.2" transform="rotate(22 10.2 23.4)"/><ellipse cx="11.2" cy="30.4" rx="1.5" ry="3.2" transform="rotate(6 11.2 30.4)"/><ellipse cx="13.8" cy="36.6" rx="1.5" ry="3.1" transform="rotate(-10 13.8 36.6)"/></g></svg>
+              </p>
+              <span class="tk-div" aria-hidden="true"><i></i></span>
+              <p class="tk-sub">2027 감사다이어리 전용 할인쿠폰</p>
+            </a>
           </div>
-          <p class="lt-hint">티켓을 누르면 로그인 후 쿠폰이 발급돼요</p>
+          <p class="lt-hint">티켓을 누르면 로그인 후 쿠폰이 발급돼요.</p>
           <div class="lt-links">
             <button type="button" id="doneBtn">내 감사 다시 보기</button>
-            <i aria-hidden="true">|</i>
+            <i aria-hidden="true">·</i>
             <a href="https://rebuyforyou.com/product/detail.html?product_no=1795" target="_blank" rel="noopener noreferrer">감사다이어리 구경하기</a>
-            <i aria-hidden="true">|</i>
+            <i aria-hidden="true">·</i>
             <button type="button" id="doneClose">닫기</button>
           </div>
         </div>
+        <span class="lt-fade" aria-hidden="true"></span>
       </div>
       <img class="lt-sprig" src="letter-sprig.png" alt="" aria-hidden="true">
     </div>
@@ -2962,7 +2987,7 @@
   }
   function stopSanta() {
     var v = $('santaLayer');
-    if (v) v.classList.remove('play', 'walk-in');
+    if (v) v.classList.remove('play');
     d.body.classList.remove('santa-on');
   }
   function showGift() {
@@ -2994,20 +3019,50 @@
   function onSantaEnd() {
     if (!doneSeen()) setTimeout(showGift, 320);
   }
-  var santaUnmaskT = 0;
+  /* 첫 프레임이 실제로 그려진 뒤에야 영상 레이어를 올린다.
+     (iOS Safari는 재생이 시작되기 전에 검은 화면·빈 박스를 보여 준다) */
+  var santaShown = false, santaWatchT = 0;
+  function revealSanta(v) {
+    if (santaShown) return;
+    santaShown = true;
+    clearTimeout(santaWatchT);
+    v.classList.add('play');
+    d.body.classList.add('santa-on');
+    /* 'ended' 신호를 놓치는 경우가 있어도 편지받기 버튼은 뜨도록 */
+    var dur = (v.duration && isFinite(v.duration)) ? v.duration : 6;
+    santaWatchT = setTimeout(function () {
+      if (santaGift && !santaGift.classList.contains('show') && !doneSeen()) showGift();
+    }, dur * 1000 + 2600);
+  }
   function playSanta() {
     var v = $('santaLayer');
     if (!v) return;
-    v.addEventListener('ended', onSantaEnd);
-    /* 오른쪽 바깥에서 걸어 들어오는 진입 모션 — 매번 처음부터 다시 시작하게 클래스를 걷었다가 붙인다 */
-    v.classList.remove('play', 'walk-in', 'walked');
-    void v.offsetWidth;
-    v.classList.add('play', 'walk-in');
-    d.body.classList.add('santa-on');
-    /* 진입(1.6초)이 끝나면 왼쪽 페더를 걷어 화면을 꽉 채운다 */
-    clearTimeout(santaUnmaskT);
-    santaUnmaskT = setTimeout(function () { v.classList.add('walked'); }, 1500);
-    try { v.currentTime = 0; } catch (e) {}
+    santaShown = false;
+    v.classList.remove('play');
+    try { if (v.currentTime) v.currentTime = 0; } catch (e) {}
+    v.addEventListener('ended', onSantaEnd, { once: true });
+    /* 이미 첫 장면이 준비됐으면 바로, 아니면 준비되는 순간 페이드인 */
+    if (v.readyState >= 2) {
+      revealSanta(v);
+    } else {
+      var onReady = function () { revealSanta(v); };
+      v.addEventListener('loadeddata', onReady, { once: true });
+      v.addEventListener('playing', onReady, { once: true });
+      /* 파일을 못 받으면 곧바로 산타를 건너뛴다 */
+      v.addEventListener('error', function () {
+        if (santaShown) return;
+        stopSanta();
+        if (!doneSeen()) setTimeout(showGift, 300);
+      }, { once: true });
+      clearTimeout(santaWatchT);
+      /* 7초 안에 첫 장면이 안 오면 산타는 건너뛰고 편지받기 버튼만 띄운다 */
+      santaWatchT = setTimeout(function () {
+        if (!santaShown) {
+          stopSanta();
+          if (!doneSeen()) setTimeout(showGift, 300);
+        }
+      }, 7000);
+    }
     var p = v.play && v.play();
     if (p && p.catch) p.catch(function () {
       /* 영상이 안 열리면 산타는 건너뛰고 편지받기 버튼만 띄운다 */
@@ -3031,9 +3086,23 @@
     /* 편지 내용이 길어지면 카드 안에서 스크롤되므로 열 때마다 맨 위부터 보여준다 */
     var sc = el.querySelector('.lt-inner');
     if (sc) sc.scrollTop = 0;
+    syncLetterFade();
     /* 뚜껑(.42s 뒤 .8s) → 편지지(.85s 뒤 .95s) 순서는 CSS 전이 지연이 맡는다 */
     void el.offsetWidth;
     el.classList.add('show-letter');
+  }
+  /* 편지 아래에 더 남았을 때만 하단 페이드를 보인다 */
+  function syncLetterFade() {
+    var sc = $('doneScroll');
+    if (!sc) return;
+    var card = sc.parentNode;
+    if (!card || !card.classList) return;
+    var atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 6;
+    card.classList.toggle('at-end', atEnd);
+  }
+  if ($('doneScroll')) {
+    $('doneScroll').addEventListener('scroll', syncLetterFade, { passive: true });
+    window.addEventListener('resize', function () { setTimeout(syncLetterFade, 120); });
   }
   function hideDone() {
     var el = $('done');
@@ -3689,7 +3758,9 @@
       setTimeout(finale, 900);
       if (!doneSeen()) prepareSanta();
       /* 영상이 끝나면 편지받기 버튼(onSantaEnd). 영상이 안 떠도 버튼은 뜨도록 안전장치 */
-      if (!doneSeen()) setTimeout(function () { if (!doneSeen()) showGift(); }, 900 + 1300 + 6200);
+      if (!doneSeen()) setTimeout(function () {
+        if (!doneSeen() && santaGift && !santaGift.classList.contains('show')) showGift();
+      }, 900 + 1300 + 11000);
     } else {
       toast('오너먼트가 트리에 달렸어요');
       if (!inviteSeen()) setTimeout(function () { openInvite('first'); }, 1500);
