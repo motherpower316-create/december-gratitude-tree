@@ -5646,16 +5646,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     }
     return dayWord(gap) + ' 뒤 보너스 ' + wonTxt(EARN_BONUS) + '이 적립돼요';
   }
-  /* 보너스 날에만 붙는 응원 한 줄 */
-  var CHEER_BY_DAY = {
-    5: '닷새 채웠어요. 여기서 멈추지 마세요.',
-    10: '열 줄, 절반 왔어요. 이대로만 가요.',
-    15: '보름 채웠어요. 이제 끝이 보여요.',
-    20: '내일 하루면 완주예요.',
-    21: '완주했어요. 끝까지 함께해 줘서 고마워요.'
-  };
+  /* 보너스 날에만 붙는 한 줄 — 칭찬 없이, 후원이 이어진다는 사실만 */
   function cheerLine(days) {
-    return CHEER_BY_DAY[days] || '';
+    if (days >= 21) return '완주했어요. 아이들에게 후원이 전달돼요.';
+    if (days % 5 === 0) return '여기서 멈추지 마세요. 아이들에게 후원이 됩니다.';
+    return '';
   }
   function announceEarn(days) {
     var e = earnOf(days);
