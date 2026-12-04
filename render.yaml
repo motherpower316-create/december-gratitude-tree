@@ -2,19 +2,23 @@ services:
   - type: web
     name: december-gratitude-tree
     runtime: python
-    plan: free
+    # 2026-12-04: 무료 플랜에서 Starter(0.5c-512mb, $7/월)로 전환하고
+    # 1GB 영구 디스크(/var/data)를 붙였다. 이 파일은 지금 운영 중인
+    # Render 대시보드 설정과 같은 값이다. (실제 배포는 대시보드에서 관리)
+    plan: starter
     region: singapore
     buildCommand: pip install -r requirements.txt
     startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.6"
-      # 무료 플랜은 영구 디스크가 없어서, 다시 배포하거나 서버가 잠들었다 깨면
-      # 지금까지 쌓인 감사가 사라집니다. 오래 보관하려면 유료 플랜으로 바꾸고
-      # 아래 DATA_DIR과 disk 설정의 주석을 풀어 주세요.
-      # - key: DATA_DIR
-      #   value: /var/data
-    # disk:
-    #   name: gratitude-data
-    #   mountPath: /var/data
-    #   sizeGB: 1
+      # 감사 데이터는 영구 디스크(/var/data)에 쌓인다.
+      - key: DATA_DIR
+        value: /var/data
+      # /admin/export 백업 주소의 열쇠 — 대시보드 Environment에만 넣는다.
+      - key: ADMIN_TOKEN
+        sync: false
+    disk:
+      name: gratitude-data
+      mountPath: /var/data
+      sizeGB: 1
