@@ -536,7 +536,7 @@
     background:linear-gradient(180deg,rgba(26,8,12,.68) 0%,rgba(26,8,12,.30) 52%,rgba(26,8,12,0) 96%);}
   .hud-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;row-gap:6px;}
   .hud-actions{display:flex;align-items:center;gap:6px;}
-  .hud-stat{margin:16px 0 0 2px;font-family:var(--sans);font-style:normal;font-weight:500;font-size:14px;
+  .hud-stat{margin:0 0 10px;text-align:center;font-family:var(--sans);font-style:normal;font-weight:500;font-size:15px;
     line-height:1.45;letter-spacing:.01em;color:rgba(255,242,222,.9);text-shadow:0 1px 3px rgba(60,20,20,.5);}
   .hud-stat b{font-weight:700;color:#F8DFA8;font-size:15px;}
   .hud-stat[hidden]{display:none;}
@@ -1875,6 +1875,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     </div>
 
     <div class="hud hud-top">
+      <div class="hud-stat" id="hudStat" hidden><span id="hudStatTxt"></span></div>
       <div class="hud-row">
         <span class="hud-date" id="hudDate">DEC 03</span>
         <div class="hud-actions">
@@ -1899,7 +1900,6 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           <span>친구들 감사 보러 가기</span>
         </button>
       </div>
-      <div class="hud-stat" id="hudStat" hidden><span id="hudStatTxt"></span></div>
     </div>
 
     <div class="visit-bar" id="visitBar">
