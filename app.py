@@ -47,7 +47,7 @@ MAX_LINES = 3
 MAX_TEXT = 200
 MAX_Q = 60
 MAX_TITLE = 24
-SLOT_TOTAL = 22
+SLOT_TOTAL = 21
 MAX_ROOMS = 50
 
 # 하루 1개(한 날짜에 장식 하나) 서버 강제. 앱을 고쳐도 이 선은 넘지 않는다.
@@ -72,7 +72,7 @@ SCHEMA_VERSION = 4
 
 # 방(group)의 1일차는 한국 시간 기준 날짜로 잡는다.
 KST = timezone(timedelta(hours=9))
-SLOT_TOTAL_DAYS = 22
+SLOT_TOTAL_DAYS = 21
 
 
 def _db():
@@ -351,7 +351,10 @@ def _clean_entries(raw, now):
             continue
         slot = item.get("slot")
         slot = _int(slot, -1)
-        if slot < 0 or slot >= SLOT_TOTAL:
+        if slot >= SLOT_TOTAL:
+            # 21자리로 줄이기 전(22자리)에 마지막 자리에 달아 둔 기록 — 잃지 않게 마지막 자리로 당긴다.
+            slot = SLOT_TOTAL - 1
+        elif slot < 0:
             slot = None
         orn = _str(item.get("orn") or item.get("type") or "", 8)
         px = _num(item.get("x"))
@@ -428,7 +431,7 @@ def _kst_day(ms):
 def _entry_json(row_id, slot, orn, created, lines, x=None, y=None, depth=None):
     return {
         "id": row_id,
-        "slot": slot if slot is not None and 0 <= slot < SLOT_TOTAL else -1,
+        "slot": (min(slot, SLOT_TOTAL - 1) if slot is not None and slot >= 0 else -1),
         "x": x,
         "y": y,
         "d": depth,

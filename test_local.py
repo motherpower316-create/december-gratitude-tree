@@ -77,12 +77,26 @@ check("오늘+어제 200", r.status_code == 200, r.get_data(as_text=True)[:200])
 r = c.get("/api/me", headers=H("u1", "g1"))
 check("감사 2개", r.get_json()["count"] == 2, r.get_json()["count"])
 
-print("[5] 22일 상한")
-many = [entry("b%d" % i, "감사 %d" % i, 30 - i) for i in range(23)]
-r = c.post("/api/entries", data=json.dumps({"entries": many}), headers=H("u22", "g1"))
-check("23개 → 409 limit", r.status_code == 409 and r.get_json()["error"] == "limit", r.status_code)
-r = c.post("/api/entries", data=json.dumps({"entries": many[:22]}), headers=H("u22", "g1"))
-check("22개는 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+print("[5] 21일 상한")
+many = [entry("b%d" % i, "감사 %d" % i, 30 - i) for i in range(22)]
+r = c.post("/api/entries", data=json.dumps({"entries": many}), headers=H("u21", "g1"))
+check("22개 → 409 limit", r.status_code == 409 and r.get_json()["error"] == "limit", r.status_code)
+r = c.post("/api/entries", data=json.dumps({"entries": many[:21]}), headers=H("u21", "g1"))
+check("21개는 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("u21", "g1"))
+check("21개가 그대로 저장", r.get_json()["count"] == 21, r.get_json()["count"])
+
+print("[5b] 옛 22자리 기록(slot 21) 호환 — 사라지지 않고 마지막 자리로")
+legacy = [entry("l%d" % i, "옛 감사 %d" % i, 30 - i, slot=i) for i in range(20)]
+legacy.append(entry("l20", "옛 감사 20", 5, slot=21))   # 22자리 시절의 마지막 자리
+r = c.post("/api/entries", data=json.dumps({"entries": legacy}), headers=H("uold", "g1"))
+check("옛 22자리 21개 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("uold", "g1"))
+jx = r.get_json()
+check("옛 기록 21개 유지", jx["count"] == 21, jx["count"])
+check("옛 slot 21은 20으로 당겨져 남는다",
+      sorted(e["slot"] for e in jx["entries"]) == list(range(21)),
+      [e["slot"] for e in jx["entries"]])
 
 print("[6] 방 분리·모임 분리")
 c.post("/api/entries", data=json.dumps({"entries": [entry("x1", "다른 모임 감사")]}), headers=H("u2", "g2"))
