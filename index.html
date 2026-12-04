@@ -2348,7 +2348,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
   var KEY_E = 'gt_v8_entries';   /* 옛 저장소 — 한 번만 서버로 옮기고 다시 쓰지 않는다 */
   var KEY_T = 'gt_v8_title';
-  var KEY_MUSIC = 'gt_v10_music';   /* 이번 배포에서 한 번 초기화(기본 켜짐) */
+  var KEY_MUSIC = 'gt_v11_music';   /* 이번 배포에서 한 번 초기화(기본 켜짐) */
   var DEFAULT_TITLE = 'My Gratitude';
 
   /* 내 장식들: { id, slot, orn, createdAt, texts:[{id,text,createdAt}] } */
@@ -2853,15 +2853,13 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     bgmArmed = true;
     var kick = function () {
       bgmArmed = false;
-      d.removeEventListener('pointerdown', kick, true);
-      d.removeEventListener('touchstart', kick, true);
+      d.removeEventListener('touchend', kick, true);
       d.removeEventListener('click', kick, true);
       d.removeEventListener('keydown', kick, true);
       if (musicOffByUser) return;
       startBgm();
     };
-    d.addEventListener('pointerdown', kick, true);
-    d.addEventListener('touchstart', kick, true);
+    d.addEventListener('touchend', kick, true);
     d.addEventListener('click', kick, true);
     d.addEventListener('keydown', kick, true);
   }
@@ -3225,6 +3223,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (opening || !guideOn) return;
     if (!nameValue()) { warnName(); return; }
     captureIntroName();
+    armBgm();
     closeGuide();
     intro.classList.add('open');   // "문을 눌러 들어가요" 안내가 카드와 겹치지 않게
     setTimeout(beginOpen, 420);
