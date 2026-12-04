@@ -804,7 +804,7 @@
     letter-spacing:.01em;color:rgba(226,196,150,.34);word-break:keep-all;}
   /* 인앱 브라우저 안내 띠 — 화면 위에 늘 붙어 있고, 보일 때만 상단 바를 그만큼 내린다 */
   .inapp-bar{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:92;
-    display:flex;align-items:center;gap:8px;
+    max-width:500px;margin:0 auto;display:flex;align-items:center;gap:8px;
     padding:10px 10px 10px 13px;border-radius:12px;border:1px solid rgba(216,184,120,.30);
     background:rgba(18,12,10,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
     box-shadow:0 16px 34px -12px rgba(0,0,0,.8);}
