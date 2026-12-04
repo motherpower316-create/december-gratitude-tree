@@ -92,6 +92,7 @@ check("완주 가드 문구", "21일을 모두 채운 완주자만 인증서를 
 check("showDone·showCert 모두 가드", html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }") == 2,
       html.count("if (!finishUnlocked()) { toast(NOT_FINISHED); return; }"))
 check("미리보기 이름 파라미터", "var PREVIEW_NAME = ''" in html and "myTitle = PREVIEW_NAME || '하준맘'" in html)
+check("둘러보기 링크는 내 ID를 바꾸지 않는다", "var demoView = false" in html and "if (!demoView) localStorage.setItem(WEB_UID_KEY, WEB_UID)" in html)
 
 print("[1f] 인앱 브라우저 안내")
 check("인앱 안내띠 요소", 'id="inappBar"' in html and 'id="inappClose"' in html)

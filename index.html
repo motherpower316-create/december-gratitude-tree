@@ -2699,11 +2699,14 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var mm = /[?&]me=([^&]*)/.exec(location.search || '');
     if (mm) meFromLink = decodeURIComponent(mm[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   } catch (err) {}
+  /* ?demo=1 — 보러만 가는 방. 이 브라우저의 원래 주인은 그대로 둔다. */
+  var demoView = false;
+  try { demoView = /[?&]demo=1/.test(location.search || ''); } catch (err) {}
   try {
     WEB_UID = String(localStorage.getItem(WEB_UID_KEY) || '');
     if (meFromLink) {
       WEB_UID = meFromLink;
-      localStorage.setItem(WEB_UID_KEY, WEB_UID);
+      if (!demoView) localStorage.setItem(WEB_UID_KEY, WEB_UID);
     }
     if (!WEB_UID) {
       WEB_UID = newWebUid();
@@ -2712,8 +2715,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   } catch (err) {
     WEB_UID = meFromLink || newWebUid();
   }
-  /* 주소창의 ?me=는 지운다 — 그대로 공유되면 다른 사람이 내 방을 열게 된다. */
-  if (meFromLink) {
+  /* 주소창의 ?me=는 지운다 — 그대로 공유되면 다른 사람이 내 방을 열게 된다.
+     보러만 가는 ?demo=1 링크는 새로고쳌해도 그 방을 보게 그대로 둔다. */
+  if (meFromLink && !demoView) {
     try {
       var mu = new URL(location.href);
       mu.searchParams.delete('me');
