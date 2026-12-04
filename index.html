@@ -1208,7 +1208,7 @@
   /* ---------- VISIT: 친구 집 — 2안(기본 화면) + 1안(감사 카드 시트) ---------- */
   /* 기본 화면: 트리를 가리지 않고, 트리 아래 안내 한 줄 + 큰 감사 보기 바 */
   .fv-guide{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom));
-    z-index:11;display:none;align-items:center;gap:6px;white-space:nowrap;
+    margin:0;z-index:11;display:none;align-items:center;gap:6px;white-space:nowrap;
     padding:8px 14px;border-radius:999px;
     border:1px solid rgba(235,206,158,.34);
     background:rgba(28,7,12,.62);
@@ -1291,7 +1291,7 @@
   .fv-hint .sp{color:#f4d9a6;font-size:11px;}
   .fv-empty{margin:2px 0 6px;text-align:center;font-size:12px;line-height:1.6;letter-spacing:-.005em;
     color:rgba(240,222,190,.66);}
-  .fv-none{bottom:calc(118px + env(safe-area-inset-bottom));}
+  .fv-none{bottom:calc(40px + env(safe-area-inset-bottom));}
 
   /* ---------- CORRIDOR: 다른 친구들의 감사 — 밤 거실 위 딥 버건디 글래스 ---------- */
   #corridorPanel{background:
