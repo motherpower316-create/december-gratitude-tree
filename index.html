@@ -3576,10 +3576,12 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (santaGift && santaGift.classList.contains('show')) placeGift();
   });
 
-  /* 영상이 끝나면 마지막 장면(봉투를 내미는 산타) 위에 편지받기 버튼만 띄운다.
-     편지는 사용자가 버튼을 눌렀을 때 펼쳐진다. */
+  /* 산타가 화면에 나온 뒤 4초(4000ms) 시점에 봉투 위에 편지받기 버튼을 띄운다.
+     영상 길이가 더 길더라도 4초에 먼저 뜨고, 혹시 타이머 전에 끝나면 ended에서도 띄운다. */
   function onSantaEnd() {
-    if (!doneSeen()) setTimeout(showGift, 320);
+    if (santaGift && !santaGift.classList.contains('show') && !doneSeen()) {
+      setTimeout(showGift, 200);
+    }
   }
   /* 첫 프레임이 실제로 그려진 뒤에야 영상 레이어를 올린다.
      (iOS Safari는 재생이 시작되기 전에 검은 화면·빈 박스를 보여 준다) */
@@ -3590,11 +3592,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     clearTimeout(santaWatchT);
     v.classList.add('play');
     d.body.classList.add('santa-on');
-    /* 'ended' 신호를 놓치는 경우가 있어도 편지받기 버튼은 뜨도록 */
-    var dur = (v.duration && isFinite(v.duration)) ? v.duration : 6;
     santaWatchT = setTimeout(function () {
       if (santaGift && !santaGift.classList.contains('show') && !doneSeen()) showGift();
-    }, dur * 1000 + 2600);
+    }, 4000);
   }
   function playSanta() {
     var v = $('santaLayer');
