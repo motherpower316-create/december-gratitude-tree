@@ -1909,6 +1909,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <span class="visit-sub" id="visitSub"></span>
       </div>
       <button type="button" class="pill" id="visitRecords">감사 기록</button>
+      <button type="button" class="pill pill-accent" id="visitMine">내 트리로</button>
     </div>
 
     <div class="tray" id="tray">
@@ -5356,6 +5357,16 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   $('visitBack').addEventListener('click', leaveRoom);
   $('visitRecords').addEventListener('click', openRecords);
+  /* 친구 트리를 보다가 바로 내 트리로 돌아온다 */
+  $('visitMine').addEventListener('click', function () {
+    viewing = null;
+    closeFriendSheet();
+    paintVisit();
+    closeLetter();
+    closeRecords();
+    closeCorridor();
+    refreshAll();
+  });
 
   /* ---------------- boot ---------------- */
   function applyMe(data) {
