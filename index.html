@@ -243,8 +243,9 @@
   .orn-layer{position:absolute;inset:0;}
   .orn{position:absolute;display:block;padding:0;background:none;border:0;
     transform:translate(-50%,-50%) rotate(var(--tilt,0deg));
-    filter:drop-shadow(var(--shx,0px) 6px 8px rgba(0,0,0,.46))
-      drop-shadow(0 1px 2px rgba(0,0,0,.4))
+    /* 나뭇가지에 걸린 느낌 — 접점은 짧고 진하게, 그 아래로는 부드럽게 풀리는 그림자 */
+    filter:drop-shadow(calc(var(--shx,0px) * .5) 2px 3px rgba(0,0,0,.52))
+      drop-shadow(0 7px 11px rgba(0,0,0,.28))
       brightness(var(--lum,1)) saturate(var(--sat,1));}
   /* 등뒤에서 비치는 트리 전구 빛 — 오너먼트 둘레로 번지는 옅은 빛 */
   .orn::before{content:'';position:absolute;left:50%;top:50%;width:158%;height:158%;
@@ -272,8 +273,8 @@
     -webkit-mask-image:linear-gradient(46deg,#000 0%,rgba(0,0,0,.45) 40%,transparent 72%);
     mask-image:linear-gradient(46deg,#000 0%,rgba(0,0,0,.45) 40%,transparent 72%);}
   .orn .thread{position:absolute;left:50%;bottom:calc(100% - 2px);width:1px;
-    height:calc(var(--unit,700px) * var(--k,.047) * .26);
-    background:linear-gradient(180deg,rgba(226,196,150,.05),rgba(226,196,150,.6));
+    height:calc(var(--unit,700px) * var(--k,.047) * .11);
+    background:linear-gradient(180deg,rgba(226,196,150,0),rgba(226,196,150,.5));
     transform:translateX(-50%);}
   .orn .thread::after{content:'';position:absolute;left:50%;top:-2px;width:3px;height:3px;border-radius:50%;
     transform:translateX(-50%);background:rgba(240,214,168,.9);box-shadow:0 0 5px rgba(255,206,140,.55);}
@@ -1204,6 +1205,94 @@
   .visit-sub{display:block;margin-top:2px;font-size:9px;letter-spacing:.14em;color:rgba(232,204,158,.60);}
   .visit-bar .pill{flex:0 0 auto;}
 
+  /* ---------- VISIT: 친구 집 — 2안(기본 화면) + 1안(감사 카드 시트) ---------- */
+  /* 기본 화면: 트리를 가리지 않고, 트리 아래 안내 한 줄 + 큰 감사 보기 바 */
+  .fv-guide{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom));
+    z-index:11;display:none;align-items:center;gap:6px;white-space:nowrap;
+    padding:8px 14px;border-radius:999px;
+    border:1px solid rgba(235,206,158,.34);
+    background:rgba(28,7,12,.62);
+    -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+    font-family:var(--sans);font-size:11px;letter-spacing:-.002em;color:rgba(250,238,220,.86);
+    box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,238,208,.10);}
+  body.visiting .fv-guide:not([hidden]){display:inline-flex;}
+  .fv-guide .sp{font-size:11px;color:#f4d9a6;}
+  .fv-cta{position:absolute;left:18px;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:12;
+    display:none;align-items:center;justify-content:center;gap:9px;
+    height:62px;border-radius:17px;
+    border:1.5px solid rgba(240,212,158,.78);
+    background:
+      radial-gradient(120% 150% at 50% -20%,rgba(255,226,186,.30) 0%,rgba(255,226,186,0) 58%),
+      linear-gradient(180deg,#8a1c2b 0%,#5c0f1c 52%,#390812 100%);
+    box-shadow:0 16px 34px rgba(12,2,6,.62),0 0 0 1px rgba(90,16,28,.5),
+      inset 0 1px 0 rgba(255,240,212,.30),inset 0 -12px 22px rgba(24,3,8,.42);
+    font-family:var(--sans);font-size:14.6px;font-weight:700;letter-spacing:-.02em;color:#fff6e4;
+    text-shadow:0 1px 6px rgba(0,0,0,.4);
+    transition:opacity .24s ease,transform .24s ease;}
+  body.visiting .fv-cta:not([hidden]){display:flex;}
+  .fv-cta .sp{font-size:14px;color:#ffd9a0;}
+  .fv-cta-txt{display:inline-block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fv-count{display:inline-flex;align-items:center;flex:0 0 auto;height:22px;padding:0 8px;border-radius:999px;
+    background:rgba(255,232,190,.16);border:1px solid rgba(240,212,158,.44);
+    font-size:11px;font-weight:600;letter-spacing:.01em;color:#ffe9c2;}
+  body.fv-sheet-open .fv-cta,body.fv-sheet-open .fv-guide{opacity:0;pointer-events:none;}
+
+  /* 1안: 바를 누르면 아래에서 부드럽게 올라오는 감사 카드 시트 */
+  .fv-sheet{position:absolute;left:0;right:0;bottom:0;z-index:13;display:none;
+    padding:0 16px calc(15px + env(safe-area-inset-bottom));
+    border-radius:26px 26px 0 0;
+    border-top:1px solid rgba(235,206,158,.42);
+    background:
+      radial-gradient(128% 62% at 50% 0%,rgba(255,226,186,.16) 0%,rgba(255,226,186,0) 62%),
+      linear-gradient(180deg,rgba(62,12,22,.92) 0%,rgba(30,7,12,.95) 52%,rgba(18,5,9,.97) 100%);
+    -webkit-backdrop-filter:blur(20px) saturate(1.06);backdrop-filter:blur(20px) saturate(1.06);
+    box-shadow:0 -22px 54px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,238,208,.20);
+    transform:translateY(104%);transition:transform .38s cubic-bezier(.22,.61,.24,1);
+    will-change:transform;}
+  body.visiting .fv-sheet{display:block;}
+  body.visiting .fv-sheet.on{transform:translateY(0);}
+  .fv-grab{display:block;width:100%;padding:10px 0 7px;touch-action:none;cursor:grab;
+    background:none;border:0;}
+  .fv-grab i{display:block;width:34px;height:3px;border-radius:99px;margin:0 auto;
+    background:rgba(238,214,172,.34);}
+  .fv-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px;}
+  .fv-head-txt{min-width:0;}
+  .fv-eye{display:block;font-family:var(--sans);font-size:8.4px;font-weight:500;letter-spacing:.30em;
+    color:rgba(240,222,190,.66);text-transform:uppercase;}
+  .fv-name{margin:4px 0 0;font-family:var(--sans);font-weight:600;font-size:18px;line-height:1.25;
+    letter-spacing:-.015em;color:#fbf2e2;text-shadow:0 2px 12px rgba(0,0,0,.5);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fv-name em{font-style:normal;color:#f2dcab;}
+  .fv-all{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;
+    padding:7px 11px;border-radius:999px;border:1px solid rgba(235,206,158,.62);
+    background:rgba(255,240,214,.07);
+    font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:-.005em;color:#f6e6c3;}
+  .fv-all[hidden]{display:none;}
+  .fv-all svg{width:11px;height:11px;fill:none;stroke:rgba(246,230,195,.9);stroke-width:2.2;}
+  .fv-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;
+    -webkit-overflow-scrolling:touch;}
+  .fv-card{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;
+    padding:10px 12px 11px;
+    border:1px solid rgba(235,206,158,.20);border-radius:13px;
+    background:linear-gradient(180deg,rgba(255,244,228,.075) 0%,rgba(255,244,228,.035) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,240,220,.07);}
+  .fv-card:active{background:rgba(255,244,228,.11);}
+  .fv-orn{flex:0 0 auto;width:20px;height:26px;object-fit:contain;margin-top:1px;
+    filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)) brightness(1.04);}
+  .fv-body{min-width:0;flex:1 1 auto;display:block;}
+  .fv-date{display:block;font-size:9.5px;line-height:1.3;letter-spacing:.06em;
+    color:rgba(232,204,158,.80);font-variant-numeric:tabular-nums;}
+  .fv-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+    margin:4px 0 0;font-size:12.4px;line-height:1.58;letter-spacing:-.004em;
+    color:rgba(248,242,232,.92);word-break:keep-all;}
+  .fv-hint{margin:10px 0 0;text-align:center;font-size:10.5px;line-height:1.5;letter-spacing:.005em;
+    color:rgba(240,214,172,.62);}
+  .fv-hint[hidden],.fv-empty[hidden]{display:none;}
+  .fv-hint .sp{color:#f4d9a6;font-size:11px;}
+  .fv-empty{margin:2px 0 6px;text-align:center;font-size:12px;line-height:1.6;letter-spacing:-.005em;
+    color:rgba(240,222,190,.66);}
+  .fv-none{bottom:calc(118px + env(safe-area-inset-bottom));}
+
   /* ---------- CORRIDOR: 다른 친구들의 감사 — 밤 거실 위 딥 버건디 글래스 ---------- */
   #corridorPanel{background:
       radial-gradient(126% 40% at 50% -6%,rgba(126,24,36,.34) 0%,rgba(126,24,36,.10) 52%,rgba(126,24,36,0) 78%),
@@ -1518,6 +1607,32 @@
         <span class="tray-num" id="trayNum">오늘 감사 0 / 3</span>
       </div>
       <div class="tray-row" id="trayRow"></div>
+    </div>
+
+    <!-- 친구 집 — 2안 기본 화면(안내 + 큰 감사 보기 바) -->
+    <p class="fv-guide" id="fvGuide" hidden><span class="sp">&#10022;</span> 반짝이는 오너먼트를 눌러 감사를 읽어 보세요</p>
+    <p class="fv-guide fv-none" id="fvNone" hidden>아직 작성한 감사가 없어요</p>
+    <button type="button" class="fv-cta" id="fvCta" hidden>
+      <span class="sp">&#10022;</span>
+      <span class="fv-cta-txt"><b id="fvCtaName"></b>님의 감사 글 한눈에 보기</span>
+      <span class="fv-count" id="fvCtaCount">0개</span>
+    </button>
+
+    <!-- 친구 집 — 1안 감사 카드 시트(바를 누르면 올라온다) -->
+    <div class="fv-sheet" id="fvSheet" role="dialog" aria-label="친구의 감사">
+      <button type="button" class="fv-grab" id="fvGrab" aria-label="감사 카드 접기"><i></i></button>
+      <div class="fv-head">
+        <div class="fv-head-txt">
+          <span class="fv-eye">December Gratitude</span>
+          <h2 class="fv-name"><em id="fvName"></em>님의 감사</h2>
+        </div>
+        <button type="button" class="fv-all" id="fvAll" hidden>전체 보기
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="fv-list" id="fvList"></div>
+      <p class="fv-hint" id="fvHint" hidden><span class="sp">&#10022;</span> 반짝이는 오너먼트를 눌러도 볼 수 있어요</p>
+      <p class="fv-empty" id="fvEmpty" hidden>아직 작성한 감사가 없어요</p>
     </div>
   </section>
 </div>
@@ -2584,7 +2699,7 @@
   var ornLayer = $('ornLayer');
 
   function ornScale(depth, scale) {
-    return 0.0602 * (0.80 + 0.32 * depth) * (scale || 1);
+    return 0.0555 * (0.82 + 0.30 * depth) * (scale || 1);
   }
 
   /* 놓인 높이가 낮을수록(아래) 앞쪽 깊이 — 크기·가림에만 쓴다 */
@@ -4080,6 +4195,7 @@
       .then(function (data) {
         var list = (data.entries || []).map(normalizeEntry).filter(Boolean);
         selectType(null);
+        fvSheetOpen = false;
         viewing = {
           userId: String(data.userId || userId),
           title: String(data.title || fallbackTitle || ''),
@@ -4092,13 +4208,145 @@
       .catch(function () { toast('그 방을 열지 못했어요'); });
   }
 
+  /* ---------------- 친구 집: 2안 기본 화면 + 1안 감사 카드 시트 ---------------- */
+  var fvSheetOpen = false;
+
+  function fvTitle() {
+    var t = viewing ? String(viewing.title || '').trim() : '';
+    return t || '친구';
+  }
+
+  function fvDateLabel(x) {
+    var now = new Date();
+    var dd = x.getDate();
+    var md = (x.getMonth() + 1) + '.' + (dd < 10 ? '0' + dd : dd);
+    if (dayKey(x) === dayKey(now)) return md + ' · 오늘';
+    if (dayKey(x) === dayKey(new Date(now.getTime() - 86400000))) return md + ' · 어제';
+    return md;
+  }
+
+  function renderFriendUI() {
+    if (!viewing) return;
+    var nm = fvTitle();
+    var sorted = viewing.entries.slice().sort(function (a, b) { return dt(b).getTime() - dt(a).getTime(); });
+    var empty = sorted.length === 0;
+    $('fvName').textContent = nm;
+    $('fvCtaName').textContent = nm;
+    $('fvCtaCount').textContent = lineCount() + '개';
+    $('fvGuide').hidden = empty;
+    $('fvNone').hidden = !empty;
+    $('fvCta').hidden = empty;
+    $('fvEmpty').hidden = !empty;
+    $('fvHint').hidden = empty;
+    $('fvAll').hidden = empty;
+
+    var box = $('fvList');
+    box.textContent = '';
+    if (!empty) {
+      sorted.slice(0, 3).forEach(function (e) {
+        var card = d.createElement('button');
+        card.type = 'button';
+        card.className = 'fv-card';
+        card.setAttribute('aria-label', '이 감사 자세히 보기');
+        var img = d.createElement('img');
+        img.className = 'fv-orn';
+        img.src = ornOf(e.orn).src;
+        img.alt = '';
+        var box2 = d.createElement('span');
+        box2.className = 'fv-body';
+        var date = d.createElement('span');
+        date.className = 'fv-date';
+        date.textContent = fvDateLabel(dt(e));
+        var tx = d.createElement('span');
+        tx.className = 'fv-text';
+        tx.textContent = e.texts[0] ? e.texts[0].text : '';
+        box2.appendChild(date);
+        box2.appendChild(tx);
+        card.appendChild(img);
+        card.appendChild(box2);
+        card.addEventListener('click', function () { openLetter(e.id); });
+        box.appendChild(card);
+      });
+    }
+    if (fvSheetOpen && !empty) {
+      $('fvSheet').classList.add('on');
+      d.body.classList.add('fv-sheet-open');
+    } else {
+      if (empty) fvSheetOpen = false;
+      $('fvSheet').classList.remove('on');
+      d.body.classList.remove('fv-sheet-open');
+    }
+  }
+
+  function openFriendSheet() {
+    if (!viewing || !viewing.entries.length) return;
+    fvSheetOpen = true;
+    d.body.classList.add('fv-sheet-open');
+    var sheet = $('fvSheet');
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    sheet.classList.remove('on');
+    void sheet.offsetHeight;
+    requestAnimationFrame(function () { if (fvSheetOpen) sheet.classList.add('on'); });
+  }
+
+  function closeFriendSheet() {
+    fvSheetOpen = false;
+    d.body.classList.remove('fv-sheet-open');
+    var sheet = $('fvSheet');
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    sheet.classList.remove('on');
+  }
+
+  /* 핸들을 끌어 내리거나 톡 누르면 다시 2안으로 */
+  (function () {
+    var grab = $('fvGrab'), sheet = $('fvSheet');
+    if (!grab || !sheet) return;
+    var downY = 0, dragY = 0, active = false, moved = false;
+    grab.addEventListener('pointerdown', function (ev) {
+      if (!fvSheetOpen) return;
+      active = true; moved = false; downY = ev.clientY; dragY = 0;
+      sheet.style.transition = 'none';
+      try { grab.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    grab.addEventListener('pointermove', function (ev) {
+      if (!active) return;
+      dragY = Math.max(0, ev.clientY - downY);
+      if (dragY > 5) moved = true;
+      sheet.style.transform = 'translateY(' + dragY.toFixed(1) + 'px)';
+    });
+    function endDrag() {
+      if (!active) return;
+      active = false;
+      sheet.style.transition = '';
+      sheet.style.transform = '';
+      if (!moved || dragY > 58) closeFriendSheet();
+    }
+    grab.addEventListener('pointerup', endDrag);
+    grab.addEventListener('pointercancel', endDrag);
+    grab.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); closeFriendSheet(); }
+    });
+    d.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && fvSheetOpen) closeFriendSheet();
+    });
+  })();
+
+  $('fvCta').addEventListener('click', openFriendSheet);
+  $('fvAll').addEventListener('click', function () { openRecords(); });
+
   function paintVisit() {
     if (viewing) {
       d.body.classList.add('visiting');
       $('visitName').textContent = viewing.title || '이름 없는 방';
-      $('visitSub').textContent = '감사 ' + lineCount() + '개 · 읽기만 해요';
+      $('visitSub').textContent = '감사 오너먼트 ' + ornamentCount() + '개';
+      renderFriendUI();
     } else {
+      fvSheetOpen = false;
       d.body.classList.remove('visiting');
+      d.body.classList.remove('fv-sheet-open');
+      $('fvSheet').classList.remove('on');
       $('visitName').textContent = '';
       $('visitSub').textContent = '';
     }
@@ -4106,6 +4354,7 @@
 
   function leaveRoom() {
     viewing = null;
+    closeFriendSheet();
     paintVisit();
     closeLetter();
     closeRecords();
