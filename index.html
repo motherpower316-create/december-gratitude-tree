@@ -5682,9 +5682,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (!el || !tx) return;
     var n = Number(st && st.total) || 0;
     if (n <= 0) { el.hidden = true; return; }
-    var line = '지금까지 함께 ' + wonTxt(n) + ' 모았어요';
+    var line = '지금까지 함께 <b>' + wonTxt(n) + '</b> 모았어요';
     if (st.finished > 0) line += ' · 완주 ' + st.finished + '명';
-    tx.textContent = line;
+    tx.innerHTML = line;
     el.hidden = false;
   }
   function loadStats() {
