@@ -43,10 +43,10 @@
   /* ================= NIGHT (한국시간 18:00~06:00) ================= */
   /* 같은 사진·영상에 밝기만 밤으로 낮춘다 — 트리 전구·벽난로 불빛·장식(레이어)는 그대로 둔다.
      인트로 문 사진·문 열림 영상·거실 사진에 '같은 필터'를 걸어 문이 열릴 때 밝기가 튀지 않는다 */
-  :root{--night-img:brightness(.45) contrast(1.14) saturate(.82);}
+  :root{--night-img:brightness(.35) contrast(1.16) saturate(.80);}
   .night .door,.night .intro-video,.night .intro-room{filter:var(--night-img);}
-  /* 배경 그림(첫 페인트용)도 같은 밝기로 — 어두운 막 32% ≒ brightness(.68) */
-  .night .intro{background-image:linear-gradient(rgba(8,12,30,.48),rgba(8,12,30,.48)),url(door-snow.jpg);}
+  /* 배경 그림(첫 페인트용)도 같은 밝기로 — 어두운 막 65% ≒ brightness(.35) */
+  .night .intro{background-image:linear-gradient(rgba(8,11,26,.65),rgba(8,11,26,.65)),url(door-snow.jpg);}
 
   /* ================= INTRO ================= */
   /* 인트로 — 어떤 순간에도 검정이 비치지 않도록 배경은 문 안 거실 톤 */
@@ -768,6 +768,25 @@
   .foot{position:relative;z-index:1;display:flex;justify-content:center;margin-top:34px;}
   .music-credit{margin:16px 0 2px;padding:0 10px;font-size:10.5px;line-height:1.6;letter-spacing:.01em;
     color:rgba(226,196,150,.30);text-align:center;word-break:keep-all;}
+  /* 내 감사 복구 링크 — 눈에 띄지 않게, 기록 맨 아래 */
+  .me-link{margin:14px 0 2px;padding:0 4px;text-align:center;}
+  .me-link button{padding:7px 14px;border:1px solid rgba(200,164,102,.26);border-radius:2px;
+    background:none;font-family:inherit;font-size:10.5px;letter-spacing:.10em;
+    color:rgba(240,223,190,.62);}
+  .me-link button:active{background:rgba(226,196,150,.10);}
+  .me-link-note{display:block;margin-top:7px;font-size:9.5px;line-height:1.65;
+    letter-spacing:.01em;color:rgba(226,196,150,.34);word-break:keep-all;}
+  /* 인앱 브라우저 안내 띠 */
+  .inapp-bar{position:absolute;left:10px;right:10px;bottom:12px;z-index:95;display:flex;align-items:center;gap:8px;
+    padding:10px 10px 10px 13px;border-radius:12px;border:1px solid rgba(216,184,120,.30);
+    background:rgba(18,12,10,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 16px 34px -12px rgba(0,0,0,.8);}
+  .inapp-bar[hidden]{display:none;}
+  .inapp-txt{flex:1;font-size:10.5px;line-height:1.6;letter-spacing:.01em;color:rgba(246,236,216,.86);word-break:keep-all;}
+  .inapp-txt b{color:#f0dfbe;font-weight:600;}
+  .inapp-copy{flex:0 0 auto;padding:7px 11px;border:1px solid rgba(200,164,102,.42);border-radius:8px;
+    font-family:inherit;font-size:10.5px;letter-spacing:.06em;color:#f0dfbe;background:rgba(226,196,150,.14);}
+  .inapp-close{flex:0 0 auto;width:24px;height:24px;font-size:16px;line-height:1;color:rgba(246,236,216,.55);}
   .foot::before{content:'';position:absolute;left:16%;right:16%;top:-18px;height:1px;
     background:linear-gradient(90deg,rgba(216,184,120,0),rgba(216,184,120,.18),rgba(216,184,120,0));}
   .foot button{position:relative;display:inline-flex;align-items:center;justify-content:center;
@@ -1576,23 +1595,26 @@
     background:rgba(255,240,220,.05);-webkit-tap-highlight-color:transparent;}
   .invite-new:active{background:rgba(255,240,220,.13);}
 
-  /* ---------- 친구 초대 모달 — 딥 버건디 글래스 ---------- */
-  .invite-modal{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;
-    padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 18px);
+  /* ---------- 친구 초대 바텀시트 — 아래에서 올라오는 딥 버건디 글래스 ---------- */
+  .invite-modal{position:fixed;inset:0;z-index:96;display:flex;align-items:flex-end;justify-content:center;
+    padding:0 0 env(safe-area-inset-bottom);
     opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility .3s;}
   .invite-modal.open{opacity:1;visibility:visible;pointer-events:auto;}
-  .invite-modal-bg{position:absolute;inset:0;background:rgba(4,3,6,.64);
+  .invite-modal-bg{position:absolute;inset:0;background:rgba(4,3,6,.60);
     -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);}
-  .invite-modal-card{position:relative;width:min(100%,382px);max-height:100%;overflow-y:auto;
+  .invite-modal-card{position:relative;width:100%;max-width:480px;max-height:100%;overflow-y:auto;
     -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    padding:27px 22px 22px;text-align:center;border-radius:22px;
-    border:1px solid rgba(235,206,158,.44);
+    padding:14px 20px calc(18px + env(safe-area-inset-bottom));text-align:center;
+    border-radius:24px 24px 0 0;
+    border:1px solid rgba(235,206,158,.40);border-bottom:0;
     background:
-      radial-gradient(132% 58% at 50% -8%,rgba(255,226,186,.18) 0%,rgba(255,226,186,0) 62%),
-      linear-gradient(180deg,rgba(84,15,26,.97) 0%,rgba(42,9,16,.98) 100%);
-    box-shadow:0 30px 70px rgba(0,0,0,.66),inset 0 1px 0 rgba(255,238,208,.18);
-    transform:translateY(12px) scale(.975);transition:transform .36s cubic-bezier(.22,.7,.3,1);}
+      radial-gradient(120% 44% at 50% 0%,rgba(255,226,186,.16) 0%,rgba(255,226,186,0) 64%),
+      linear-gradient(180deg,rgba(78,14,25,.985) 0%,rgba(38,8,14,.99) 100%);
+    box-shadow:0 -18px 60px rgba(0,0,0,.66),inset 0 1px 0 rgba(255,238,208,.18);
+    transform:translateY(101%);transition:transform .42s cubic-bezier(.22,.72,.24,1);}
   .invite-modal.open .invite-modal-card{transform:none;}
+  .invite-handle{display:block;width:38px;height:4px;margin:2px auto 12px;border-radius:99px;
+    background:rgba(246,232,208,.28);}
   .invite-x{position:absolute;right:12px;top:11px;width:30px;height:30px;border-radius:50%;
     font-size:19px;line-height:1;color:rgba(246,232,208,.62);
     border:1px solid rgba(235,206,158,.20);background:rgba(255,240,220,.04);}
@@ -1608,23 +1630,22 @@
     border:1px solid rgba(235,206,158,.18);background:rgba(255,240,220,.05);}
   .invite-link{display:block;font-family:var(--sans);font-size:10.6px;line-height:1.5;letter-spacing:.01em;
     color:rgba(240,226,202,.58);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .invite-share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
-    margin:15px 0 0;padding:15px 18px 16px;border-radius:999px;
-    border:1px solid rgba(248,216,162,.92);color:#FFF8EA;
-    background:linear-gradient(180deg,#8A1A2A 0%,#5E0F1B 58%,#430810 100%);
-    box-shadow:0 0 0 1px rgba(255,228,178,.24),0 0 16px rgba(240,198,124,.45),
-      0 0 30px rgba(196,58,66,.30),inset 0 1px 0 rgba(255,242,212,.34);
-    font-family:var(--sans);font-size:15.4px;font-weight:600;letter-spacing:-.02em;
+  .invite-share{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    margin:14px 0 0;padding:15px 18px 16px;border-radius:14px;
+    border:0;color:#2B1A0B;
+    background:#FEE500;
+    box-shadow:0 10px 26px -12px rgba(254,229,0,.55),inset 0 -1px 0 rgba(0,0,0,.10);
+    font-family:var(--sans);font-size:15.4px;font-weight:700;letter-spacing:-.02em;
     transition:transform .16s ease,filter .18s ease;}
-  .invite-share svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:#FCE7C0;
-    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
-  .invite-share:active{transform:translateY(1px);filter:brightness(1.04);}
+  .invite-share svg{width:19px;height:19px;flex:0 0 auto;fill:#2B1A0B;stroke:none;}
+  .invite-share:active{transform:translateY(1px);filter:brightness(.97);}
   .invite-share-note{margin:8px 0 0;font-size:10.8px;line-height:1.55;letter-spacing:.005em;
     color:rgba(240,222,192,.56);word-break:keep-all;}
-  .invite-copy2{display:inline-block;margin:14px 0 0;padding:6px 2px;
-    font-family:var(--sans);font-size:11.6px;letter-spacing:.01em;color:rgba(246,232,208,.72);
-    border-bottom:1px solid rgba(235,206,158,.32);}
-  .invite-copy2:active{color:#FFF3DC;border-bottom-color:rgba(248,216,162,.8);}
+  .invite-copy2{display:block;width:100%;margin:9px 0 0;padding:13px 2px;
+    border:1px solid rgba(235,206,158,.34);border-radius:14px;
+    font-family:var(--sans);font-size:13.6px;font-weight:600;letter-spacing:-.01em;
+    color:#F6E8CE;background:rgba(255,240,220,.05);}
+  .invite-copy2:active{color:#FFF3DC;background:rgba(255,240,220,.10);}
   @media (max-height:700px){
     .invite-modal-card{padding:22px 18px 18px;}
     .invite-lead{margin-top:11px;padding:10px 11px;font-size:11.8px;}
@@ -1693,6 +1714,13 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       </span>
       <span class="kr" id="introOpenHint">문을 눌러 들어가요<span class="dot"></span></span>
     </div>
+  </div>
+
+  <!-- 카카오톡·인스타 등 인앱 브라우저 안내 -->
+  <div class="inapp-bar" id="inappBar" hidden>
+    <span class="inapp-txt">카카오톡·인스타 안에서는 감사가 저장되지 않을 수 있어요. 오른쪽 위 <b>⋯</b> → <b>다른 브라우저로 열기</b>로 열어 주세요.</span>
+    <button type="button" class="inapp-copy" id="inappCopy">링크 복사</button>
+    <button type="button" class="inapp-close" id="inappClose" aria-label="안내 닫기">&times;</button>
   </div>
 
   <!-- 문 열기 전 안내 카드 -->
@@ -1881,6 +1909,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <div class="foot">
       <button type="button" id="replayBtn">문 다시 열기</button>
     </div>
+    <p class="me-link">
+      <button type="button" id="meLinkBtn">내 감사 복구 링크 복사</button>
+      <span class="me-link-note">브라우저를 지우거나 다른 기기에서 열 때 이 링크로 내 트리를 다시 불러와요.</span>
+    </p>
     <p class="music-credit">완성 사운드 “We Wish You a Merry Christmas” · Kevin MacLeod (incompetech.com) · CC BY 3.0 · Wikimedia Commons</p>
   </div>
 </section>
@@ -1916,17 +1948,18 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 <div class="invite-modal" id="inviteModal" role="dialog" aria-modal="true" aria-labelledby="inviteTitle" aria-hidden="true">
   <div class="invite-modal-bg" id="inviteBg"></div>
   <div class="invite-modal-card">
+    <span class="invite-handle" aria-hidden="true"></span>
     <button type="button" class="invite-x" id="inviteClose" aria-label="친구 초대 닫기">&times;</button>
     <span class="invite-kicker">Invite Friends</span>
     <h3 class="invite-title" id="inviteTitle">친구와 함께<br>감사 트리를 채워요</h3>
     <p class="invite-lead" id="inviteLead">초대 링크로 들어온 친구들끼리만 서로의 감사를 볼 수 있어요.</p>
     <div class="invite-linkrow"><span class="invite-link" id="inviteLinkText"></span></div>
     <button type="button" class="invite-share" id="inviteShare">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.4V3.6"/><path d="M7.7 7.9L12 3.6l4.3 4.3"/><path d="M5.3 13.3v6.4h13.4v-6.4"/></svg>
-      <span id="inviteShareLabel">공유하기</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c-5.1 0-9.2 3.3-9.2 7.4 0 2.3 1.3 4.4 3.3 5.7l-.8 3c-.1.4.3.7.6.5l3.5-2.1c.8.2 1.7.3 2.6.3 5.1 0 9.2-3.3 9.2-7.4S17.1 3.2 12 3.2z"/></svg>
+      <span id="inviteShareLabel">카카오톡으로 보내기</span>
     </button>
-    <p class="invite-share-note">카카오톡·메시지 등 원하는 앱으로 바로 보낼 수 있어요</p>
-    <button type="button" class="invite-copy2" id="inviteCopyModal">링크만 복사하기</button>
+    <p class="invite-share-note">공유 창이 안 열리면 링크를 복사해 카카오톡 채팅방에 붙여넣어 주세요</p>
+    <button type="button" class="invite-copy2" id="inviteCopyModal">초대 링크 복사하기</button>
   </div>
 </div>
 
@@ -2187,28 +2220,28 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
      따라 고르게 흩뿌린 좌표 — 이웃끼리 겹치지 않으면서 트리가 꽉 차 보이게 잡았다.
      d는 깊이(0=뒤, 1=앞). 뒤쪽은 작고 조금 어둡게 그려 깊이감만 준다. */
   var SLOTS = [
-    { x: 50.5, y: 28.2, d: 0.44 },
-    { x: 45.5, y: 31.8, d: 0.36 },
-    { x: 53.4, y: 32.6, d: 0.72 },
-    { x: 58.3, y: 33.8, d: 0.40 },
-    { x: 42.5, y: 37.4, d: 0.80 },
-    { x: 50.7, y: 37.0, d: 0.74 },
-    { x: 60.9, y: 38.2, d: 0.60 },
-    { x: 40.6, y: 42.2, d: 0.88 },
-    { x: 46.8, y: 41.8, d: 0.30 },
-    { x: 57.0, y: 41.0, d: 0.44 },
-    { x: 63.8, y: 42.2, d: 0.86 },
-    { x: 43.2, y: 46.6, d: 0.36 },
-    { x: 51.6, y: 45.4, d: 0.90 },
-    { x: 57.0, y: 47.0, d: 0.62 },
-    { x: 39.2, y: 48.8, d: 0.82 },
-    { x: 62.1, y: 49.4, d: 0.78 },
-    { x: 48.9, y: 50.4, d: 0.42 },
-    { x: 38.9, y: 53.2, d: 0.70 },
-    { x: 43.9, y: 52.6, d: 0.90 },
-    { x: 56.6, y: 52.8, d: 0.32 },
-    { x: 49.2, y: 54.8, d: 0.86 },
-    { x: 62.6, y: 54.8, d: 0.80 }
+    { x: 50.7, y: 20.4, d: 0.72 },
+    { x: 45.3, y: 24.9, d: 0.40 },
+    { x: 57.5, y: 27.2, d: 0.86 },
+    { x: 43.3, y: 30.3, d: 0.55 },
+    { x: 50.1, y: 34.9, d: 0.30 },
+    { x: 60.0, y: 34.9, d: 0.78 },
+    { x: 40.7, y: 37.1, d: 0.62 },
+    { x: 52.1, y: 41.6, d: 0.90 },
+    { x: 63.2, y: 42.1, d: 0.44 },
+    { x: 38.2, y: 43.9, d: 0.70 },
+    { x: 53.6, y: 46.1, d: 0.36 },
+    { x: 60.7, y: 48.4, d: 0.82 },
+    { x: 39.5, y: 48.4, d: 0.52 },
+    { x: 46.6, y: 49.8, d: 0.66 },
+    { x: 35.7, y: 52.4, d: 0.88 },
+    { x: 55.1, y: 52.4, d: 0.42 },
+    { x: 62.5, y: 55.1, d: 0.74 },
+    { x: 40.8, y: 57.4, d: 0.58 },
+    { x: 50.7, y: 57.4, d: 0.80 },
+    { x: 33.2, y: 61.0, d: 0.34 },
+    { x: 58.4, y: 61.0, d: 0.76 },
+    { x: 68.8, y: 61.0, d: 0.64 }
   ];
 
   /* 바닥(러그)에 놓이는 선물 상자 — y는 상자 바닥이 놓이는 자리 */
@@ -2376,6 +2409,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     try {
       var u = new URL(location.href);
       u.searchParams.set('group', GROUP_ID);
+      /* 미리보기·복구 파라미터는 친구에게 보내는 링크에서 뺀다 */
+      u.searchParams.delete('preview');
+      u.searchParams.delete('me');
       u.hash = '';
       return u.toString();
     } catch (err) {
@@ -2407,14 +2443,44 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     });
   }
   var WEB_UID = '';
+  /* 복구 링크(?me=내ID)로 들어오면 이 브라우저의 주인을 그 ID로 바꾼다. */
+  var meFromLink = '';
+  try {
+    var mm = /[?&]me=([^&]*)/.exec(location.search || '');
+    if (mm) meFromLink = decodeURIComponent(mm[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  } catch (err) {}
   try {
     WEB_UID = String(localStorage.getItem(WEB_UID_KEY) || '');
+    if (meFromLink) {
+      WEB_UID = meFromLink;
+      localStorage.setItem(WEB_UID_KEY, WEB_UID);
+    }
     if (!WEB_UID) {
       WEB_UID = newWebUid();
       localStorage.setItem(WEB_UID_KEY, WEB_UID);
     }
   } catch (err) {
-    WEB_UID = newWebUid();
+    WEB_UID = meFromLink || newWebUid();
+  }
+  /* 주소창의 ?me=는 지운다 — 그대로 공유되면 다른 사람이 내 방을 열게 된다. */
+  if (meFromLink) {
+    try {
+      var mu = new URL(location.href);
+      mu.searchParams.delete('me');
+      history.replaceState(null, '', mu.toString());
+    } catch (err) {}
+  }
+  /* 내 방으로 들어오는 복구 링크 */
+  function myRoomUrl() {
+    try {
+      var u = new URL(location.href);
+      u.hash = '';
+      u.searchParams.set('group', GROUP_ID);
+      u.searchParams.set('me', WEB_UID);
+      return u.toString();
+    } catch (err) {
+      return location.origin + location.pathname + '?group=' + encodeURIComponent(GROUP_ID) + '&me=' + WEB_UID;
+    }
   }
   function apiHeaders(extra) {
     var h = { 'X-Web-User': WEB_UID, 'X-Group-Id': GROUP_ID };
@@ -2454,9 +2520,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       headers: apiHeaders({ 'Content-Type': 'application/json' }),
       body: body
     }).then(function (r) {
+      if (r.status === 409) {
+        return r.json().then(function (conf) {
+          return { __conflict: true, body: conf || {} };
+        });
+      }
       if (!r.ok) throw new Error('http ' + r.status);
       return r.json();
     }).then(function (res) {
+      if (res && res.__conflict) { onConflict(res.body); return; }
       serverKnown = true;
       forceSave = false;
       try { localStorage.removeItem(KEY_E); localStorage.removeItem(KEY_T); } catch (err) {}
@@ -2492,6 +2564,21 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       if (!serverKnown) { syncFirst(); return; }
       pushMine(1);
     }, 200);
+  }
+
+  /* 서버가 "오늘은 이미 장식이 있다"고 거절하면(409), 서버 기록을 그대로 받아와 맞춘다. */
+  function onConflict(body) {
+    forceSave = false;
+    var server = (body && body.entries || []).map(normalizeEntry).filter(Boolean);
+    if (server.length) {
+      entries = server;
+      refreshAll();
+      toast('오늘 감사는 이미 달았어요. 서버에 있던 기록으로 맞췄어요');
+    } else if (body && body.error === 'limit') {
+      toast('22일이 모두 찼어요');
+    } else {
+      toast('오늘 감사는 이미 달았어요');
+    }
   }
 
   function syncFirst() {
@@ -3055,6 +3142,55 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       else warnName();
     });
   }
+
+  /* 내 감사 복구 링크 복사 */
+  (function meLink() {
+    var btn = $('meLinkBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var url = myRoomUrl();
+      var done = function () { toast('복구 링크를 복사했어요. 다른 기기에서 열면 내 트리가 나와요'); };
+      function fallback() {
+        var ta = d.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        d.body.appendChild(ta); ta.select();
+        try { d.execCommand('copy'); done(); } catch (e) { toast('링크를 복사하지 못했어요'); }
+        d.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(fallback);
+      } else fallback();
+    });
+  })();
+
+  /* 카카오톡·인스타 같은 인앱 브라우저 — 저장이 풀릴 수 있어 브라우저로 열도록 안내 */
+  (function inappNotice() {
+    var bar = $('inappBar');
+    if (!bar) return;
+    var ua = navigator.userAgent || '';
+    var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|Twitter/i.test(ua);
+    var seen = false;
+    try { seen = localStorage.getItem('gt_inapp_off') === '1'; } catch (e) {}
+    if (!inApp || seen) return;
+    bar.hidden = false;
+    $('inappClose').addEventListener('click', function () {
+      bar.hidden = true;
+      try { localStorage.setItem('gt_inapp_off', '1'); } catch (e) {}
+    });
+    $('inappCopy').addEventListener('click', function () {
+      var url = myRoomUrl();
+      function fallback() {
+        var ta = d.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        d.body.appendChild(ta); ta.select();
+        try { d.execCommand('copy'); toast('링크를 복사했어요'); } catch (e) {}
+        d.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했어요'); }).catch(fallback);
+      } else fallback();
+    });
+  })();
 
   $('replayBtn').addEventListener('click', function () {
     closeRecords();
@@ -4699,7 +4835,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (lead) lead.textContent = first
       ? '친구를 초대하면, 초대 링크로 들어온 친구들끼리만 서로의 감사를 볼 수 있어요.'
       : '초대 링크로 들어온 친구들끼리만 서로의 감사를 볼 수 있어요.';
-    if (label) label.textContent = first ? '친구에게 공유하기' : '공유하기';
+    if (label) label.textContent = '카카오톡으로 보내기';
     var linkText = $('inviteLinkText');
     if (linkText) linkText.textContent = inviteUrl();
     modal.classList.add('open');
@@ -4718,10 +4854,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var payload = { title: '12월의 감사 트리', text: shareMessage(), url: url };
     function copied() {
       copyText(url, function (ok) {
-        if (ok) toast('링크를 복사했어요. 카카오톡에 붙여넣어 보내 주세요.');
+        if (ok) toast('초대 링크를 복사했어요! 카카오톡 채팅방에 붙여넣어 보내 보세요');
         else { try { window.prompt('아래 링크를 길게 눌러 복사해 주세요', url); } catch (e) {} }
       });
     }
+    /* 공유 시트가 있는 기기에서만 OS 공유 — 웹에서는 링크 복사 + 안내 */
     if (navigator.share) {
       try {
         navigator.share(payload).then(function () { closeInvite(); }, function (err) {

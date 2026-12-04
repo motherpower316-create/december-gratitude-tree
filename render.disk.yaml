@@ -1,0 +1,23 @@
+services:
+  # 유료 플랜(Starter 이상)으로 바꾼 뒤 이 파일을 render.yaml 로 바꿔 두면
+  # 감사 데이터가 영구 디스크(/var/data)에 남는다. 무료 플랜에서는 디스크를 붙일 수 없어
+  # 그대로 배포하면 실패하므로, 결제를 마친 뒤에만 쓴다.
+  - type: web
+    name: december-gratitude-tree
+    runtime: python
+    plan: starter
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: DATA_DIR
+        value: /var/data
+      # /admin/export 백업 주소의 열쇠 — 자기만 아는 긴 값으로 바꿔 넣는다.
+      - key: ADMIN_TOKEN
+        sync: false
+    disk:
+      name: gratitude-data
+      mountPath: /var/data
+      sizeGB: 1

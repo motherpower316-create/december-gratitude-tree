@@ -50,6 +50,12 @@ MAX_TITLE = 24
 SLOT_TOTAL = 22
 MAX_ROOMS = 50
 
+# 하루 1개(한 날짜에 장식 하나) 서버 강제. 앱을 고쳐도 이 선은 넘지 않는다.
+ONE_A_DAY = True
+
+# /admin/export 백업 열쇠. 배포할 때 꼭 자기 값으로 바꾼다(Render 환경변수 ADMIN_TOKEN).
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN", "")
+
 
 # ---------------------------------------------------------------- storage
 def _path():
@@ -411,6 +417,14 @@ def _clean_entries(raw, now):
     return items
 
 
+def _kst_day(ms):
+    """저장 시각(ms) → 한국 날짜(YYYY-MM-DD). 하루 1개 판정에 쓴다."""
+    try:
+        return datetime.fromtimestamp(int(ms) / 1000.0, KST).date().isoformat()
+    except Exception:
+        return ""
+
+
 def _entry_json(row_id, slot, orn, created, lines, x=None, y=None, depth=None):
     return {
         "id": row_id,
@@ -523,6 +537,30 @@ def me():
     return jsonify(**out)
 
 
+def _entries_of(con, uid, g):
+    """한 방의 장식·감사를 앱이 쓰는 모양 그대로 읽는다."""
+    orn_rows = con.execute(
+        "SELECT orn_id, slot, orn, created_at, x, y, depth FROM ornaments"
+        " WHERE user_id = ? AND group_id = ? ORDER BY pos",
+        (uid, g),
+    ).fetchall()
+    line_rows = con.execute(
+        "SELECT orn_id, line_id, text, created_at, q FROM lines"
+        " WHERE user_id = ? AND group_id = ? ORDER BY orn_id, pos",
+        (uid, g),
+    ).fetchall()
+    by_orn = {}
+    for orn_id, line_id, text, created, q in line_rows:
+        by_orn.setdefault(orn_id, []).append((line_id, text, created, q or ""))
+    out = []
+    for orn_id, slot, orn, created, ox, oy, od in orn_rows:
+        lines = by_orn.get(orn_id) or []
+        if not lines:
+            continue
+        out.append(_entry_json(orn_id, slot, orn, created, lines, ox, oy, od))
+    return out
+
+
 @app.post("/api/entries")
 def save_entries():
     uid = _user()
@@ -536,6 +574,32 @@ def save_entries():
     now = int(time.time() * 1000)
     title = _str(body.get("title"), MAX_TITLE)
     items = _clean_entries(body.get("entries"), now)
+
+    # ---- 하루 1개 서버 강제 ------------------------------------------
+    # 앱 화면을 고치거나 다른 기기에서 동시에 써도, 한 날짜에 장식 두 개는 안 된다.
+    # (같은 장식을 다시 저장하는 것 = id가 같은 것은 통과)
+    if ONE_A_DAY and items:
+        con = _db()
+        try:
+            if len(items) > SLOT_TOTAL_DAYS:
+                return jsonify(ok=False, error="limit", day="",
+                               entries=_entries_of(con, uid, g)), 409
+            used = {}
+            for oid, created in con.execute(
+                "SELECT orn_id, created_at FROM ornaments"
+                " WHERE user_id = ? AND group_id = ?",
+                (uid, g),
+            ).fetchall():
+                d = _kst_day(created)
+                if d and d not in used:
+                    used[d] = oid
+            for it in items:
+                d = _kst_day(it["createdAt"])
+                if d and d in used and used[d] != it["id"]:
+                    return jsonify(ok=False, error="already_today", day=d,
+                                   entries=_entries_of(con, uid, g)), 409
+        finally:
+            con.close()
 
     con = _db()
     try:
@@ -675,6 +739,64 @@ def room(user_id):
         ornaments=len(entries),
         entries=entries,
     )
+
+
+@app.get("/admin/export")
+def admin_export():
+    """전체 백업 — 모임·방·장식·감사를 JSON 한 파일로 내려받는다.
+
+    무료 호스팅은 디스크가 없어 다시 배포하면 데이터가 사라질 수 있으므로,
+    배포 뒤에 가끔 이 주소로 백업을 받아 두면 된다.
+    `?token=`(또는 X-Admin-Token 헤더)이 ADMIN_TOKEN과 같아야 한다.
+    """
+    token = (request.args.get("token") or request.headers.get("X-Admin-Token") or "")
+    if not ADMIN_TOKEN or token != ADMIN_TOKEN:
+        return jsonify(ok=False, error="forbidden"), 403
+    con = _db()
+    try:
+        groups = [
+            {"key": r[0], "startDate": r[1]}
+            for r in con.execute("SELECT group_key, start_date FROM groups ORDER BY group_key")
+        ]
+        rooms = [
+            {"userId": r[0], "groupId": r[1], "title": r[2], "updatedAt": r[3]}
+            for r in con.execute(
+                "SELECT user_id, group_id, title, updated_at FROM rooms"
+                " ORDER BY group_id, user_id"
+            )
+        ]
+        ornaments = [
+            {"userId": r[0], "groupId": r[1], "id": r[2], "pos": r[3], "slot": r[4],
+             "orn": r[5], "x": r[6], "y": r[7], "depth": r[8], "createdAt": r[9]}
+            for r in con.execute(
+                "SELECT user_id, group_id, orn_id, pos, slot, orn, x, y, depth, created_at"
+                " FROM ornaments ORDER BY group_id, user_id, pos"
+            )
+        ]
+        lines = [
+            {"userId": r[0], "groupId": r[1], "ornId": r[2], "pos": r[3],
+             "id": r[4], "text": r[5], "q": r[6], "createdAt": r[7]}
+            for r in con.execute(
+                "SELECT user_id, group_id, orn_id, pos, line_id, text, q, created_at"
+                " FROM lines ORDER BY group_id, user_id, orn_id, pos"
+            )
+        ]
+    finally:
+        con.close()
+    payload = {
+        "ok": True,
+        "exportedAt": datetime.now(KST).isoformat(timespec="seconds"),
+        "groups": groups,
+        "rooms": rooms,
+        "ornaments": ornaments,
+        "lines": lines,
+    }
+    resp = jsonify(payload)
+    stamp = datetime.now(KST).strftime("%Y%m%d-%H%M")
+    resp.headers["Content-Disposition"] = (
+        'attachment; filename="gratitude-backup-%s.json"' % stamp
+    )
+    return resp
 
 
 if __name__ == "__main__":

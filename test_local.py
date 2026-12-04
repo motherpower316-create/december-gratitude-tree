@@ -1,0 +1,115 @@
+# -*- coding: utf-8 -*-
+"""감사 트리 로컬 점검 — 서버 안전장치(하루 1개 409 · 방 분리 · 백업 · 자산)를 한 번에 확인.
+
+    cd work/gt-web-edit && python3 test_local.py
+
+임시 폴더에만 쓰고, 실제 gratitude.sqlite3 는 건드리지 않는다.
+"""
+import json
+import os
+import shutil
+import tempfile
+import time
+
+TMP = tempfile.mkdtemp(prefix="gt-test-")
+os.environ["DATA_DIR"] = TMP
+os.environ["ADMIN_TOKEN"] = "test-token-123"
+
+import app as gt  # noqa: E402
+
+gt.app.config.update(TESTING=True)
+c = gt.app.test_client()
+
+ok = 0
+fail = 0
+
+
+def check(name, cond, extra=""):
+    global ok, fail
+    if cond:
+        ok += 1
+        print("  ok   %s" % name)
+    else:
+        fail += 1
+        print("  FAIL %s %s" % (name, extra))
+
+
+def H(uid, g=""):
+    return {"X-Web-User": uid, "X-Group-Id": g, "Content-Type": "application/json"}
+
+
+DAY = 86400000
+
+
+def entry(oid, text, days_ago=0, slot=0):
+    t = int(time.time() * 1000) - days_ago * DAY
+    return {"id": oid, "slot": slot, "orn": "04", "x": 50.0, "y": 40.0, "d": 0.5,
+            "createdAt": t, "texts": [{"id": oid + "-l", "text": text, "createdAt": t}]}
+
+
+print("[1] 페이지·자산")
+r = c.get("/")
+check("index 200", r.status_code == 200 and "감사" in r.get_data(as_text=True), r.status_code)
+check("room 이미지 200", c.get("/room-snow.jpg").status_code == 200)
+check("app.py 는 안 열린다", c.get("/app.py").status_code == 404)
+
+print("[2] 저장·불러오기")
+r = c.post("/api/entries", data=json.dumps({"title": "미안이", "entries": [entry("a1", "첫 감사")]}), headers=H("u1", "g1"))
+check("첫 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("u1", "g1"))
+d = r.get_json()
+check("내 방에 감사 1개", d["count"] == 1 and d["title"] == "미안이", d)
+check("1일차가 잡힌다", bool(d["startDate"]), d["startDate"])
+
+print("[3] 하루 1개 서버 강제")
+r = c.post("/api/entries", data=json.dumps({"entries": [entry("a1", "첫 감사"), entry("a2", "같은 날 두 번째")]}), headers=H("u1", "g1"))
+check("같은 날 두 번째 → 409", r.status_code == 409, r.status_code)
+check("409 이유가 already_today", (r.get_json() or {}).get("error") == "already_today", r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("u1", "g1"))
+check("서버 기록은 1개 그대로", r.get_json()["count"] == 1, r.get_json()["count"])
+
+r = c.post("/api/entries", data=json.dumps({"entries": [entry("a1", "첫 감사")]}), headers=H("u1", "g1"))
+check("같은 장식 다시 저장은 통과", r.status_code == 200, r.status_code)
+
+print("[4] 다음 날은 된다")
+r = c.post("/api/entries", data=json.dumps({"entries": [entry("a1", "첫 감사"), entry("a2", "어제 감사", 1)]}), headers=H("u1", "g1"))
+check("오늘+어제 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("u1", "g1"))
+check("감사 2개", r.get_json()["count"] == 2, r.get_json()["count"])
+
+print("[5] 22일 상한")
+many = [entry("b%d" % i, "감사 %d" % i, 30 - i) for i in range(23)]
+r = c.post("/api/entries", data=json.dumps({"entries": many}), headers=H("u22", "g1"))
+check("23개 → 409 limit", r.status_code == 409 and r.get_json()["error"] == "limit", r.status_code)
+r = c.post("/api/entries", data=json.dumps({"entries": many[:22]}), headers=H("u22", "g1"))
+check("22개는 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+
+print("[6] 방 분리·모임 분리")
+c.post("/api/entries", data=json.dumps({"entries": [entry("x1", "다른 모임 감사")]}), headers=H("u2", "g2"))
+r = c.get("/api/rooms", headers=H("u1", "g1"))
+rooms = r.get_json()
+check("g1에는 g1 사람만", all(x["userId"] != "u2" for x in rooms) and any(x["userId"] == "u1" for x in rooms), rooms)
+r = c.get("/api/room/u2", headers=H("u1", "g1"))
+check("남의 모임 방은 404", r.status_code == 404, r.status_code)
+r = c.get("/api/room/u1", headers=H("u1", "g1"))
+check("내 방 isMine", r.get_json().get("isMine") is True, r.get_json().get("isMine"))
+r = c.get("/api/me", headers=H("guest", ""))
+check("다른 사람은 내 감사를 못 본다", r.get_json()["count"] == 0, r.get_json()["count"])
+
+print("[7] 백업(/admin/export)")
+check("열쇠 없으면 403", c.get("/admin/export").status_code == 403)
+check("틀린 열쇠 403", c.get("/admin/export?token=nope").status_code == 403)
+r = c.get("/admin/export?token=test-token-123")
+j = r.get_json()
+check("백업 200", r.status_code == 200, r.status_code)
+check("백업에 감사 줄이 들어 있다", j and len(j["lines"]) >= 3, len(j.get("lines") or []))
+check("첨부 파일 이름", "attachment" in (r.headers.get("Content-Disposition") or ""), r.headers.get("Content-Disposition"))
+check("헤더 토큰도 통한다", c.get("/admin/export", headers={"X-Admin-Token": "test-token-123"}).status_code == 200)
+
+print("[8] ?me= 복구는 프런트가 처리 — 서버는 X-Web-User 만 본다")
+r = c.get("/api/me", headers=H("u1", "g1"))
+check("복구한 id 그대로 내 방", r.get_json()["count"] == 2, r.get_json()["count"])
+
+print("\n%d 통과 / %d 실패" % (ok, fail))
+shutil.rmtree(TMP, ignore_errors=True)
+raise SystemExit(1 if fail else 0)
