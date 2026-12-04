@@ -9,6 +9,7 @@ Flask + 표준 라이브러리(sqlite3)만 쓴다. 이 앱은 곧 공유되므�
 
 import os
 import sqlite3
+import threading
 import time
 from datetime import date, datetime, timedelta, timezone
 
@@ -78,6 +79,13 @@ SLOT_TOTAL_DAYS = 21
 def _db():
     con = sqlite3.connect(_path(), timeout=8)
     con.execute("PRAGMA busy_timeout = 8000")
+    # 여러 워커·스레드가 같은 파일을 동시에 읽어도 쓰기가 읽기를 막지 않게 WAL 로 둔다.
+    # (저널 모드는 파일에 남으므로 첫 연결에서 한 번 잡히면 계속 유지된다)
+    try:
+        con.execute("PRAGMA journal_mode = WAL")
+        con.execute("PRAGMA synchronous = NORMAL")
+    except Exception:
+        pass
     _schema(con)
     return con
 
@@ -655,6 +663,10 @@ def save_entries():
     finally:
         con.close()
 
+    # 새 감사가 들어왔으니 통계 캐시는 지금 비운다(다음 호출이 바로 새 숫자를 센다).
+    if items:
+        _stats_invalidate()
+
     return jsonify(
         ok=True,
         ornaments=len(items),
@@ -672,6 +684,19 @@ def _earned(n):
 # 기부금에 넣는 최소 적립액 — 상무님 기준("최소 500원 이상만 기부금에 포함").
 MIN_DONATION = 500
 
+# /api/stats 결과는 5초 동안 메모리에 둔다 — 수천 명이 동시에 새로고침해도
+# DB 전체를 5초에 한 번만 읽는다. 새 감사가 저장되면 바로 비운다.
+STATS_TTL_MS = 5000
+_stats_cache = {"at": 0, "data": None}
+_stats_lock = threading.Lock()
+
+
+def _stats_invalidate():
+    """감사가 새로 저장됐을 때 통계 캐시를 비운다."""
+    with _stats_lock:
+        _stats_cache["at"] = 0
+        _stats_cache["data"] = None
+
 
 @app.get("/api/stats")
 def stats():
@@ -680,7 +705,14 @@ def stats():
     감사 본문·사용자 이름은 절대 내보내지 않고 합계와 인원수만 돌려준다.
     적립 규칙은 화면과 같다: 하루 100원, 5·10·15·20일 +100원, 21일 완주 +200원.
     total은 적립액이 500원 이상인 참여자만 더한다(5일째 600원부터 포함).
+    결과는 5초 캐시 — 같은 5초 안의 수천 번 호출은 DB 를 다시 읽지 않는다.
     """
+    now = int(time.time() * 1000)
+    with _stats_lock:
+        hit = _stats_cache["data"]
+        if hit is not None and now - _stats_cache["at"] < STATS_TTL_MS:
+            return jsonify(**hit)
+
     con = _db()
     try:
         # 방 = (사람, 모임). 감사 줄이 매달린 장식이 하나 이상 있는 방만 참여자로 센다.
@@ -711,7 +743,11 @@ def stats():
         if e >= MIN_DONATION:
             total += e
 
-    return jsonify(total=total, people=people, finished=finished, tenPlus=ten_plus)
+    data = {"total": total, "people": people, "finished": finished, "tenPlus": ten_plus}
+    with _stats_lock:
+        _stats_cache["data"] = data
+        _stats_cache["at"] = int(time.time() * 1000)
+    return jsonify(**data)
 
 
 @app.get("/api/rooms")

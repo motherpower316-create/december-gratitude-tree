@@ -129,6 +129,10 @@ check("마무리 화면 인스타 링크", 'id="endedInsta"' in html and INSTA i
 check("완주 편지 인스타 링크", 'id="doneInsta"' in html and "개발자 인스타그램 구경가기" in html
       and html.count(INSTA) >= 2, html.count(INSTA))
 check("편지 링크도 편지 버튼 모양", "a.lt-btn{text-decoration:none;" in html)
+check("기부 전달·인증 안내 문구", "기부 전달 및 인증은 하준맘 인스타그램에서 확인하세요." in html
+      and html.count("기부 전달 및 인증은 하준맘 인스타그램에서 확인하세요.") == 2,
+      html.count("기부 전달 및 인증은 하준맘 인스타그램에서 확인하세요."))
+check("안내 문구가 두 화면 링크 위에", 'class="lt-insta-note"' in html and 'class="ended-insta-note"' in html)
 
 print("[1h] 12월 26일 이후 — 감사 여정 마감 잠금")
 check("마감 판정 함수", "function isCampaignEnded" in html and "kstTodayUTC() >= s + SLOT_TOTAL * 86400000" in html)
@@ -337,6 +341,44 @@ check("참여자 8명으로 늘어난다", st.get("people") == 8, st)
 check("완주·10일 이상은 그대로", st.get("finished") == 3 and st.get("tenPlus") == 3, st)
 check("5일 600원은 더하고 4일 400원은 뺀다 → 8,700원", st.get("total") == 8700, st)
 check("감사 본문은 응답에 없다", "감사" not in json.dumps(st, ensure_ascii=False), st)
+
+print("[12] 대량 접속 대비 — WAL·통계 5초 캐시")
+con = gt._db()
+try:
+    mode = con.execute("PRAGMA journal_mode").fetchone()[0]
+finally:
+    con.close()
+check("SQLite WAL 켜짐", str(mode).lower() == "wal", mode)
+check("통계 캐시 TTL 5초", gt.STATS_TTL_MS == 5000, gt.STATS_TTL_MS)
+
+gt._stats_invalidate()
+first = stats_of()
+at1 = gt._stats_cache["at"]
+same = stats_of()
+check("5초 안에는 DB를 다시 읽지 않는다", same == first and gt._stats_cache["at"] == at1, (same, first))
+
+# API를 거치지 않은 직접 쓰기 → 캐시는 그대로(옛 값)
+con = gt._db()
+now_ms = int(time.time() * 1000)
+con.execute("INSERT OR REPLACE INTO rooms (user_id, group_id, title, updated_at) VALUES ('ucache','gcache','',?)", (now_ms,))
+con.execute("INSERT OR REPLACE INTO ornaments (user_id, group_id, orn_id, pos, slot, orn, x, y, depth, created_at)"
+            " VALUES ('ucache','gcache','oc1',0,0,'04',50,40,0.5,?)", (now_ms,))
+con.execute("INSERT OR REPLACE INTO lines (user_id, group_id, orn_id, pos, line_id, text, q, created_at)"
+            " VALUES ('ucache','gcache','oc1',0,'l1','캐시 확인용 감사','',?)", (now_ms,))
+con.commit()
+con.close()
+check("캐시가 살아 있는 동안은 옛 숫자", stats_of() == first, stats_of())
+
+# TTL이 지나면 다시 센다
+gt._stats_cache["at"] = 0
+fresh = stats_of()
+check("TTL 5초가 지나면 새 숫자", fresh.get("people") == first.get("people") + 1, (fresh, first))
+
+# 앱이 감사를 저장하면 캐시를 바로 비운다
+r = c.post("/api/entries", data=json.dumps({"entries": [entry("cache2", "캐시 무효화 감사")]}), headers=H("ucache2", "gcache"))
+check("새 감사 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+check("저장 직후 캐시를 비운다", gt._stats_cache["data"] is None, gt._stats_cache)
+check("저장한 참여자가 바로 반영", stats_of().get("people") == fresh.get("people") + 1, stats_of())
 
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)

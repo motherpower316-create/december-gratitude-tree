@@ -1270,6 +1270,9 @@
   .lt-btn svg{flex:0 0 auto;width:calc(14.4 * var(--u));height:calc(14.4 * var(--u));color:#8E1B29;}
   a.lt-btn{text-decoration:none;box-sizing:border-box;}
   .lt-btn:active{filter:brightness(.985);transform:translateY(1px);}
+  .lt-insta-note{margin:calc(8 * var(--u)) 2px 0;text-align:center;
+    font-family:var(--sans);font-size:calc(9.8 * var(--u));line-height:1.5;letter-spacing:-.002em;
+    color:rgba(96,68,44,.78);word-break:keep-all;}
   .lt-close{display:block;margin:calc(9 * var(--u)) auto 0;padding:calc(4 * var(--u)) calc(12 * var(--u));
     background:none;border:0;cursor:pointer;
     font-family:var(--sans);font-size:calc(10.4 * var(--u));font-weight:400;color:#6B5340;}
@@ -1426,6 +1429,8 @@
   .ended-btn:active{transform:translateY(1px);filter:brightness(.985);}
   .ended-btn.quiet{background:none;border-color:rgba(235,206,158,.20);
     font-weight:400;font-size:12.4px;color:rgba(240,222,192,.70);}
+  .ended-insta-note{margin:2px 2px 0;text-align:center;font-family:var(--sans);font-size:10.4px;
+    line-height:1.5;letter-spacing:.004em;color:rgba(240,222,190,.68);word-break:keep-all;}
   body.ended-open .hud-top,body.ended-open .tray{opacity:0 !important;pointer-events:none;}
 
   body.done-open .hud-top,body.done-open .tray{opacity:0 !important;pointer-events:none;}
@@ -2339,6 +2344,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.1" cy="6.9" r="1.15" fill="currentColor" stroke="none"/></svg>
               <span>개발자 인스타그램 구경가기</span>
             </a>
+            <p class="lt-insta-note">기부 전달 및 인증은 하준맘 인스타그램에서 확인하세요.</p>
           </div>
           <button type="button" class="lt-close" id="doneClose">닫기</button>
         </div>
@@ -2409,6 +2415,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <p class="ended-sum" id="endedSum">미안이 친구들 <b>0</b>명이 함께했습니다</p>
     <div class="ended-acts">
       <button type="button" class="ended-btn primary" id="endedRecords">내 감사 돌아보기</button>
+      <p class="ended-insta-note">기부 전달 및 인증은 하준맘 인스타그램에서 확인하세요.</p>
       <a class="ended-btn" id="endedInsta"
          href="https://www.instagram.com/hajunmom_daily" target="_blank" rel="noopener noreferrer">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.1" cy="6.9" r="1.15" fill="currentColor" stroke="none"/></svg>
