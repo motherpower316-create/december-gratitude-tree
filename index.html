@@ -40,18 +40,29 @@
   button{font-family:inherit;font-weight:inherit;border:0;background:none;color:inherit;padding:0;cursor:pointer;}
   img{display:block;}
 
+  /* ================= NIGHT (한국시간 18:00~06:00) ================= */
+  /* 같은 사진·영상에 밝기만 밤으로 낮춘다 — 트리 전구·벽난로 불빛·오너먼트(레이어)는 그대로 둔다.
+     인트로 문 사진·문 열림 영상·거실 사진에 '같은 필터'를 걸어 문이 열릴 때 밝기가 튀지 않는다 */
+  :root{--night-img:brightness(.68) contrast(1.08) saturate(.86);}
+  .night .door,.night .intro-video,.night .intro-room{filter:var(--night-img);}
+  /* 배경 그림(첫 페인트용)도 같은 밝기로 — 어두운 막 32% ≒ brightness(.68) */
+  .night .intro{background-image:linear-gradient(rgba(10,15,34,.32),rgba(10,15,34,.32)),url(door-snow.jpg);}
+
   /* ================= INTRO ================= */
   /* 인트로 — 어떤 순간에도 검정이 비치지 않도록 배경은 문 안 거실 톤 */
-  .intro{position:fixed;inset:0;z-index:90;background:#4a3423;opacity:1;transition:opacity .62s ease;}
+  /* 배경에도 닫힌 문 그림을 깔아 둔다 — 스크립트가 화면 크기를 잡기 전 첫 페인트부터
+     문이 보이고, 그 뒤 <img class="door"> 가 같은 자리에 그대로 겹친다 */
+  .intro{position:fixed;inset:0;z-index:90;background:#4a3423 url(door-snow.jpg) center/cover no-repeat;opacity:1;transition:opacity .62s ease;}
   .intro.gone{opacity:0;pointer-events:none;}
   /* 문 뒤에는 이미 거실이 '페이지와 똑같은 크기·위치'로 깔려 있다 → 페이드 순간에도 틈이 없다 */
-  .intro-fill{position:absolute;overflow:hidden;background:#4a3423;}
-  .intro-room{width:100%;height:100%;object-fit:cover;}
-  .intro-scene{position:absolute;overflow:hidden;}
+  .intro-fill{position:absolute;inset:0;overflow:hidden;background:#4a3423;}
+  .intro-room{width:100%;height:100%;object-fit:cover;transition:filter .9s ease;}
+  /* inset:0 — 스크립트가 크기를 잡기 전에도 문 그림이 화면을 꽉 채운다(첫 페인트 깜빡임 방지) */
+  .intro-scene{position:absolute;inset:0;overflow:hidden;}
   .door-stage{position:absolute;inset:0;perspective:1500px;perspective-origin:46% 50%;}
   .door{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
     transform-origin:left center;transform:rotateY(0deg);backface-visibility:hidden;
-    will-change:transform;}
+    will-change:transform;transition:filter .9s ease;}
   /* 영상이 못 뜰 때만 CSS로 문이 열린다 */
   .intro.swing .door{animation:doorSwing 1.15s cubic-bezier(.38,.02,.22,1) forwards;}
   @keyframes doorSwing{
@@ -68,11 +79,12 @@
     -webkit-mask-image:radial-gradient(150% 118% at 50% 52%,#000 34%,transparent 100%);
     mask-image:radial-gradient(150% 118% at 50% 52%,#000 34%,transparent 100%);}
   .intro-sill.on{opacity:1;}
-  /* 문 열림 영상 — 문 이미지 위에 겹쳐 재생, 끝나면 거실 사진으로 넘어간다 */
+  /* 문 열림 영상 — 문 이미지 위에 겹쳐 재생, 끝나면 거실 사진으로 넘어간다.
+     문 사진은 영상 아래에 그대로 남겨 둔다. 영상이 아직 반투명이거나(iOS 첫 프레임 지연)
+     한 프레임 못 그려도 뒤에서 '닫힌 문'이 받쳐 주므로 거실이 비쳐 번쩍이지 않는다. */
   .intro-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-    opacity:0;transition:opacity .22s linear;will-change:opacity;}
+    opacity:0;transition:opacity .18s linear,filter .9s ease;will-change:opacity;}
   .intro.video-on .intro-video{opacity:1;}
-  .intro.video-on .door{visibility:hidden;}
   .intro-hint{
     position:absolute;left:0;right:0;top:60%;transform:translateY(-50%);
     padding:0 30px;text-align:center;color:rgba(255,246,232,.88);
@@ -92,7 +104,9 @@
   .room{position:relative;width:100%;height:100vh;height:100svh;height:100dvh;overflow:hidden;background:#2a1d16;}
   .scene{position:absolute;overflow:visible;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;}
   .scene img{-webkit-user-drag:none;user-drag:none;}
-  .scene-img{width:100%;height:100%;object-fit:cover;}
+  .scene-img{width:100%;height:100%;object-fit:cover;
+    filter:brightness(var(--scene-b,1)) saturate(var(--scene-s,1));transition:filter .9s ease;}
+  .night .scene-img{filter:brightness(var(--scene-b,1)) saturate(var(--scene-s,1)) var(--night-img);}
 
   .layer{position:absolute;inset:0;pointer-events:none;}
 
@@ -305,7 +319,9 @@
 
   /* 앞쪽 가지 가림 레이어 */
   .front-branch{position:absolute;pointer-events:none;z-index:4;opacity:.26;
-    left:25.5%;top:13.5%;width:54%;height:55%;}
+    left:25.5%;top:13.5%;width:54%;height:55%;
+    filter:brightness(var(--scene-b,1)) saturate(var(--scene-s,1));transition:filter .9s ease;}
+  .night .front-branch{filter:brightness(var(--scene-b,1)) saturate(var(--scene-s,1)) var(--night-img);}
 
   /* 자유 배치 — 고정 점선 칸 없이 트리 어디든 놓을 수 있다 */
 
@@ -908,29 +924,36 @@
   @keyframes fadeNudge{0%,100%{transform:translateX(-50%) translateY(0) rotate(45deg);}
     50%{transform:translateX(-50%) translateY(calc(2.6 * var(--u))) rotate(45deg);}}
   .lt-card.at-end .lt-fade{opacity:0;}
-  .lt-inner{position:absolute;left:0;right:0;top:calc(96 * var(--u));bottom:0;z-index:3;
+  .lt-inner{position:absolute;left:0;right:0;top:calc(86 * var(--u));bottom:0;z-index:3;
     overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    padding:calc(66 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u));}
+    padding:calc(50 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u));}
 
-  .lt-lead{margin:0 0 calc(12 * var(--u));font-family:var(--sans);
+  .lt-lead{margin:0 0 calc(10 * var(--u));font-family:var(--sans);
     font-size:calc(18.4 * var(--u));line-height:1.3;font-weight:700;
     letter-spacing:-.022em;color:#3A2117;}
   .lt-lead::after{content:'';display:block;width:calc(34 * var(--u));height:1px;
     margin-top:calc(9 * var(--u));
     background:linear-gradient(90deg,rgba(178,140,86,.75),rgba(178,140,86,.10));}
   .lt-body{margin:0;}
-  .lt-body p{margin:0 0 calc(8 * var(--u));font-family:var(--sans);
+  .lt-body p{margin:0 0 calc(5 * var(--u));font-family:var(--sans);
     font-size:calc(12.9 * var(--u));line-height:1.72;font-weight:400;
     letter-spacing:-.006em;color:#4A3225;word-break:keep-all;}
   .lt-body p:last-child{margin-bottom:0;}
-  .lt-body p.lt-sign{margin:calc(15 * var(--u)) 0 calc(6 * var(--u));
+  .lt-body p.lt-sign{margin:calc(10 * var(--u)) 0 calc(5 * var(--u));
     font-family:'Nanum Pen',var(--sans);font-size:calc(22 * var(--u));line-height:1.24;
     font-weight:400;letter-spacing:.005em;color:#A4212E;}
   .lt-body p.lt-by{font-size:calc(10.8 * var(--u));line-height:1.6;font-weight:400;
     letter-spacing:.005em;color:#6C5340;}
+  /* 서명 아래 한 줄 — 쿠폰으로 이어지는 다짐 문구 */
+  .lt-body p.lt-note{margin:calc(13 * var(--u)) 0 calc(2 * var(--u));text-align:center;
+    font-family:var(--sans);font-size:calc(11.6 * var(--u));line-height:1.5;font-weight:500;
+    letter-spacing:.02em;color:#96652C;word-break:keep-all;}
+  .lt-body p.lt-note::before{content:'';display:block;width:calc(46 * var(--u));height:1px;
+    margin:0 auto calc(9 * var(--u));
+    background:linear-gradient(90deg,rgba(178,140,86,0),rgba(178,140,86,.78),rgba(178,140,86,0));}
 
   /* 벨벳 20% OFF 티켓 — 짙은 버건디 벨벳 + 샴페인 골드 레터링 + 위에서 내려온 새틴 리본 */
-  .lt-tk-wrap{position:relative;margin:calc(98 * var(--u)) 0 0;}
+  .lt-tk-wrap{position:relative;margin:calc(12 * var(--u)) 0 0;}
   .lt-ticket{display:block;position:relative;margin:0;
     padding:calc(20 * var(--u)) calc(15 * var(--u)) calc(16 * var(--u));
     border-radius:calc(4.6 * var(--u));
@@ -982,18 +1005,6 @@
   .tk-sub{margin:calc(9 * var(--u)) 0 0;text-align:center;font-family:var(--sans);
     font-size:calc(11.2 * var(--u));font-weight:400;letter-spacing:calc(0.04 * var(--u));
     color:rgba(250,239,219,.94);}
-  /* 위에서 내려와 티켓 위에서 매듭지는 새틴 리본 */
-  .tk-ribbon{position:absolute;z-index:1;left:50%;top:calc(-104 * var(--u));
-    width:calc(13 * var(--u));height:calc(48 * var(--u));transform:translateX(-50%);
-    background:linear-gradient(90deg,#390810 0%,#6C1320 22%,#932B38 48%,#6A1220 74%,#36070F 100%);
-    box-shadow:inset calc(1.4 * var(--u)) 0 0 rgba(255,196,180,.10),
-      inset calc(-1.6 * var(--u)) 0 calc(2 * var(--u)) rgba(0,0,0,.45);
-    -webkit-mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.35) 22%,rgba(0,0,0,.85) 54%,#000 78%,#000 100%);
-    mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.35) 22%,rgba(0,0,0,.85) 54%,#000 78%,#000 100%);}
-  .tk-bow{position:absolute;z-index:3;left:50%;top:calc(-66 * var(--u));
-    width:calc(66 * var(--u));height:auto;transform:translateX(-50%);pointer-events:none;
-    filter:drop-shadow(0 calc(4 * var(--u)) calc(7 * var(--u)) rgba(40,4,10,.42));}
-
   .lt-hint{margin:calc(9 * var(--u)) 0 0;text-align:center;font-family:var(--sans);
     font-size:calc(9.6 * var(--u));line-height:1.4;letter-spacing:.005em;
     color:rgba(104,80,58,.66);}
@@ -1009,6 +1020,13 @@
   .lt-links i{font-style:normal;font-size:calc(9 * var(--u));line-height:1;color:rgba(152,114,72,.42);}
 
   body.done-open .hud-top,body.done-open .tray{opacity:0 !important;pointer-events:none;}
+
+  /* ?preview=... 로 들어왔을 때만 보이는 작은 표시 */
+  .preview-tag{position:fixed;left:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:140;
+    padding:5px 11px;border-radius:999px;pointer-events:none;
+    background:rgba(12,10,8,.62);border:1px solid rgba(230,200,150,.30);
+    color:rgba(246,235,215,.88);font-family:var(--sans);font-size:10.5px;letter-spacing:.04em;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}
   @media (prefers-reduced-motion:reduce){
     .done-env,.done.open.show-letter .done-env,.env-flap,
     .done-letter,.done.open.show-letter .done-letter{transition-duration:.01ms !important;transition-delay:0ms !important;}
@@ -1465,6 +1483,16 @@
     .sheet-card{max-width:520px;margin:0 auto;}
   }
 </style>
+<script>
+/* 한국시간(UTC+9) 18:00~06:00 이면 첫 페인트부터 밤 모드 — 낮 화면이 번쩍하고 바뀌지 않게
+   ?preview=night / ?preview=day 로 들어오면 시각과 상관없이 그 모드로 보여 준다 */
+(function(){try{
+var q=(location.search.match(/[?&]preview=([a-zA-Z]+)/)||[])[1]||'';
+if(q==='night'){document.documentElement.classList.add('night');}
+else if(q==='day'){document.documentElement.classList.remove('night');}
+else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.documentElement.classList.add('night');}
+}catch(e){}})();
+</script>
 </head>
 <body class="locked">
 
@@ -1685,7 +1713,6 @@
   <div class="panel-head">
     <div class="panel-title">
       <h2>다른 친구들의 감사</h2>
-      <p class="panel-sub">같은 초대 링크로 들어온 친구들의 감사만 보여요.</p>
     </div>
     <div class="panel-head-right">
       <button type="button" class="panel-close" id="corridorClose" aria-label="다른 친구들의 감사 닫기">&times;</button>
@@ -1792,6 +1819,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="preview-tag" id="previewTag" hidden></div>
 
 <!-- ================= SANTA LAYER (santa.mp4가 생기면 여기서 재생된다) ================= -->
 <button type="button" class="santa-gift" id="santaGift" aria-label="편지받기">
@@ -1831,10 +1859,9 @@
             <p>우리 내년에는 더 많이 웃고 더 행복합시다!</p>
             <p class="lt-sign">메뤼 크리스마스~~🎄</p>
             <p class="lt-by">개발자 하준맘 미안이 드림</p>
+            <p class="lt-note">22일 감사를 365일 습관으로 이어가요</p>
           </div>
           <div class="lt-tk-wrap">
-            <span class="tk-ribbon" aria-hidden="true"></span>
-            <img class="tk-bow" src="letter-bow-velvet.png" alt="" aria-hidden="true">
             <a class="lt-ticket" href="https://rebuyforyou.com/exec/front/newcoupon/IssueDownload?coupon_no=6086939235900000241&amp;opener_url=https%3A%2F%2Frebuyforyou.com%2Fproduct%2Fdetail.html%3Fproduct_no%3D1795" target="_blank" rel="noopener noreferrer">
               <p class="tk-label">감사트리 완주 선물</p>
               <p class="tk-off">
@@ -1868,6 +1895,15 @@
 
   var SLOT_TOTAL = 22;
   var LINES_MAX = 3;
+
+  /* ---------------- 미리보기 (?preview=final | night | day) ----------------
+     주소에 붙였을 때만 동작한다. 서버·저장소는 절대 건드리지 않고 이 화면 메모리에서만 만든다.
+     일반 사용자에게는 보이지 않는다(버튼·공유 링크 없음). */
+  var PREVIEW = '';
+  try {
+    var pvMatch = location.search.match(/[?&]preview=([a-zA-Z]+)/);
+    if (pvMatch) PREVIEW = String(pvMatch[1]).toLowerCase();
+  } catch (e) {}
 
   /* 매일 하나씩 바뀌는 감사 TIP 22가지. 2026-12-04(한국 시각)가 0번이다. */
   var TIP_LIST = [
@@ -2248,6 +2284,7 @@
   }
   var pushTimer = null;
   function saveEntries() {
+    if (PREVIEW) return;          /* 미리보기는 어떤 것도 저장하지 않는다 */
     if (viewing) return;
     if (pushTimer) clearTimeout(pushTimer);
     pushTimer = setTimeout(function () { pushTimer = null; pushMine(1); }, 200);
@@ -2442,6 +2479,20 @@
   }
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', function () { setTimeout(layout, 260); });
+
+  /* ---------------- 밤 모드: 한국시간 18:00~06:00 ----------------
+     기기 시간대와 상관없이 KST 기준. 켜 둔 채 18시·6시를 넘기면 1분마다 확인해 바꾼다. */
+  function kstHour() { return new Date(Date.now() + 9 * 3600 * 1000).getUTCHours(); }
+  function isNightKST() { var h = kstHour(); return h >= 18 || h < 6; }
+  function syncNight() {
+    var forced = PREVIEW === 'night' ? true : (PREVIEW === 'day' ? false : null);
+    var on = forced === null ? isNightKST() : forced;
+    var el = d.documentElement;
+    if (el.classList.contains('night') !== on) el.classList.toggle('night', on);
+  }
+  syncNight();
+  setInterval(syncNight, 60000);
+  d.addEventListener('visibilitychange', function () { if (!d.hidden) syncNight(); });
 
   /* ---------------- intro: 이름 먼저, 그다음 문 ---------------- */
   var intro = $('intro');
@@ -2937,9 +2988,13 @@
     var n = ornamentCount();
     var p = Math.min(1, n / SLOT_TOTAL);
     var img = $('sceneImg');
-    var f = 'brightness(' + (0.96 + 0.08 * p).toFixed(3) + ') saturate(' + (0.97 + 0.07 * p).toFixed(3) + ')';
-    img.style.filter = f;
-    $('frontBranch').style.filter = f;
+    var b = (0.96 + 0.08 * p).toFixed(3);
+    var s = (0.97 + 0.07 * p).toFixed(3);
+    /* 밝기·채도는 CSS 변수로 넘긴다 — 밤 모드 필터가 뒤에 덧붙는다 */
+    $('scene').style.setProperty('--scene-b', b);
+    $('scene').style.setProperty('--scene-s', s);
+    img.style.removeProperty('filter');
+    $('frontBranch').style.removeProperty('filter');
 
     /* 불은 처음부터 살아 있고, 오너먼트가 늘수록 조금 더 밝아진다 */
     $('fireGlow').style.opacity = (0.72 + 0.28 * Math.min(1, n / 12)).toFixed(3);
@@ -3074,6 +3129,7 @@
   /* ---------------- 완성: 봉투가 열리고 편지가 나온다 ---------------- */
   var KEY_DONE = 'gt_v8_done';
   function doneSeen() {
+    if (PREVIEW === 'final') return false;   /* 미리보기는 늘 완주 연출을 보여 준다 */
     try { return localStorage.getItem(KEY_DONE) === '22'; } catch (e) { return false; }
   }
   function showDone() {
@@ -3112,7 +3168,7 @@
     el.classList.remove('show-letter');
     el.setAttribute('aria-hidden', 'true');
     d.body.classList.remove('done-open');
-    try { localStorage.setItem(KEY_DONE, '22'); } catch (e) {}
+    if (!PREVIEW) { try { localStorage.setItem(KEY_DONE, '22'); } catch (e) {} }
   }
   $('doneBtn').addEventListener('click', function () { hideDone(); openRecords(); });
   $('doneClose').addEventListener('click', hideDone);
@@ -4454,7 +4510,59 @@
     else if (pendingTitle) saveEntries();
   }
 
+  /* ---------------- 미리보기: 22개를 채운 상태 만들기 ---------------- */
+  var PV_SPOTS = [[44, 26.5], [56, 34.0], [44.5, 44.0], [50, 30.0], [40, 38.0], [60, 40.0],
+    [48, 47.0], [52, 60.0], [46, 56.0], [58, 52.0], [43, 50.0], [57, 58.0], [50, 22.0],
+    [62, 44.0], [38, 44.0]];
+  var PV_TEXTS = ['가족이 건강해서 감사해요', '오늘도 무사히 하루를 보냈어요', '따뜻한 집에서 잘 지냈어요'];
+  function previewFill() {
+    var out = [], now = Date.now(), i, k;
+    for (i = 0; i < SLOT_TOTAL; i++) {
+      var sp = PV_SPOTS[i % PV_SPOTS.length];
+      var c = now - (SLOT_TOTAL - i) * 86400000;
+      var texts = [];
+      for (k = 0; k < PV_TEXTS.length; k++) {
+        texts.push({ id: 'pvt' + i + '_' + k, text: PV_TEXTS[k], createdAt: c + k * 1000 });
+      }
+      out.push({
+        id: 'pv' + i, slot: i, x: sp[0], y: sp[1], d: depthFor(sp[1]),
+        orn: PICK_IDS[i % PICK_IDS.length], createdAt: c, texts: texts
+      });
+    }
+    return out;
+  }
+  /* 미리보기 표시 + 완주 연출 시작 (저장은 하지 않는다) */
+  function startPreview() {
+    var tag = $('previewTag');
+    if (tag) {
+      tag.hidden = false;
+      tag.textContent = PREVIEW === 'final' ? '미리보기 · 완주 화면'
+        : (PREVIEW === 'night' ? '미리보기 · 밤' : '미리보기 · 낮');
+    }
+    if (PREVIEW !== 'final') return;
+    intro.classList.add('gone');
+    intro.style.display = 'none';
+    d.documentElement.classList.remove('locked');
+    d.body.classList.remove('locked');
+    d.body.classList.add('entered');
+    layout();
+    refreshAll();
+    revealGifts(true);
+    prepareSanta();
+    setTimeout(clearChime, 500);
+    setTimeout(finale, 1100);
+  }
+
   function boot() {
+    /* 완주 미리보기: 서버를 부르지 않고 이 화면 메모리에만 22개를 채운다 */
+    if (PREVIEW === 'final') {
+      serverKnown = false;
+      myTitle = '하준맘';
+      paintTitle(myTitle);
+      entries = previewFill();
+      refreshAll();
+      return;
+    }
     /* 피클 앱이 window.initialData를 넣어 주면 그대로 쓰고, 일반 웹 브라우저에서는 /api/me를 불러 시작한다. */
     if (window.initialData && typeof window.initialData === 'object') {
       applyMe(window.initialData);
@@ -4476,6 +4584,7 @@
   }
 
   function migrateLocal() {
+    if (PREVIEW) return;
     if (myRole && myRole !== 'owner') return;
     var raw = null, t = '';
     try {
@@ -4554,6 +4663,7 @@
   paintMusic();
   paintTitle('');
   boot();
+  if (PREVIEW) startPreview();
   if (groupJumped) {
     setTimeout(function () { toast('초대 링크로 새 모임에 들어왔어요. 이 모임 친구들의 트리가 보여요.'); }, 1400);
   }
