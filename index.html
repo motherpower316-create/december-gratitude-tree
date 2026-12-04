@@ -2111,7 +2111,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   </span>
   <span class="earn-txt">
     <b class="earn-main" id="earnMain">100원이 적립되었습니다</b>
-    <i class="earn-sub" id="earnSub">지금까지 1,200원 · 아픈 아이들에게 후원돼요</i>
+    <i class="earn-sub" id="earnSub">지금까지 1,200원 · 다 채우면 한 번에 후원돼요</i>
     <i class="earn-tip" id="earnTip" hidden></i>
     <i class="earn-cheer" id="earnCheer" hidden></i>
   </span>
@@ -5648,25 +5648,25 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   /* 보너스 날에만 붙는 한 줄 — 칭찬 없이, 후원이 이어진다는 사실만 */
   function cheerLine(days) {
-    if (days >= 21) return '완주했어요. 아이들에게 후원이 전달돼요.';
-    if (days % 5 === 0) return '여기서 멈추지 마세요. 아이들에게 후원이 됩니다.';
+    if (days >= 21) return '완주했어요. 모인 금액이 한 번에 후원돼요.';
+    if (days % 5 === 0) return '다 채워야 한 번에 후원돼요. 여기서 멈추지 마세요.';
     return '';
   }
   function announceEarn(days) {
     var e = earnOf(days);
     if (e.days >= SLOT_TOTAL) {
       earnToast(SLOT_TOTAL + '일 완주! ' + wonTxt(EARN_FINISH) + ' 보너스',
-        '총 ' + wonTxt(e.total) + ' · 아픈 아이들에게 후원돼요', 3400, false);
+        '총 ' + wonTxt(e.total) + '이 아픈 아이들에게 한 번에 후원돼요', 3400, false);
       return;
     }
     var isMile = e.days >= EARN_STEP && e.days % EARN_STEP === 0;
     /* 보너스 날에는 100원이 먼저 쌓인 금액 → 그다음 보너스까지 더한 금액 순서로 보여 준다 */
     var base = isMile ? (e.total - EARN_BONUS) : e.total;
     earnToast(wonTxt(EARN_PER) + '이 적립되었습니다',
-      '지금까지 ' + wonTxt(base) + '이 아픈 아이들에게 전달돼요', 2400);
+      '지금까지 ' + wonTxt(base) + ' · 다 채우면 한 번에 후원돼요', 2400);
     if (isMile) {
       earnToast(e.days + '일 채웠어요! 보너스 ' + wonTxt(EARN_BONUS),
-        '지금까지 ' + wonTxt(e.total) + '이 아픈 아이들에게 전달돼요', 2600, true, '', cheerLine(e.days));
+        '지금까지 ' + wonTxt(e.total) + ' · 다 채우면 한 번에 후원돼요', 2600, true, '', cheerLine(e.days));
     }
   }
 
