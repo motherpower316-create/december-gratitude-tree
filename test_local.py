@@ -92,10 +92,15 @@ check("초대 창 공유 버튼 연결", "$('inviteShare').addEventListener('cli
       and "$('inviteWebShare').addEventListener('click', shareCleanTree)" in html)
 check("복사 안내 문구", "내 감사는 보이지 않는 새 트리 주소가 복사됐어요" in html)
 
-print("[1d] 감사 15자 제한")
-check("15자 규칙 상수", "MIN_CHARS = 15" in html)
-check("실시간 글자 수", "공백 제외 ' + n + ' / ' + MIN_CHARS + '자" in html)
-check("짧은 감사 안내", "공백 제외 ' + MIN_CHARS + '자 이상 적어 주세요 (현재 ' + short + '/' + MIN_CHARS + '자)" in html)
+print("[1d] 감사 10자 제한·글자 수 안내")
+check("10자 규칙 상수", "MIN_CHARS = 10" in html)
+check("실시간 글자 수", "MIN_CHARS + '자 이상 · 지금 ' + n + '자'" in html
+      and "MIN_CHARS + '자 이상 적어 주세요'" in html)
+check("짧은 감사 안내", "MIN_CHARS + '자 이상 적어 주세요 (현재 ' + short + '자)'" in html)
+check("짧아도 단추는 눌린다(누르면 이유를 보여 준다)",
+      "btn.disabled = filledLines() < LINES_MAX;" in html)
+check("글자 수 안내 글씨 확대", ".line.single .line-count{font-size:13.5px" in html
+      and ".line-count.short{color:#FFAD93" in html)
 
 print("[1e] 상단 참여자 요약·완주 가드")
 check("상단 둘째 줄 요소", 'id="hudStatSub"' in html and "hud-stat-sub" in html)
@@ -129,11 +134,10 @@ check("마무리 인사도 같은 인사", "안녕하세요 박미안입니다" 
 check("인증서 안 열림 안내", "21일 완주를 채우지 못해 완주 인증서는 열리지 않지만," in html
       and "그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요." in html)
 check("마무리 안내 요소에 id", 'id="endedQuote"' in html and "$('endedQuote')" in html)
-check("10일 이상은 기부 금액 안내", "+ days + '일 동안 감사를 남기며 모으신 ' + wonTxt(myEarn().total)"
-      in html and "은 아픈 아이들에게 꼭 기부됩니다." in html and "if (days >= 10)" in html)
-check("9일 이하는 기부·인증서 안 열림 안내",
-      "'아쉽게도 10일 이상 채우지 못해 기부와 완주 인증서는 열리지 않지만, '" in html
-      and "'그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.'" in html)
+check("기부 금액 안내(일수 상관없이 전액)", "+ days + '일 동안 감사를 남기며 모으신 ' + wonTxt(myEarn().total)"
+      in html and "은 아픈 아이들에게 꼭 기부됩니다." in html and "if (days > 0)" in html)
+check("10일 제한 문구는 없다", "10일 이상 채우지 못해" not in html
+      and "10일 이상만" not in html)
 check("10일 = 1,200원 기준", "var EARN_PER = 100, EARN_STEP = 5, EARN_BONUS = 100" in html
       and "var bonus = EARN_BONUS * Math.min(4, Math.floor(n / EARN_STEP));" in html
       and (10 * 100 + 100 * min(4, 10 // 5)) == 1200)
@@ -347,21 +351,21 @@ st = stats_of()
 check("전체 참여자 6명", st.get("people") == 6, st)
 check("21일 완주 3명", st.get("finished") == 3, st)
 check("10일 이상 3명", st.get("tenPlus") == 3, st)
-check("10일 이상만 합산 8,100원", st.get("total") == 8100, st)
+check("첫날부터 전액 합산 8,600원", st.get("total") == 8600, st)
 
 # 모임을 넘겨도·다른 모임으로 들어와도 같은 전체 합계
 check("group 파라미터를 넘겨도 전체 합계",
       stats_of(H("u1", "g1")) == st, stats_of(H("u1", "g1")))
 check("모임 없이 들어와도 전체 합계", stats_of(H("guest", "")) == st, stats_of(H("guest", "")))
 
-# 10일 경계 — 9일(1,000원)은 합계에서 빠지고, 10일(1,200원)부터 들어간다
+# 첫날부터 합산 — 9일(1,000원)도 합계에 바로 들어간다
 c.get("/admin/set-start?token=test-token-123&group=gstat&date=" + START5)
 r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s9_%d" % i, 8 - i) for i in range(9)]}),
            headers=H("us9", "gstat"))
 check("9일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
 st = stats_of()
 check("참여자 7명으로 늘어난다", st.get("people") == 7, st)
-check("9일은 합계에서 뺀다 → 8,100원 그대로", st.get("total") == 8100, st)
+check("9일 1,000원을 더한다 → 9,600원", st.get("total") == 9600, st)
 check("완주·10일 이상은 그대로", st.get("finished") == 3 and st.get("tenPlus") == 3, st)
 
 r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s10_%d" % i, 9 - i) for i in range(10)]}),
@@ -370,9 +374,24 @@ check("10일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=Tru
 st = stats_of()
 check("참여자 8명으로 늘어난다", st.get("people") == 8, st)
 check("10일 이상 4명", st.get("tenPlus") == 4, st)
-check("10일 1,200원을 더한다 → 9,300원", st.get("total") == 9300, st)
-check("9일 이하는 0원으로 잡힌다", gt.MIN_DONATION_DAYS == 10, gt.MIN_DONATION_DAYS)
+check("10일 1,200원을 더한다 → 10,800원", st.get("total") == 10800, st)
+check("1일 차부터 기부 합산", gt.MIN_DONATION_DAYS == 1, gt.MIN_DONATION_DAYS)
 check("감사 본문은 응답에 없다", "감사" not in json.dumps(st, ensure_ascii=False), st)
+
+# 저장 응답에 최신 합계가 실린다 + ?fresh=1 은 5초 캐시를 건너뛴다
+st_before = stats_of()
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("sfresh", 0)]}), headers=H("usf", "gfresh"))
+saved = r.get_json() or {}
+check("저장 응답에 stats", isinstance(saved.get("stats"), dict), saved)
+check("응답 합계가 바로 반영", saved.get("stats", {}).get("people") == st_before.get("people") + 1,
+      (saved.get("stats"), st_before))
+check("응답 합계에 본문은 없다", "감사" not in json.dumps(saved.get("stats") or {}, ensure_ascii=False),
+      saved.get("stats"))
+gt._stats_cache["at"] = int(time.time() * 1000)
+gt._stats_cache["data"] = {"total": 1, "people": 1, "finished": 0, "tenPlus": 0}
+fresh = c.get("/api/stats?fresh=1").get_json()
+check("fresh=1 은 캐시를 건너뛴다", fresh.get("people") == st_before.get("people") + 1, fresh)
+check("fresh=1 결과는 캐시에 다시 담긴다", gt._stats_cache["data"] == fresh, gt._stats_cache)
 
 print("[12] 대량 접속 대비 — WAL·통계 5초 캐시")
 con = gt._db()

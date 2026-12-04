@@ -667,12 +667,17 @@ def save_entries():
     if items:
         _stats_invalidate()
 
-    return jsonify(
+    # 저장한 본인 화면이 워커별 5초 캐시를 기다리지 않도록 최신 합계를 응답에 함께 싣는다.
+    stats_now = _stats_payload() if items else None
+    out = dict(
         ok=True,
         ornaments=len(items),
         count=sum(len(it["lines"]) for it in items),
         startDate=start,
     )
+    if stats_now is not None:
+        out["stats"] = stats_now
+    return jsonify(**out)
 
 
 def _earned(n):
@@ -681,9 +686,9 @@ def _earned(n):
     return n * 100 + 100 * min(4, n // 5) + (200 if n >= SLOT_TOTAL else 0)
 
 
-# 기부금 합계에 넣는 기준 — 상무님 기준("10일 이상 감사를 작성한 분들의 적립금만").
-# 9일 이하는 아무리 적립액이 있어도 합계에서 뺀다.
-MIN_DONATION_DAYS = 10
+# 기부금 합계에 넣는 기준 — 첫날(1일 차, 100원)부터 적립된 금액을 그대로 더한다.
+# (예전 ''10일 이상 감사를 쓴 사람만'' 기준은 없앴다. 모인 금액은 전액 기부에 반영된다.)
+MIN_DONATION_DAYS = 1
 
 # /api/stats 결과는 5초 동안 메모리에 둔다 — 수천 명이 동시에 새로고침해도
 # DB 전체를 5초에 한 번만 읽는다. 새 감사가 저장되면 바로 비운다.
@@ -705,15 +710,27 @@ def stats():
 
     감사 본문·사용자 이름은 절대 내보내지 않고 합계와 인원수만 돌려준다.
     적립 규칙은 화면과 같다: 하루 100원, 5·10·15·20일 +100원, 21일 완주 +200원.
-    total은 10일 이상 감사를 남긴 참여자의 적립금만 더한다(9일 이하는 제외).
+    total은 감사를 하나라도 남긴 참여자의 적립금을 첫날부터 그대로 더한다.
     결과는 5초 캐시 — 같은 5초 안의 수천 번 호출은 DB 를 다시 읽지 않는다.
+    ?fresh=1 은 그 캐시를 건너뛰고 바로 다시 센다(감사를 저장한 본인 화면용).
     """
+    fresh = str(request.args.get("fresh") or "") in ("1", "true", "yes")
     now = int(time.time() * 1000)
-    with _stats_lock:
-        hit = _stats_cache["data"]
-        if hit is not None and now - _stats_cache["at"] < STATS_TTL_MS:
-            return jsonify(**hit)
+    if not fresh:
+        with _stats_lock:
+            hit = _stats_cache["data"]
+            if hit is not None and now - _stats_cache["at"] < STATS_TTL_MS:
+                return jsonify(**hit)
 
+    data = _stats_payload()
+    with _stats_lock:
+        _stats_cache["data"] = data
+        _stats_cache["at"] = int(time.time() * 1000)
+    return jsonify(**data)
+
+
+def _stats_payload():
+    """지금 DB 기준으로 전체 합계를 새로 센다(캐시를 읽지도 쓰지도 않는다)."""
     con = _db()
     try:
         # 방 = (사람, 모임). 감사 줄이 매달린 장식이 하나 이상 있는 방만 참여자로 센다.
@@ -742,12 +759,7 @@ def stats():
             ten_plus += 1
         if n >= MIN_DONATION_DAYS:
             total += _earned(n)
-
-    data = {"total": total, "people": people, "finished": finished, "tenPlus": ten_plus}
-    with _stats_lock:
-        _stats_cache["data"] = data
-        _stats_cache["at"] = int(time.time() * 1000)
-    return jsonify(**data)
+    return {"total": total, "people": people, "finished": finished, "tenPlus": ten_plus}
 
 
 @app.get("/api/rooms")

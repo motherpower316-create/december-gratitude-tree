@@ -891,21 +891,23 @@
     overflow:hidden;max-height:none;min-height:21px;
     -webkit-appearance:none;appearance:none;}
   .line-ta::placeholder{color:rgba(247,236,218,.46);-webkit-text-fill-color:rgba(247,236,218,.46);}
-  .line-count{display:block;margin:2px 1px 0 0;text-align:right;font-size:8.5px;line-height:1.2;
-    letter-spacing:.05em;color:rgba(235,206,158,.36);font-variant-numeric:tabular-nums;}
+  /* 글자 수 안내 — 작아서 못 보고 넘기지 않게 또렷하게 */
+  .line-count{display:block;margin:4px 1px 0 0;text-align:right;font-size:12px;line-height:1.35;
+    letter-spacing:.01em;font-weight:500;color:rgba(240,222,186,.72);font-variant-numeric:tabular-nums;}
   .line-count:empty{display:none;}
-  .line-count.short{color:rgba(240,152,132,.92);}
+  .line-count.short{color:#FFAD93;font-weight:700;}
   .line.editing{border-bottom-color:rgba(235,206,158,.52);}
   /* 하루 한 줄 — 번호 없이 넉넉한 한 칸(200자) */
   .line.single{padding:10px 2px 8px;}
   .line.single .n{display:none;}
   .line.single .line-ta{min-height:132px;font-size:15px;line-height:1.62;}
-  .line.single .line-count{font-size:10px;letter-spacing:.04em;color:rgba(235,206,158,.55);margin-top:4px;}
+  .line.single .line-count{font-size:13.5px;letter-spacing:.005em;color:rgba(242,224,190,.80);margin-top:6px;}
+  .line.single .line-count.short{color:#FFB19B;}
 
   /* 감사 세 가지를 모두 적어야 한다는 안내 */
   /* 감사 세 가지를 모두 적어야 한다는 안내 */
   .sheet-qnote{display:flex;align-items:center;justify-content:center;gap:8px;
-    margin:12px 0 0;font-size:11.5px;line-height:1.6;letter-spacing:-.002em;
+    margin:12px 0 0;font-size:12.5px;line-height:1.6;letter-spacing:-.002em;
     color:rgba(246,234,212,.80);text-align:left;word-break:keep-all;}
   .sheet-qnote b{font-weight:700;color:#EFD3A0;}
   .sheet-qnote svg{flex:0 0 auto;width:21px;height:21px;}
@@ -953,7 +955,8 @@
   .tip-txt{flex:1 1 auto;min-width:0;margin:0;font-size:11.5px;line-height:1.55;letter-spacing:-.002em;
     color:rgba(246,234,212,.86);word-break:keep-all;}
   .tip-txt:empty{display:none;}
-  .sheet-err{font-size:11px;letter-spacing:.01em;color:#e6a6a0;text-align:center;padding-top:6px;}
+  .sheet-err{font-size:13px;font-weight:600;line-height:1.5;letter-spacing:.005em;color:#FFB3A6;
+    text-align:center;padding:2px 4px 4px;word-break:keep-all;}
   .sheet-err:empty{display:none;}
 
   /* ---------- LETTER ---------- */
@@ -2235,7 +2238,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <rect x="10.5" y="6.4" width="3" height="14.4" fill="#C9A257" stroke="#A87F2F" stroke-width=".8"/>
         <path d="M12 6.2C9.4 6.2 7.6 5.2 7.6 3.9c0-1.1.9-1.9 2-1.9 1.9 0 2.4 2.6 2.4 4.2z" fill="#F0D9A9" stroke="#B8913F" stroke-width=".9" stroke-linejoin="round"/>
         <path d="M12 6.2c2.6 0 4.4-1 4.4-2.3 0-1.1-.9-1.9-2-1.9-1.9 0-2.4 2.6-2.4 4.2z" fill="#F0D9A9" stroke="#B8913F" stroke-width=".9" stroke-linejoin="round"/>
-      </svg><span id="sheetQNoteTxt">오늘의 감사를 <b>적어야</b><br>트리에 장식을 달 수 있어요.</span></p>
+      </svg><span id="sheetQNoteTxt">오늘의 감사를 <b>10자 이상</b><br>적어야 트리에 장식을 달 수 있어요.</span></p>
+      <div class="sheet-err" id="sheetErr"></div>
       <div class="sheet-foot">
         <button type="button" class="commit" id="commitBtn" disabled>다 썼어요 · 자리 고르기<svg class="commit-tree" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 15.6 8.4H8.4Z M12 6.6 17.2 13.4H6.8Z M12 11.4 18.8 19.2H5.2Z M10.9 19.2h2.2v2.9h-2.2z" fill="currentColor"/></svg></button>
       </div>
@@ -2244,7 +2248,6 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <span class="tip-badge">TIP</span>
         <p class="tip-txt" id="tipText"></p>
       </div>
-      <div class="sheet-err" id="sheetErr"></div>
     </div>
   </div>
 </div>
@@ -2290,7 +2293,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   </span>
   <span class="earn-txt">
     <b class="earn-main" id="earnMain">100원이 적립되었습니다</b>
-    <i class="earn-sub" id="earnSub">지금까지 1,200원 · 다 채우면 한 번에 후원돼요</i>
+    <i class="earn-sub" id="earnSub">지금까지 1,200원 · 아픈 아이들에게 후원금으로 쌓여요</i>
     <i class="earn-tip" id="earnTip" hidden></i>
     <i class="earn-cheer" id="earnCheer" hidden></i>
   </span>
@@ -2420,7 +2423,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <p class="ended-kicker">THE GRATITUDE PROJECT</p>
     <p class="ended-lead" id="endedLead">안녕하세요 박미안입니다</p>
     <p class="ended-body" id="endedBody">21일 동안 매일 채우지는 못했더라도,<br>함께 감사하며 한 해를 돌아봐 주셔서 고맙습니다.</p>
-    <p class="ended-quote" id="endedQuote">아쉽게도 10일 이상 채우지 못해 기부와 완주 인증서는 열리지 않지만,<br>그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.</p>
+    <p class="ended-quote" id="endedQuote">21일 완주를 채우지 못해 완주 인증서는 열리지 않지만,<br>그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.</p>
     <p class="ended-sum" id="endedSum">미안이 친구들 <b>0</b>명이 함께했습니다</p>
     <div class="ended-acts">
       <button type="button" class="ended-btn primary" id="endedRecords">내 감사 돌아보기</button>
@@ -2458,8 +2461,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         .replace(/^\s+|\s+$/g, '').slice(0, 24);
     }
   } catch (e) { PREVIEW_NAME = ''; }
-  /* 마무리 인사 미리보기의 작성 일수 (?preview=ended&days=5) — 기본은 10일.
-     10일 이상/9일 이하 안내가 갈리는 지점을 바로 확인할 수 있다. */
+  /* 마무리 인사 미리보기의 작성 일수 (?preview=ended&days=5) — 기본은 10일. */
   var PREVIEW_DAYS = 10;
   try {
     var dyMatch = location.search.match(/[?&]days=(\d{1,2})/);
@@ -2908,12 +2910,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         renderGauge();
       }
       if (done) done();
+      /* 저장 응답에 실린 최신 합계를 바로 칠한다 — 4워커 캐시를 기다리지 않고
+         내 화면의 상단 금액·인원수가 저장 직후 올라간다 */
+      if (res && res.stats && typeof res.stats === 'object') paintStats(res.stats);
+      else loadStats(true);
       /* 저장이 끝났으니 이제 적립을 알린다 — 실패한 저장으로는 알리지 않는다 */
       if (pendingEarn) {
         var pe = pendingEarn;
         pendingEarn = null;
         announceEarn(pe.days);
-        loadStats();   /* 저장 직후 함께 모인 금액도 새로 읽는다 */
       }
     }).catch(function () {
       forceSave = false;
@@ -4163,18 +4168,17 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       body.textContent = (who ? who + '님, ' : '')
         + '21일 동안 매일 채우지는 못했더라도, 함께 감사하며 한 해를 돌아봐 주셔서 고맙습니다.';
     }
-    /* 마무리 안내는 채운 날수에 따라 나뉜다.
-       10일 이상: 그동안 모은 금액이 그대로 기부된다는 것을 일수·금액과 함께 알린다.
-       9일 이하: 기부·인증서는 열리지 않고, 적어 둔 감사만 남는다는 안내. */
+    /* 마무리 안내 — 채운 날수와 상관없이 그동안 모은 금액 전액이 기부된다는 것을 알린다.
+       기부 일수 조건은 없어졌고, 완주 인증서만 21일 완주자에게 열린다. */
     var quote = $('endedQuote');
     if (quote) {
       var days = myPlacedCount();
-      if (days >= 10) {
+      if (days > 0) {
         quote.textContent = '21일 완주를 채우지 못해 완주 인증서는 열리지 않지만, '
           + days + '일 동안 감사를 남기며 모으신 ' + wonTxt(myEarn().total)
           + '은 아픈 아이들에게 꼭 기부됩니다.';
       } else {
-        quote.textContent = '아쉽게도 10일 이상 채우지 못해 기부와 완주 인증서는 열리지 않지만, '
+        quote.textContent = '21일 완주를 채우지 못해 완주 인증서는 열리지 않지만, '
           + '그동안 적어 둔 감사는 언제든 다시 열어볼 수 있어요.';
       }
     }
@@ -4846,7 +4850,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     sub.textContent = head + ' · ' + Math.min(1, filledLines()) + ' / 1';
     var qt = $('sheetQNoteTxt');
     if (qt && !sheetCtx.entryId) {
-      qt.innerHTML = (isToday ? '오늘의 감사' : '그 날의 감사') + '를 <b>적어야</b><br>트리에 장식을 달 수 있어요.';
+      qt.innerHTML = (isToday ? '오늘의 감사' : '그 날의 감사') + '를 <b>' + MIN_CHARS + '자 이상</b> 적어야<br>트리에 장식을 달 수 있어요.';
     }
   }
   function dayLabelISO(iso) {
@@ -4950,8 +4954,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function filledLines() {
     return sheetLines.filter(function (l) { return l && String(l.text || '').trim().length > 0; }).length;
   }
-  /* 감사는 공백을 뺀 글자로 15자 이상 — 짧은 한 줄로 넘기지 않게 */
-  var MIN_CHARS = 15;
+  /* 감사는 공백을 뺀 글자로 10자 이상 — 짧은 한 줄로 넘기지 않게 */
+  var MIN_CHARS = 10;
   function bareLen(t) { return String(t || '').replace(/\s+/g, '').length; }
   function shortLine() {
     for (var i = 0; i < sheetLines.length; i++) {
@@ -4965,7 +4969,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function countLine(ta, cnt) {
     if (!cnt) return;
     var n = bareLen(ta.value);
-    cnt.textContent = '공백 제외 ' + n + ' / ' + MIN_CHARS + '자';
+    /* 비었을 때부터 규칙을 크게 보여 준다 — 왜 버튼이 안 눌리는지 바로 알게 */
+    if (n <= 0) cnt.textContent = MIN_CHARS + '자 이상 적어 주세요';
+    else if (n < MIN_CHARS) cnt.textContent = MIN_CHARS + '자 이상 · 지금 ' + n + '자';
+    else cnt.textContent = n + '자 적었어요';
     cnt.classList.toggle('short', n > 0 && n < MIN_CHARS);
   }
   function paintCommit() {
@@ -4978,8 +4985,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     } else {
       var tree = '<svg class="commit-tree" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 15.6 8.4H8.4Z M12 6.6 17.2 13.4H6.8Z M12 11.4 18.8 19.2H5.2Z M10.9 19.2h2.2v2.9h-2.2z" fill="currentColor"/></svg>';
       btn.innerHTML = '다 썼어요 · 자리 고르기' + tree;
-      /* 한 칸을 공백 제외 15자 이상 채워야 자리를 고를 수 있다 */
-      btn.disabled = filledLines() < LINES_MAX || shortLine() > 0;
+      /* 아직 아무것도 안 썼을 때만 잠근다. 짧으면 눌렀을 때 이유를 또렷하게 알려 준다 */
+      btn.disabled = filledLines() < LINES_MAX;
     }
   }
   function setDraft(i, text) {
@@ -5175,7 +5182,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (lines.length < LINES_MAX) { $('sheetErr').textContent = '감사를 적어 주세요.'; return; }
     var short = shortLine();
     if (short) {
-      $('sheetErr').textContent = '공백 제외 ' + MIN_CHARS + '자 이상 적어 주세요 (현재 ' + short + '/' + MIN_CHARS + '자)';
+      $('sheetErr').textContent = MIN_CHARS + '자 이상 적어 주세요 (현재 ' + short + '자)';
+      startLine(0);
       return;
     }
     pendingNew = { orn: sheetCtx.orn, lines: lines, dayISO: sheetCtx.dayISO || kstTodayISO() };
@@ -5323,10 +5331,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   $('commitBtn').addEventListener('click', function () {
     if (!sheetCtx) return;
     if (sheetCtx.entryId) { closeSheet(false); return; }
-    if (filledLines() < LINES_MAX) { $('sheetErr').textContent = '감사를 적어 주세요.'; return; }
+    if (filledLines() < LINES_MAX) { $('sheetErr').textContent = '감사를 적어 주세요.'; startLine(0); return; }
     var short = shortLine();
     if (short) {
-      $('sheetErr').textContent = '공백 제외 ' + MIN_CHARS + '자 이상 적어 주세요 (현재 ' + short + '/' + MIN_CHARS + '자)';
+      $('sheetErr').textContent = MIN_CHARS + '자 이상 적어 주세요 (현재 ' + short + '자)';
+      startLine(0);
       return;
     }
     beginPlacement();
@@ -6424,25 +6433,25 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   /* 보너스 날에만 붙는 한 줄 — 칭찬 없이, 후원이 이어진다는 사실만 */
   function cheerLine(days) {
-    if (days >= 21) return '완주했어요. 모인 금액이 한 번에 후원돼요.';
-    if (days % 5 === 0) return '다 채워야 한 번에 후원돼요. 여기서 멈추지 마세요.';
+    if (days >= 21) return '완주했어요. 모인 금액이 아픈 아이들에게 후원돼요.';
+    if (days % 5 === 0) return '적립된 금액은 지금도 후원금으로 쌓여요. 여기서 멈추지 마세요.';
     return '';
   }
   function announceEarn(days) {
     var e = earnOf(days);
     if (e.days >= SLOT_TOTAL) {
       earnToast(SLOT_TOTAL + '일 완주! ' + wonTxt(EARN_FINISH) + ' 보너스',
-        '총 ' + wonTxt(e.total) + '이 아픈 아이들에게 한 번에 후원돼요', 3400, false);
+        '총 ' + wonTxt(e.total) + '이 아픈 아이들에게 후원돼요', 3400, false);
       return;
     }
     var isMile = e.days >= EARN_STEP && e.days % EARN_STEP === 0;
     /* 보너스 날에는 100원이 먼저 쌓인 금액 → 그다음 보너스까지 더한 금액 순서로 보여 준다 */
     var base = isMile ? (e.total - EARN_BONUS) : e.total;
     earnToast(wonTxt(EARN_PER) + '이 적립되었습니다',
-      '지금까지 ' + wonTxt(base) + ' · 다 채우면 한 번에 후원돼요', 2400);
+      '지금까지 ' + wonTxt(base) + ' · 아픈 아이들에게 후원금으로 쌓여요', 2400);
     if (isMile) {
       earnToast(e.days + '일 채웠어요! 보너스 ' + wonTxt(EARN_BONUS),
-        '지금까지 ' + wonTxt(e.total) + ' · 다 채우면 한 번에 후원돼요', 2600, true, '', cheerLine(e.days));
+        '지금까지 ' + wonTxt(e.total) + ' · 아픈 아이들에게 후원금으로 쌓여요', 2600, true, '', cheerLine(e.days));
     }
   }
 
@@ -6495,8 +6504,12 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     }
     el.hidden = false;
   }
-  function loadStats() {
-    var url = 'api/stats' + (GROUP_ID ? '?group=' + encodeURIComponent(GROUP_ID) : '');
+  /* fresh=1 이면 워커별 5초 캐시를 건너뛰고 바로 다시 센다(저장 직후 내 화면용) */
+  function loadStats(fresh) {
+    var qs = [];
+    if (GROUP_ID) qs.push('group=' + encodeURIComponent(GROUP_ID));
+    if (fresh) qs.push('fresh=1');
+    var url = 'api/stats' + (qs.length ? '?' + qs.join('&') : '');
     fetch(url, { cache: 'no-store', headers: apiHeaders() })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (st) { if (st) paintStats(st); })
