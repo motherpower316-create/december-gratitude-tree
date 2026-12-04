@@ -10,6 +10,7 @@ import os
 import shutil
 import tempfile
 import time
+from datetime import datetime, timedelta, timezone
 
 TMP = tempfile.mkdtemp(prefix="gt-test-")
 os.environ["DATA_DIR"] = TMP
@@ -139,6 +140,71 @@ r = c.get("/admin/export?token=test-token-123")
 check("백업의 startDate도 2026-12-05",
       any(g["key"] == "g1" and g["startDate"] == "2026-12-05" for g in r.get_json()["groups"]),
       r.get_json()["groups"])
+
+print("[10] 지난 날짜 소급 · 미래 날짜 금지 · 같은 날짜 중복")
+KSTZ = timezone(timedelta(hours=9))
+TODAY = datetime.now(KSTZ).date()
+
+
+def day_entry(oid, days_ago, text="그날의 감사"):
+    """며칠 전(한국시간 정오)에 쓴 것으로 하는 감사 하나. days_ago=-1 이면 내일."""
+    dd = TODAY - timedelta(days=days_ago)
+    ms = int(datetime(dd.year, dd.month, dd.day, 12, 0, tzinfo=KSTZ).timestamp() * 1000)
+    return {"id": oid, "slot": 0, "orn": "04", "x": 50.0, "y": 40.0, "d": 0.5,
+            "createdAt": ms,
+            "texts": [{"id": oid + "-l", "text": text, "createdAt": ms}]}
+
+
+# 캠페인이 며칠 진행된 모임 — 1일차는 5일 전으로 정해 둔다(실제 개막일
+START5 = (TODAY - timedelta(days=5)).isoformat()
+c.get("/admin/set-start?token=test-token-123&group=gback&date=" + START5)
+
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("bf3", 3)]}), headers=H("ub", "gback"))
+check("지난 날짜 소급 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("ub", "gback"))
+db = r.get_json()
+check("소급한 날짜 그대로 저장",
+      [e["createdAt"] for e in db["entries"]] == [day_entry("bf3", 3)["createdAt"]], db["entries"])
+check("1일차는 그대로(5일 전)", db["startDate"] == START5, db["startDate"])
+
+# 소급한 날 + 오늘 감사를 함께 저장
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("bf3", 3), entry("bt0", "오늘 감사")]}),
+           headers=H("ub", "gback"))
+check("소급 + 오늘 함께 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("ub", "gback"))
+check("감사 2개가 남는다", r.get_json()["count"] == 2, r.get_json()["count"])
+check("1일차는 여전히 5일 전", r.get_json()["startDate"] == START5, r.get_json()["startDate"])
+
+# 같은 지난 날짜에 둘 → 409 already_today
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("dup1", 4), day_entry("dup2", 4)]}),
+           headers=H("ub", "gback"))
+check("지난 날짜 중복 → 409", r.status_code == 409, r.status_code)
+check("이유가 already_today", (r.get_json() or {}).get("error") == "already_today", r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("ub", "gback"))
+check("중복 거절 뒤 2개 그대로", r.get_json()["count"] == 2, r.get_json()["count"])
+
+# 이미 있는 날짜(3일 전)에 또 → 409
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("bf3", 3), day_entry("bf3b", 3)]}),
+           headers=H("ub", "gback"))
+check("저장된 지난 날짜에 또 → 409", r.status_code == 409 and r.get_json()["error"] == "already_today",
+      r.status_code)
+
+# 미래 날짜는 400 future_date
+r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("fut1", -1)]}), headers=H("uf", "gfut"))
+check("미래 날짜 400", r.status_code == 400, r.status_code)
+check("이유가 future_date", (r.get_json() or {}).get("error") == "future_date", r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("uf", "gfut"))
+check("미래 날짜는 저장되지 않는다", r.get_json()["count"] == 0, r.get_json()["count"])
+
+# 소급해서 21일을 다 채우면 완주로 인정(상한은 그대로)
+fill = [day_entry("full%d" % i, 20 - i) for i in range(21)]
+r = c.post("/api/entries", data=json.dumps({"entries": fill}), headers=H("uc", "gback"))
+check("소급 포함 21개 200", r.status_code == 200, r.get_data(as_text=True)[:200])
+r = c.get("/api/me", headers=H("uc", "gback"))
+check("21개가 그대로", r.get_json()["count"] == 21, r.get_json()["count"])
+r = c.post("/api/entries", data=json.dumps({"entries": fill + [day_entry("full21", 21)]}),
+           headers=H("uc", "gback"))
+check("22개는 여전히 409 limit", r.status_code == 409 and r.get_json()["error"] == "limit", r.status_code)
 
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)

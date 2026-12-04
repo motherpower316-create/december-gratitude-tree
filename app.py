@@ -578,15 +578,24 @@ def save_entries():
     title = _str(body.get("title"), MAX_TITLE)
     items = _clean_entries(body.get("entries"), now)
 
-    # ---- 하루 1개 서버 강제 ------------------------------------------
+    # ---- 하루 1개 서버 강제 (지난 날짜 소급 허용) ----------------------
     # 앱 화면을 고치거나 다른 기기에서 동시에 써도, 한 날짜에 장식 두 개는 안 된다.
     # (같은 장식을 다시 저장하는 것 = id가 같은 것은 통과)
+    #  - 오늘 이후 날짜: 미리 채울 수 없다 → 400 future_date
+    #  - 오늘·지난 날짜: 아직 비어 있으면 쓸 수 있다(놓친 날은 나중에 채운다) → 200
+    #  - 이미 감사가 있는 날짜에 또 쓰면 → 409 already_today
     if ONE_A_DAY and items:
         con = _db()
         try:
             if len(items) > SLOT_TOTAL_DAYS:
                 return jsonify(ok=False, error="limit", day="",
                                entries=_entries_of(con, uid, g)), 409
+            today = _today_iso()
+            for it in items:
+                d = _kst_day(it["createdAt"])
+                if d and d > today:
+                    return jsonify(ok=False, error="future_date", day=d,
+                                   entries=_entries_of(con, uid, g)), 400
             used = {}
             for oid, created in con.execute(
                 "SELECT orn_id, created_at FROM ornaments"
@@ -598,9 +607,13 @@ def save_entries():
                     used[d] = oid
             for it in items:
                 d = _kst_day(it["createdAt"])
-                if d and d in used and used[d] != it["id"]:
+                if not d:
+                    continue
+                if d in used and used[d] != it["id"]:
                     return jsonify(ok=False, error="already_today", day=d,
                                    entries=_entries_of(con, uid, g)), 409
+                # 같은 요청 안에서 같은 날짜가 두 번 나와도 한 날짜에 하나만
+                used[d] = it["id"]
         finally:
             con.close()
 
@@ -633,8 +646,10 @@ def save_entries():
                     (uid, g, it["id"], lpos, line[0], line[1], line[3], line[2]),
                 )
         # 이 모임의 첫 감사가 올라오는 순간이 1일차다(이미 정해졌으면 그대로).
+        # 지난 날짜를 소급해 처음 올린 경우에는 그 가장 이른 날이 1일차가 된다.
         if items:
-            _save_start(con, _group_key(g, uid), _today_iso())
+            days = sorted({_kst_day(it["createdAt"]) for it in items} - {""})
+            _save_start(con, _group_key(g, uid), days[0] if days else _today_iso())
         con.commit()
         start = _start_date(con, _group_key(g, uid)) if items else ""
     finally:
