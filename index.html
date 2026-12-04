@@ -333,17 +333,19 @@
     transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;
     background:radial-gradient(circle,rgba(255,247,222,.85) 0%,rgba(255,232,180,.42) 26%,rgba(255,214,150,.14) 48%,rgba(255,206,140,0) 70%);}
   .topper svg{display:block;width:100%;height:auto;opacity:.6;filter:blur(.3px);}
-  .topper.play{animation:starFlash 2.4s cubic-bezier(.4,0,.2,1) forwards;}
+  .topper.play{animation:starFlash 4s cubic-bezier(.4,0,.2,1) forwards;}
   @keyframes starFlash{
-    0%{opacity:0;transform:translate(-50%,-50%) scale(.9);}
-    9%{opacity:1;transform:translate(-50%,-50%) scale(1.06);}
-    18%{opacity:.22;transform:translate(-50%,-50%) scale(1.0);}
-    30%{opacity:1;transform:translate(-50%,-50%) scale(1.14);}
-    41%{opacity:.26;}
-    54%{opacity:1;transform:translate(-50%,-50%) scale(1.22);}
-    66%{opacity:.42;}
-    100%{opacity:1;transform:translate(-50%,-50%) scale(1.5);
-      filter:drop-shadow(0 0 52px rgba(255,244,214,1));}
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.88);}
+    7%{opacity:1;transform:translate(-50%,-50%) scale(1.08);}
+    14%{opacity:.20;transform:translate(-50%,-50%) scale(1.0);}
+    25%{opacity:1;transform:translate(-50%,-50%) scale(1.16);}
+    36%{opacity:.24;}
+    50%{opacity:1;transform:translate(-50%,-50%) scale(1.24);}
+    62%{opacity:.38;}
+    78%{opacity:1;transform:translate(-50%,-50%) scale(1.32);}
+    88%{opacity:.55;}
+    100%{opacity:1;transform:translate(-50%,-50%) scale(1.55);
+      filter:drop-shadow(0 0 58px rgba(255,246,220,1));}
   }
   /* 산타 영상 — iOS Safari에서 영상 레이어에 마스크·변형 애니메이션을 걸면
      프레임이 끊기거나 검게 비친다. 첫 프레임이 준비된 다음 opacity만 부드럽게 올린다. */
@@ -372,17 +374,125 @@
       0 10px 24px rgba(0,0,0,.55),0 0 32px rgba(244,196,130,.54);}}
   .santa-layer.play{opacity:1;}
   @media (prefers-reduced-motion:reduce){.topper.play{animation-duration:.01ms;}
-    .santa-layer{transition:none;}}
+    .santa-layer{transition:none;}
+    .spark-field,.tree-glow,.tree-rays{display:none;}
+    .scene.finale-lit .orn .lit,.scene.finale-lit .orn::before,
+    .scene.finale-lit .orn .thread::after{animation:none;}}
+  /* ================= 완주 연출: 트리가 막 반짝인다 =================
+     네 겹으로 겹친다 — ① 트리 전체 금빛 파동 ② 오너먼트 전구가 살아남
+     ③ 트리 위 별빛 알갱이 ④ 꼭대기 별 폭발. 산타는 3.7초 뒤에 온다. */
   .finale{position:absolute;inset:0;pointer-events:none;opacity:0;
     background:radial-gradient(46% 38% at 52% 38%,rgba(255,232,180,.9) 0%,rgba(255,205,130,.35) 34%,rgba(255,190,110,0) 68%);
     mix-blend-mode:screen;}
-  .finale.play{animation:finaleFlash 3.2s ease-out 1;}
-  @keyframes finaleFlash{0%{opacity:0;}14%{opacity:.95;}42%{opacity:.5;}100%{opacity:0;}}
+  .finale.play{animation:finaleFlash 4s ease-out 1;}
+  @keyframes finaleFlash{
+    0%{opacity:0;}8%{opacity:.56;}20%{opacity:.16;}32%{opacity:.52;}
+    46%{opacity:.18;}58%{opacity:.50;}74%{opacity:.20;}88%{opacity:.36;}100%{opacity:0;}}
   .sparkle{position:absolute;inset:0;pointer-events:none;opacity:0;
     background-image:radial-gradient(circle,rgba(255,246,214,.95) 0 1.4px,rgba(255,246,214,0) 2.4px);
     background-size:120px 150px;}
-  .sparkle.play{animation:sparkleTwinkle 4.6s ease-out 1;}
-  @keyframes sparkleTwinkle{0%{opacity:0;transform:scale(.9);}20%{opacity:1;}60%{opacity:.7;}100%{opacity:0;transform:scale(1.04);}}
+  .sparkle.play{animation:sparkleTwinkle 4s ease-out 1;}
+  @keyframes sparkleTwinkle{
+    0%{opacity:0;transform:scale(.9);}14%{opacity:1;}34%{opacity:.22;}52%{opacity:.95;}
+    72%{opacity:.30;}100%{opacity:0;transform:scale(1.05);}}
+
+  /* ① 트리 전체가 금빛으로 네 번 크게 부풀었다 잦아드는 파동 */
+  .tree-glow{position:absolute;left:50%;top:45.5%;width:116%;height:98%;z-index:3;opacity:0;
+    transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:screen;
+    background:radial-gradient(52% 46% at 50% 44%,rgba(255,240,196,.42) 0%,
+      rgba(255,218,146,.22) 32%,rgba(255,200,118,.08) 56%,rgba(255,190,104,0) 78%);}
+  .tree-glow.play{animation:treeGlowWave 1.02s ease-in-out 4 both;}
+  @keyframes treeGlowWave{
+    0%{opacity:.05;transform:translate(-50%,-50%) scale(.97);}
+    40%{opacity:.60;transform:translate(-50%,-50%) scale(1.03);}
+    100%{opacity:.10;transform:translate(-50%,-50%) scale(1.06);}}
+
+  /* ①-2 꼭대기 별에서 트리 뒤로 퍼지는 빛살 — 완주 순간 트리가 환해진다 */
+  .tree-rays{position:absolute;left:50%;top:15.6%;width:190%;height:150%;z-index:2;opacity:0;
+    transform:translate(-50%,0) rotate(0deg);transform-origin:50% 0;
+    pointer-events:none;mix-blend-mode:screen;
+    -webkit-mask-image:radial-gradient(58% 78% at 50% 0%,#000 12%,rgba(0,0,0,.55) 46%,transparent 82%);
+    mask-image:radial-gradient(58% 78% at 50% 0%,#000 12%,rgba(0,0,0,.55) 46%,transparent 82%);
+    background:repeating-conic-gradient(from 196deg at 50% 0%,
+      rgba(255,240,200,.30) 0deg 1.6deg, rgba(255,238,196,0) 1.6deg 13deg);}
+  .tree-rays.play{animation:treeRays 4s ease-out 1 both;}
+  @keyframes treeRays{
+    0%{opacity:0;transform:translate(-50%,0) rotate(-3deg) scale(.96);}
+    12%{opacity:.85;}
+    30%{opacity:.34;transform:translate(-50%,0) rotate(1.5deg) scale(1.02);}
+    52%{opacity:.72;transform:translate(-50%,0) rotate(-1deg) scale(1.04);}
+    74%{opacity:.30;}
+    100%{opacity:.5;transform:translate(-50%,0) rotate(2.5deg) scale(1.06);}}
+
+  /* ② 오너먼트마다 달린 전구가 살아나 제각각 반짝인다 */
+  .scene.finale-lit .orn .lit{animation:ornTwinkle 1.35s ease-in-out infinite;
+    animation-delay:var(--tw,0s);}
+  @keyframes ornTwinkle{0%,100%{opacity:.30;}38%{opacity:1;}66%{opacity:.48;}}
+  .scene.finale-lit .orn::before{animation:ornHalo 1.2s ease-in-out infinite;
+    animation-delay:var(--tw,0s);}
+  @keyframes ornHalo{
+    0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.94);}
+    44%{opacity:1;transform:translate(-50%,-50%) scale(1.12);}}
+  .scene.finale-lit .orn .thread::after{animation:ornTwinkle 1.35s ease-in-out infinite;
+    animation-delay:var(--tw,0s);}
+
+  /* ③ 트리 위에 흩뿌린 별빛 알갱이 — 십자 별이 두세 번씩 톡톡 튄다 */
+  .spark-field{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;
+    transition:opacity .55s ease;}
+  .spark-field.play{opacity:1;}
+  .spark-field.fade{opacity:0;}
+  .spk{position:absolute;width:var(--s,10px);height:var(--s,10px);
+    transform:translate(-50%,-50%) scale(.2);opacity:0;
+    animation:spkTwinkle var(--d,1.15s) ease-in-out var(--delay,0s) infinite;
+    filter:drop-shadow(0 0 3px rgba(255,228,166,.95));}
+  .spk::before,.spk::after{content:'';position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);border-radius:999px;
+    background:linear-gradient(90deg,rgba(255,246,220,0),rgba(255,253,240,1) 50%,rgba(255,246,220,0));}
+  .spk::before{width:100%;height:max(1.4px,calc(var(--s,10px) * .16));}
+  .spk::after{width:max(1.4px,calc(var(--s,10px) * .16));height:100%;}
+  .spk i{position:absolute;left:50%;top:50%;width:32%;height:32%;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:rgba(255,254,246,.98);box-shadow:0 0 6px rgba(255,232,178,.95),0 0 12px rgba(255,206,132,.6);}
+  .spk.big{filter:drop-shadow(0 0 6px rgba(255,234,180,1)) drop-shadow(0 0 18px rgba(255,198,122,.8));
+    animation-name:spkGlint;}
+  .spk.big::before{height:max(2px,calc(var(--s,10px) * .13));}
+  .spk.big::after{width:max(2px,calc(var(--s,10px) * .13));}
+  @keyframes spkGlint{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-16deg);}
+    14%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(10deg);}
+    34%{opacity:.12;transform:translate(-50%,-50%) scale(.55) rotate(26deg);}
+    58%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(38deg);}
+    78%{opacity:.24;transform:translate(-50%,-50%) scale(.6) rotate(52deg);}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(64deg);}}
+  /* 트리 전구가 켜졌다 꺼지는 것처럼 보이는 따뜻한 알갱이 */
+  .spk.warm{filter:drop-shadow(0 0 5px rgba(255,206,126,.95));}
+  .spk.warm::before,.spk.warm::after{display:none;}
+  .spk.warm i{width:100%;height:100%;box-shadow:none;
+    background:radial-gradient(circle,#FFFAEA 0 22%,rgba(255,222,158,.92) 40%,rgba(255,188,98,0) 72%);}
+  @keyframes spkTwinkle{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0deg);}
+    16%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(12deg);}
+    36%{opacity:.14;transform:translate(-50%,-50%) scale(.6) rotate(-8deg);}
+    60%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(16deg);}
+    80%{opacity:.30;transform:translate(-50%,-50%) scale(.68) rotate(-4deg);}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0deg);}}
+
+  /* ④ 꼭대기 별에서 사방으로 뻗는 빛줄기 */
+  .topper::after{content:'';position:absolute;left:50%;top:50%;width:460%;height:460%;
+    transform:translate(-50%,-50%);pointer-events:none;opacity:0;mix-blend-mode:screen;
+    background:
+      linear-gradient(90deg,rgba(255,246,214,0) 47.6%,rgba(255,253,240,.92) 50%,rgba(255,246,214,0) 52.4%),
+      linear-gradient(180deg,rgba(255,246,214,0) 47.6%,rgba(255,253,240,.92) 50%,rgba(255,246,214,0) 52.4%),
+      radial-gradient(circle,rgba(255,250,232,.82) 0 4%,rgba(255,234,182,.34) 11%,rgba(255,214,150,0) 36%);
+    -webkit-mask-image:radial-gradient(circle,#000 26%,transparent 66%);
+    mask-image:radial-gradient(circle,#000 26%,transparent 66%);}
+  .topper.play::after{animation:starFlare 4s ease-out both;}
+  @keyframes starFlare{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.18) rotate(0deg);}
+    7%{opacity:1;transform:translate(-50%,-50%) scale(1.05) rotate(4deg);}
+    15%{opacity:.22;} 24%{opacity:1;transform:translate(-50%,-50%) scale(.98) rotate(-4deg);}
+    33%{opacity:.28;} 55%{opacity:.95;transform:translate(-50%,-50%) scale(1.12) rotate(8deg);}
+    72%{opacity:.45;} 100%{opacity:1;transform:translate(-50%,-50%) scale(1.28) rotate(12deg);}}
 
   /* ---------- HUD ---------- */
   .hud{position:absolute;left:0;right:0;pointer-events:none;z-index:8;opacity:0;transition:opacity 1.2s ease;}
@@ -1598,6 +1708,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       <div class="orn-layer" id="ornLayer"></div>
       <img class="front-branch" id="frontBranch" src="tree-front-snow.png" alt="" />
       <div class="layer sparkle" id="sparkle"></div>
+      <div class="layer tree-rays" id="treeRays"></div>
+      <div class="layer tree-glow" id="treeGlow"></div>
+      <div class="layer spark-field" id="sparkField"></div>
       <div class="topper" id="topper" aria-hidden="true">
         <svg viewBox="0 0 100 100"><path fill="#FFF6DC" d="M50 2.6l13.5 30.9 33.5 3.2-25.3 22.4 7.5 32.9L50 74.2 20.8 92l7.5-32.9L3 36.7l33.5-3.2z"/></svg>
       </div>
@@ -3004,16 +3117,68 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     revealGifts(false);
   }
 
+  /* 트리 위에 흩뿌릴 별빛 알갱이 — 꼭대기(14.5%)에서 아래(62.5%)로 갈수록 넓게 퍼진다 */
+  function buildSparkField() {
+    var box = $('sparkField');
+    if (!box) return;
+    box.textContent = '';
+    for (var i = 0; i < 108; i++) {
+      var t = Math.random();
+      var y = 14.0 + t * 49;
+      var half = 4.0 + t * 19.2;
+      var x = 50 + (Math.random() * 2 - 1) * half;
+      var kind = (i % 9 === 0) ? ' big' : (i % 3 === 0 ? ' warm' : '');
+      var sz;
+      /* 크기는 화면 너비에 따라 같이 커진다(vw) — 휴대폰과 넓은 화면에서 같은 느낌 */
+      if (kind === ' big') sz = (5.0 + Math.random() * 3.4).toFixed(2) + 'vw';
+      else if (kind === ' warm') sz = (1.1 + Math.random() * 1.1).toFixed(2) + 'vw';
+      else sz = (2.0 + Math.random() * 1.4).toFixed(2) + 'vw';
+      var sp = d.createElement('span');
+      sp.className = 'spk' + kind;
+      sp.style.left = x.toFixed(2) + '%';
+      sp.style.top = y.toFixed(2) + '%';
+      sp.style.setProperty('--s', sz);
+      sp.style.setProperty('--d', (0.72 + Math.random() * 0.62).toFixed(2) + 's');
+      sp.style.setProperty('--delay', (Math.random() * 2.6).toFixed(2) + 's');
+      sp.appendChild(d.createElement('i'));
+      box.appendChild(sp);
+    }
+  }
+
+  /* 산타가 나오기 전, 트리가 막 반짝이며 감상하는 시간 */
+  var FINALE_SPARKLE_MS = 3700;
   function finale() {
-    var f = $('finale'), s = $('sparkle');
-    f.classList.remove('play'); s.classList.remove('play');
-    var t = $('topper');
+    var f = $('finale'), s = $('sparkle'), g = $('treeGlow'), box = $('sparkField');
+    var ry = $('treeRays');
+    var t = $('topper'), sc = $('scene');
+    if (f) f.classList.remove('play');
+    if (s) s.classList.remove('play');
+    if (g) g.classList.remove('play');
+    if (ry) ry.classList.remove('play');
     if (t) t.classList.remove('play');
-    void f.offsetWidth;
-    f.classList.add('play'); s.classList.add('play');
+    if (sc) sc.classList.remove('finale-lit');
+    if (box) { box.classList.remove('play', 'fade'); box.textContent = ''; }
+    /* 오너먼트마다 조금씩 다른 박자로 전구가 들어오게 */
+    var orns = ornLayer ? ornLayer.children : [];
+    for (var i = 0; i < orns.length; i++) {
+      orns[i].style.setProperty('--tw', (Math.random() * 0.9).toFixed(2) + 's');
+    }
+    void (f ? f.offsetWidth : 0);
+    buildSparkField();
+    if (f) f.classList.add('play');
+    if (s) s.classList.add('play');
+    if (g) g.classList.add('play');
+    if (ry) ry.classList.add('play');
     if (t) t.classList.add('play');
-    /* 별이 확 밝아지는 연출(2.4초)이 끝난 다음 산타 영상(있을 때만) → 편지 순서 */
-    setTimeout(playSanta, 1900);
+    if (box) box.classList.add('play');
+    if (sc) sc.classList.add('finale-lit');
+    /* 반짝임이 한창일 때부터 서서히 걷히고, 3.7초 뒤 산타 영상(있을 때만) → 편지 순서 */
+    setTimeout(function () { if (box) box.classList.add('fade'); }, FINALE_SPARKLE_MS - 600);
+    setTimeout(function () {
+      if (sc) sc.classList.remove('finale-lit');
+      if (box) { box.classList.remove('play', 'fade'); box.textContent = ''; }
+    }, FINALE_SPARKLE_MS + 900);
+    setTimeout(playSanta, FINALE_SPARKLE_MS);
   }
   /* 완주 연출: 별 깜빡 → 확 밝아짐 → 산타 영상 한 번 → 편지 */
   var santaReady = false;
