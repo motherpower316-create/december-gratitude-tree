@@ -41,12 +41,12 @@
   img{display:block;}
 
   /* ================= NIGHT (한국시간 18:00~06:00) ================= */
-  /* 같은 사진·영상에 밝기만 밤으로 낮춘다 — 트리 전구·벽난로 불빛·오너먼트(레이어)는 그대로 둔다.
+  /* 같은 사진·영상에 밝기만 밤으로 낮춘다 — 트리 전구·벽난로 불빛·장식(레이어)는 그대로 둔다.
      인트로 문 사진·문 열림 영상·거실 사진에 '같은 필터'를 걸어 문이 열릴 때 밝기가 튀지 않는다 */
-  :root{--night-img:brightness(.68) contrast(1.08) saturate(.86);}
+  :root{--night-img:brightness(.45) contrast(1.14) saturate(.82);}
   .night .door,.night .intro-video,.night .intro-room{filter:var(--night-img);}
   /* 배경 그림(첫 페인트용)도 같은 밝기로 — 어두운 막 32% ≒ brightness(.68) */
-  .night .intro{background-image:linear-gradient(rgba(10,15,34,.32),rgba(10,15,34,.32)),url(door-snow.jpg);}
+  .night .intro{background-image:linear-gradient(rgba(8,12,30,.48),rgba(8,12,30,.48)),url(door-snow.jpg);}
 
   /* ================= INTRO ================= */
   /* 인트로 — 어떤 순간에도 검정이 비치지 않도록 배경은 문 안 거실 톤 */
@@ -261,19 +261,19 @@
     filter:drop-shadow(calc(var(--shx,0px) * .5) 2px 3px rgba(0,0,0,.52))
       drop-shadow(0 7px 11px rgba(0,0,0,.28))
       brightness(var(--lum,1)) saturate(var(--sat,1));}
-  /* 등뒤에서 비치는 트리 전구 빛 — 오너먼트 둘레로 번지는 옅은 빛 */
+  /* 등뒤에서 비치는 트리 전구 빛 — 장식 둘레로 번지는 옅은 빛 */
   .orn::before{content:'';position:absolute;left:50%;top:50%;width:158%;height:158%;
     transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:-1;
     background:radial-gradient(circle,rgba(255,214,150,.20) 0%,rgba(255,200,130,.08) 44%,rgba(255,190,110,0) 72%);
     mix-blend-mode:screen;}
   .orn .body{display:block;position:relative;transform-origin:50% 0;
     animation:sway 6.8s ease-in-out infinite;}
-  /* 걸이줄과 오너먼트가 만나는 자리 — 살짝 어두운 접점 그림자 */
+  /* 걸이줄과 장식가 만나는 자리 — 살짝 어두운 접점 그림자 */
   .orn .body::before{content:'';position:absolute;left:50%;top:-2px;width:42%;height:9%;
     transform:translateX(-50%);border-radius:50%;pointer-events:none;
     background:radial-gradient(ellipse at 50% 22%,rgba(0,0,0,.52) 0%,rgba(0,0,0,.28) 46%,rgba(0,0,0,0) 74%);}
   .orn img{height:calc(var(--unit,700px) * var(--k,.047));width:auto;max-width:none;}
-  /* 오너먼트 자체의 명암 — 왼쪽 위는 밝고 가장자리는 어둡게 덮어 둥근 입체로 보이게 */
+  /* 장식 자체의 명암 — 왼쪽 위는 밝고 가장자리는 어둡게 덮어 둥근 입체로 보이게 */
   .orn .shade{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;
     background:radial-gradient(ellipse 52% 44% at 33% 23%,rgba(255,252,244,.30) 0%,
       rgba(255,248,232,.10) 28%,rgba(0,0,0,0) 50%,rgba(0,0,0,.22) 74%,rgba(0,0,0,.52) 100%);
@@ -307,7 +307,7 @@
   body.picking #scene{touch-action:none;cursor:crosshair;}
   body.picking .orn{cursor:crosshair;}
   .orn.pop{animation:hangIn .92s cubic-bezier(.22,.9,.28,1) both;}
-  /* 자리를 누르면 오너먼트가 3D로 톡 튀어나온다 */
+  /* 자리를 누르면 장식가 3D로 톡 튀어나온다 */
   .orn.pop3d{animation:orn3d .82s cubic-bezier(.18,.9,.24,1.16) both;}
   @keyframes orn3d{
     0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(.18) rotateY(72deg);
@@ -410,7 +410,7 @@
     .scene.finale-lit .orn .lit,.scene.finale-lit .orn::before,
     .scene.finale-lit .orn .thread::after{animation:none;}}
   /* ================= 완주 연출: 트리가 막 반짝인다 =================
-     네 겹으로 겹친다 — ① 트리 전체 금빛 파동 ② 오너먼트 전구가 살아남
+     네 겹으로 겹친다 — ① 트리 전체 금빛 파동 ② 장식 전구가 살아남
      ③ 트리 위 별빛 알갱이 ④ 꼭대기 별 폭발. 산타는 3.7초 뒤에 온다. */
   .finale{position:absolute;inset:0;pointer-events:none;opacity:0;
     background:radial-gradient(46% 38% at 52% 38%,rgba(255,232,180,.9) 0%,rgba(255,205,130,.35) 34%,rgba(255,190,110,0) 68%);
@@ -455,7 +455,7 @@
     74%{opacity:.30;}
     100%{opacity:.5;transform:translate(-50%,0) rotate(2.5deg) scale(1.06);}}
 
-  /* ② 오너먼트마다 달린 전구가 살아나 제각각 반짝인다 */
+  /* ② 장식마다 달린 전구가 살아나 제각각 반짝인다 */
   .scene.finale-lit .orn .lit{animation:ornTwinkle 1.35s ease-in-out infinite;
     animation-delay:var(--tw,0s);}
   @keyframes ornTwinkle{0%,100%{opacity:.30;}38%{opacity:1;}66%{opacity:.48;}}
@@ -574,8 +574,8 @@
   .grat small{display:block;font-family:var(--sans);font-style:normal;font-size:8.5px;letter-spacing:.36em;
     color:rgba(226,196,150,.78);margin-bottom:9px;text-transform:uppercase;font-weight:500;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  /* 감사 게이지 — 하단 오너먼트 줄 위 띠 안에서만. 게임처럼 차오르는 바 +
-     채운 자리에 얹힌 오너먼트 아이콘 + 22일 날짜 눈금. */
+  /* 감사 게이지 — 하단 장식 줄 위 띠 안에서만. 게임처럼 차오르는 바 +
+     채운 자리에 얹힌 장식 아이콘 + 22일 날짜 눈금. */
   .tray-gauge{position:relative;padding:5px 18px 4px;}
   .tg-top{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
   .tg-num{flex:0 0 auto;font-family:var(--sans);font-weight:700;font-size:21px;line-height:1;
@@ -612,7 +612,7 @@
   .tg-day.now b{color:#FFE9BE;}
   .tg-day.end b{color:rgba(246,228,190,.62);}
 
-  /* ---------- TRAY: 벨벳 위에 놓인 오너먼트 ---------- */
+  /* ---------- TRAY: 벨벳 위에 놓인 장식 ---------- */
   .tray{position:absolute;left:0;right:0;bottom:0;z-index:9;opacity:0;transition:opacity 1.2s ease;
     padding:0 0 calc(6px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg,rgba(9,8,10,0) 0%,rgba(10,8,10,.30) 16%,rgba(12,9,10,.74) 50%,rgba(14,10,11,.90) 100%);}
@@ -626,8 +626,10 @@
   .tray-hint{font-family:var(--disp);font-weight:300;font-size:12.5px;letter-spacing:.06em;
     color:rgba(246,234,212,.82);}
   /* 자리를 고르는 동안에는 안내를 눌러 그만둘 수 있다 */
-  .tray-hint.cancel{pointer-events:auto;cursor:pointer;color:#F6DCB0;
-    text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;}
+  .tray-hint.cancel{pointer-events:auto;cursor:pointer;color:#F6DCB0;}
+  .tray-hint .hint-cancel{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:999px;
+    border:1px solid rgba(246,220,172,.62);font-size:10.5px;letter-spacing:.02em;color:#F6DCB0;
+    font-family:var(--sans);font-weight:600;vertical-align:1px;}
   .tray-num{font-size:9.5px;letter-spacing:.14em;color:rgba(246,234,212,.42);white-space:nowrap;
     font-variant-numeric:tabular-nums;}
   .tray-write{border:1px solid rgba(216,184,120,.42);border-radius:999px;padding:5px 12px;
@@ -650,6 +652,26 @@
     filter:drop-shadow(0 10px 14px rgba(0,0,0,.8)) drop-shadow(0 0 12px rgba(255,196,120,.30));}
   .chip.sel::after{background:rgba(226,196,150,.8);transform:translateX(-50%) scaleX(1);}
   .chip.used{opacity:.4;}
+  /* 장식 위 연필 배지 — 누르면 감사를 쓰는 곳으로 간다는 표시 */
+  .chip-pen{position:absolute;right:6px;top:6px;width:17px;height:17px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;
+    background:linear-gradient(180deg,#7C1A28 0%,#4C0D16 100%);
+    border:1px solid rgba(246,220,172,.85);
+    box-shadow:0 2px 5px rgba(0,0,0,.55),0 0 8px rgba(240,198,124,.28);}
+  .chip-pen svg{width:9px;height:9px;display:block;fill:none;stroke:#FFEBC8;stroke-width:2.8;
+    stroke-linecap:round;stroke-linejoin:round;}
+  /* 오늘 감사를 아직 안 쓴 날 — 장식들이 숴 쉬듯 은은하게 빛난다 */
+  .tray.pulse .chip img{animation:chipBreath 2.9s ease-in-out infinite;animation-delay:var(--pd,0s);}
+  @keyframes chipBreath{
+    0%,100%{transform:translateY(0);
+      filter:drop-shadow(0 7px 9px rgba(0,0,0,.75));}
+    48%{transform:translateY(-2px);
+      filter:drop-shadow(0 8px 10px rgba(0,0,0,.70)) drop-shadow(0 0 11px rgba(255,214,150,.55));}}
+  .tray.pulse .chip-pen{animation:penGlow 2.9s ease-in-out infinite;animation-delay:var(--pd,0s);}
+  @keyframes penGlow{
+    0%,100%{box-shadow:0 2px 5px rgba(0,0,0,.55),0 0 8px rgba(240,198,124,.28);}
+    48%{box-shadow:0 2px 5px rgba(0,0,0,.5),0 0 14px rgba(255,214,150,.7);}}
+  @media (prefers-reduced-motion:reduce){.tray.pulse .chip img,.tray.pulse .chip-pen{animation:none;}}
 
   /* ---------- RECORDS: 크리스마스 밤, 트리에 매단 감사 태그 ---------- */
   .panel{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
@@ -784,10 +806,12 @@
     padding:13px 16px 11px;background:transparent;}
   .sheet-head::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:1px;
     background:linear-gradient(90deg,rgba(235,206,158,0),rgba(235,206,158,.22) 50%,rgba(235,206,158,0));}
-  .sheet-orn{position:relative;width:30px;height:42px;flex:0 0 auto;object-fit:contain;
-    filter:drop-shadow(0 4px 8px rgba(0,0,0,.50));}
+  .sheet-orn{position:relative;width:44px;height:60px;flex:0 0 auto;object-fit:contain;
+    filter:drop-shadow(0 5px 10px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,206,140,.16));}
   .sheet-head-txt{position:relative;min-width:0;flex:1 1 auto;}
-  .sheet-head h3{font-family:var(--sans);font-weight:600;font-size:16.5px;margin:0;line-height:1.25;
+  .sheet-kicker{display:block;font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.16em;
+    color:rgba(235,206,158,.72);margin-bottom:2px;}
+  .sheet-head h3{font-family:var(--sans);font-weight:700;font-size:19.5px;margin:0;line-height:1.2;
     letter-spacing:.005em;color:#f7ecda;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sheet-head p{margin:3px 0 0;font-size:11px;letter-spacing:.01em;color:rgba(246,234,212,.58);}
   .sheet-close{position:relative;flex:0 0 auto;width:32px;height:32px;border-radius:50%;
@@ -825,6 +849,13 @@
     letter-spacing:.05em;color:rgba(235,206,158,.36);font-variant-numeric:tabular-nums;}
   .line-count:empty{display:none;}
   .line.editing{border-bottom-color:rgba(235,206,158,.52);}
+  /* 하루 한 줄 — 번호 없이 넉넉한 한 칸(200자) */
+  .line.single{padding:10px 2px 8px;}
+  .line.single .n{display:none;}
+  .line.single .line-ta{min-height:132px;font-size:15px;line-height:1.62;}
+  .line.single .line-count{font-size:10px;letter-spacing:.04em;color:rgba(235,206,158,.55);margin-top:4px;}
+
+  /* 감사 세 가지를 모두 적어야 한다는 안내 */
   /* 감사 세 가지를 모두 적어야 한다는 안내 */
   .sheet-qnote{display:flex;align-items:center;justify-content:center;gap:8px;
     margin:12px 0 0;font-size:11.5px;line-height:1.6;letter-spacing:-.002em;
@@ -832,7 +863,7 @@
   .sheet-qnote b{font-weight:700;color:#EFD3A0;}
   .sheet-qnote svg{flex:0 0 auto;width:21px;height:21px;}
   .sheet-card.kb .pick,.sheet-card.kb .sheet-qnote{display:none;}
-  /* 오너먼트 고르기 — 시트 상단 가로 스크롤 */
+  /* 장식 고르기 — 시트 상단 가로 스크롤 */
   .pick{margin:11px 0 0;}
   .pick-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px;}
   .pick-head span:first-child{font-family:var(--sans);font-size:10.4px;font-weight:500;letter-spacing:.10em;
@@ -897,7 +928,7 @@
     border:0;background:transparent;color:rgba(240,230,214,.48);}
   .letter .close:active{color:rgba(240,230,214,.8);}
 
-  /* 머리: 작은 오너먼트 + 회차·날짜 한 줄 — 그게 전부 */
+  /* 머리: 작은 장식 + 회차·날짜 한 줄 — 그게 전부 */
   .letter-head{display:flex;align-items:center;gap:10px;padding:1px 34px 13px 0;}
   .letter-orn{width:24px;height:31px;flex:0 0 auto;object-fit:contain;opacity:.92;}
   .letter-meta{min-width:0;flex:1 1 auto;}
@@ -984,7 +1015,7 @@
   @keyframes ctaStar{0%,100%{opacity:1;}50%{opacity:.72;}}
   @media (prefers-reduced-motion:reduce){.corridor-cta .cta-star{animation:none;}}
   body.picking .corridor-cta{opacity:.28;pointer-events:none;}
-  /* 쓰기 시트가 열린 동안에는 아래 트레이를 가린다(시트 아래로 오너먼트가 비쳐 보이지 않게) */
+  /* 쓰기 시트가 열린 동안에는 아래 트레이를 가린다(시트 아래로 장식가 비쳐 보이지 않게) */
   body.sheet-open .tray{opacity:0;pointer-events:none;}
   @media (max-height:720px){
     .corridor-cta{height:38px;font-size:13px;}
@@ -1603,7 +1634,7 @@
     .invite-modal,.invite-modal-card{transition-duration:.01ms;}
   }
 
-  /* ---------- RECORDS: 오너먼트 한 줄, 감사 세 줄 ---------- */
+  /* ---------- RECORDS: 장식 한 줄, 감사 세 줄 ---------- */
   .entry-lines{flex:1 1 auto;min-width:0;}
   .entry-line{display:block;font-size:13px;line-height:1.5;letter-spacing:-.002em;
     color:rgba(246,241,231,.86);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1676,11 +1707,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           <ol class="guide-steps">
             <li>
               <span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.4" y="5.6" width="17.2" height="14.8" rx="3.2"/><path d="M3.4 10.2h17.2M8.2 3.4v4M15.8 3.4v4"/><path d="M7.8 14.1h.02M11.9 14.1h.02M16 14.1h.02M7.8 17.2h.02M11.9 17.2h.02"/></svg></span>
-              <span class="guide-txt"><em>매일 감사한 일 세 가지를 기록해요.</em></span>
+              <span class="guide-txt"><em>하루에 한 가지, 오늘의 감사를 기록해요.</em></span>
             </li>
             <li>
               <span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6v2.1"/><path d="M9.7 4.7h4.6"/><circle cx="12" cy="14" r="7.1"/><path d="M12 10.1l1.05 2.1 2.3.32-1.67 1.6.4 2.28L12 15.3l-2.08 1.1.4-2.28-1.67-1.6 2.3-.32z"/></svg></span>
-              <span class="guide-txt"><em>하루에 하나씩 오너먼트를 달아 트리를 완성해요.</em></span>
+              <span class="guide-txt"><em>하루에 하나씩 트리 장식을 달아 트리를 완성해요.</em></span>
             </li>
             <li>
               <span class="guide-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.6" r="3.1"/><path d="M3.5 19.6c0-3 2.5-5.4 5.5-5.4s5.5 2.4 5.5 5.4"/><circle cx="16.9" cy="9.8" r="2.5"/><path d="M15.4 14.7c2.9 0 5.2 2.1 5.2 4.9"/></svg></span>
@@ -1788,7 +1819,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     </div>
 
     <div class="tray" id="tray">
-      <div class="tray-gauge" id="gauge" aria-label="감사 오너먼트 0 / 22">
+      <div class="tray-gauge" id="gauge" aria-label="감사 장식 0 / 22">
         <div class="tg-top">
           <span class="tg-num" id="gaugeNum">0<span class="of">/22</span></span>
           <span class="tg-when"><span id="gaugeToday">1일차</span><span class="tg-sep">·</span><span id="gaugeGoal">22일차 <b>완성</b></span></span>
@@ -1797,15 +1828,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <div class="tg-days" id="gaugeDays" aria-hidden="true"></div>
       </div>
       <div class="tray-head">
-        <span class="tray-hint" id="trayHint">오너먼트를 골라 주세요</span>
+        <span class="tray-hint" id="trayHint">장식을 눌러 오늘의 감사를 써요</span>
         <button type="button" class="tray-write" id="recordBtn" style="display:none">감사 더 쓰기</button>
-        <span class="tray-num" id="trayNum">오늘 감사 0 / 3</span>
+        <span class="tray-num" id="trayNum">오늘 감사 0 / 1</span>
       </div>
       <div class="tray-row" id="trayRow"></div>
     </div>
 
     <!-- 친구 집 — 2안 기본 화면(안내 + 큰 감사 보기 바) -->
-    <p class="fv-guide" id="fvGuide" hidden><span class="sp">&#10022;</span> 반짝이는 오너먼트를 눌러 감사를 읽어 보세요</p>
+    <p class="fv-guide" id="fvGuide" hidden><span class="sp">&#10022;</span> 반짝이는 트리 장식을 눌러 감사를 읽어 보세요</p>
     <p class="fv-guide fv-none" id="fvNone" hidden>아직 작성한 감사가 없어요</p>
     <button type="button" class="fv-cta" id="fvCta" hidden>
       <span class="sp">&#10022;</span>
@@ -1826,7 +1857,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         </button>
       </div>
       <div class="fv-list" id="fvList"></div>
-      <p class="fv-hint" id="fvHint" hidden><span class="sp">&#10022;</span> 반짝이는 오너먼트를 눌러도 볼 수 있어요</p>
+      <p class="fv-hint" id="fvHint" hidden><span class="sp">&#10022;</span> 반짝이는 트리 장식을 눌러도 볼 수 있어요</p>
       <p class="fv-empty" id="fvEmpty" hidden>아직 작성한 감사가 없어요</p>
     </div>
   </section>
@@ -1871,7 +1902,6 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       <button type="button" class="invite-copy" id="inviteShare2">공유하기</button>
       <p class="invite-note">카카오톡·메시지로 바로 보내거나, 링크만 복사할 수 있어요.</p>
       <button type="button" class="invite-new" id="inviteCopy">내 초대 링크 복사</button>
-      <button type="button" class="invite-new" id="inviteNew">새 모임 방 만들기</button>
     </div>
     <p class="corridor-status" id="corridorNote"></p>
     <div id="roomList"></div>
@@ -1901,14 +1931,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 </div>
 
 <!-- ================= WRITE ================= -->
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="오너먼트와 감사">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="트리 장식과 감사">
   <div class="sheet-bg" id="sheetBg"></div>
   <div class="sheet-card">
     <div class="sheet-head">
       <img class="sheet-orn" id="sheetOrn" alt="" />
       <div class="sheet-head-txt">
-        <h3 id="sheetTitle">오너먼트</h3>
-        <p id="sheetSub">오늘의 감사 3가지 · 0 / 3</p>
+        <span class="sheet-kicker" id="sheetKicker">이 장식으로 감사 쓰기</span>
+        <h3 id="sheetTitle">트리 장식</h3>
+        <p id="sheetSub">오늘의 감사 · 0 / 1</p>
       </div>
       <button type="button" class="sheet-close" id="sheetClose" aria-label="닫기">&times;</button>
     </div>
@@ -1918,8 +1949,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <span class="sheet-round-all" id="sheetRoundAll">22회차까지</span>
       </div>
       <div class="pick" id="ornPick">
-        <div class="pick-head"><span>오너먼트 고르기</span><span class="pick-name" id="pickName">타탄 리본</span></div>
-        <div class="pick-row" id="ornPickRow" role="listbox" aria-label="오너먼트 종류"></div>
+        <div class="pick-head"><span>트리 장식 고르기</span><span class="pick-name" id="pickName">타탄 리본</span></div>
+        <div class="pick-row" id="ornPickRow" role="listbox" aria-label="트리 장식 종류"></div>
       </div>
       <div class="lines" id="lineList"></div>
       <p class="sheet-qnote" id="sheetQNote"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -1928,7 +1959,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <rect x="10.5" y="6.4" width="3" height="14.4" fill="#C9A257" stroke="#A87F2F" stroke-width=".8"/>
         <path d="M12 6.2C9.4 6.2 7.6 5.2 7.6 3.9c0-1.1.9-1.9 2-1.9 1.9 0 2.4 2.6 2.4 4.2z" fill="#F0D9A9" stroke="#B8913F" stroke-width=".9" stroke-linejoin="round"/>
         <path d="M12 6.2c2.6 0 4.4-1 4.4-2.3 0-1.1-.9-1.9-2-1.9-1.9 0-2.4 2.6-2.4 4.2z" fill="#F0D9A9" stroke="#B8913F" stroke-width=".9" stroke-linejoin="round"/>
-      </svg><span>감사 세 가지를 <b>모두 작성해야</b><br>트리에 오너먼트를 달 수 있어요!</span></p>
+      </svg><span>오늘의 감사를 <b>적어야</b><br>트리에 장식을 달 수 있어요.</span></p>
       <div class="sheet-foot">
         <button type="button" class="commit" id="commitBtn" disabled>다 썼어요 · 자리 고르기<svg class="commit-tree" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2 15.6 8.4H8.4Z M12 6.6 17.2 13.4H6.8Z M12 11.4 18.8 19.2H5.2Z M10.9 19.2h2.2v2.9h-2.2z" fill="currentColor"/></svg></button>
       </div>
@@ -1956,7 +1987,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <p class="letter-hint" id="letterHint">줄을 누르면 고칠 수 있어요.</p>
     <div class="letter-acts" id="letterActs"></div>
     <div class="letter-confirm" id="letterConfirm">
-      <p class="lc-q">이 오너먼트를 지울까요? 감사도 함께 빠져요.</p>
+      <p class="lc-q">이 장식을 지울까요? 감사도 함께 빠져요.</p>
       <div class="lc-row">
         <button type="button" class="lbtn lbtn-danger" id="confirmDelete">지우기</button>
         <button type="button" class="lbtn" id="cancelDelete">취소</button>
@@ -1996,7 +2027,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           <p class="lt-lead">친구들에게.</p>
           <div class="lt-body">
             <p>안녕하세요? 박미안입니다.</p>
-            <p>우리 22일 동안 하루에 세 가지씩,<br>벌써 66개의 감사를 찾았어요!</p>
+            <p>우리 22일 동안 하루에 하나씩,<br>벌써 22개의 감사를 찾았어요!</p>
             <p>사실 이 웹을 만들게 된 건,<br>스토리 무물에 친구들이 남겨준 고민들을<br>읽다가 같이 감사로 한 해를 마무리하면<br>좋겠다는 생각이 들어서였어요.</p>
             <p>그렇게 애들 챙기랴, 회사 일 하랴,<br>이틀 반을 거의 밤새워가며 만들었답니다ㅋㅋㅋ</p>
             <p>어때요? 별일 없던 날에도 찾아보니<br>감사할 게 있었고, 힘들었던 날에도<br>감사할 건 또 있었죠?</p>
@@ -2041,7 +2072,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   'use strict';
 
   var SLOT_TOTAL = 22;
-  var LINES_MAX = 3;
+  var LINES_MAX = 1;   /* 하루에 감사 한 줄(200자까지) */
 
   /* ---------------- 미리보기 (?preview=final | night | day) ----------------
      주소에 붙였을 때만 동작한다. 서버·저장소는 절대 건드리지 않고 이 화면 메모리에서만 만든다.
@@ -2099,7 +2130,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
   /* 회차별 질문 주제는 두지 않는다 — 세 칸 모두 주제 없는 자유 작성 */
 
-  /* 오너먼트는 하루 1개. 그 사람의 오너먼트 순번(생성 순)이 곧 회차. */
+  /* 장식는 하루 1개. 그 사람의 장식 순번(생성 순)이 곧 회차. */
   function roundIndexOf(e) {
     var src = activeEntries();
     var idx = src.indexOf(e);
@@ -2122,7 +2153,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     return Math.max(1, Math.min(SLOT_TOTAL, v));
   }
 
-  /* 오너먼트 도감 — id는 이미 저장된 트리 기록에 그대로 쓰이므로 바꾸지 않는다.
+  /* 장식 도감 — id는 이미 저장된 트리 기록에 그대로 쓰이므로 바꾸지 않는다.
      새로 만든 11~14번이 고르기 줄의 3·7·8·9번 자리에 들어간다. */
   var ORN = [
     { id: '01', name: '타탄 리본',      src: 'ornaments/01.png' },
@@ -2196,7 +2227,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   var KEY_MUSIC = 'gt_v10_music';   /* 이번 배포에서 한 번 초기화(기본 켜짐) */
   var DEFAULT_TITLE = 'My Gratitude';
 
-  /* 내 오너먼트들: { id, slot, orn, createdAt, texts:[{id,text,createdAt}] } */
+  /* 내 장식들: { id, slot, orn, createdAt, texts:[{id,text,createdAt}] } */
   var entries = [];
   var myTitle = '';
   var myId = '';
@@ -2209,7 +2240,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
      pendingNew = { orn, lines } — 시트에서 "다 썼어요"를 누른 뒤 자리를 고르는 동안의 초안 */
   var pendingNew = null;
   var placing = false;
-  var editing = null;          /* { slot, type, el } 트리에 달 대기 중인 오너먼트 */
+  var editing = null;          /* { slot, type, el } 트리에 달 대기 중인 장식 */
   var musicOn = false;
   var musicOffByUser = false;   /* 사용자가 직접 껐는지 */
   var bgmBlocked = false;       /* 브라우저가 자동 재생을 막았는지 */
@@ -2261,7 +2292,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       d: isFinite(pd) ? Math.min(1, Math.max(0, pd)) : null,
       orn: String(e.orn || e.type || '01'),
       createdAt: Number(e.createdAt) || (lines[0] && lines[0].createdAt) || Date.now(),
-      texts: lines.slice(0, LINES_MAX)
+      texts: lines.slice(0, 3)   /* 옛 3줄 데이터도 자르지 않는다 */
     };
   }
   /* 옛 형식(한 항목 = 감사 한 줄)을 같은 slot끼리 묶는다 */
@@ -2301,7 +2332,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       out.push(g);
     });
     out.forEach(function (g) {
-      g.texts = g.texts.slice(0, LINES_MAX);
+      g.texts = g.texts.slice(0, 3);
       if (!g.createdAt) g.createdAt = g.texts[0] ? g.texts[0].createdAt : Date.now();
     });
     return out.filter(function (g) { return g.texts.length > 0; });
@@ -2396,9 +2427,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
 
   /* ---------------- server ---------------- */
+  var forceSave = false;      /* 지우기처럼 정말 줄이는 저장에만 켠다 */
   function payloadOf() {
     return JSON.stringify({
       title: myTitle,
+      force: forceSave,
       entries: entries.map(function (e) {
         return {
           id: e.id,
@@ -2425,7 +2458,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       return r.json();
     }).then(function (res) {
       serverKnown = true;
+      forceSave = false;
       try { localStorage.removeItem(KEY_E); localStorage.removeItem(KEY_T); } catch (err) {}
+      /* 서버가 돌려준 개수와 화면이 맞는지 */
+      try {
+        window.__lastSave = { sent: entries.length, saved: (res && res.ornaments) };
+        if (res && typeof res.ornaments === 'number' && res.ornaments < entries.length && !forceSave) {
+          toast('일부 감사만 저장됐어요. 잠시 뒤 다시 맞출게요');
+        }
+      } catch (err) {}
       /* 첫 감사를 올린 순간 서버가 1일차를 정해 돌려준다 */
       if (res && res.startDate && res.startDate !== groupStart) {
         groupStart = String(res.startDate);
@@ -2433,16 +2474,49 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       }
       if (done) done();
     }).catch(function () {
+      forceSave = false;
       if (attempts > 0) setTimeout(function () { pushMine(attempts - 1, done); }, 1500);
       else toast('저장이 조금 늦어지고 있어요. 잠시 뒤 다시 시도할게요');
     });
   }
   var pushTimer = null;
-  function saveEntries() {
+  function saveEntries(force) {
     if (PREVIEW) return;          /* 미리보기는 어떤 것도 저장하지 않는다 */
     if (viewing) return;
+    if (force) forceSave = true;
     if (pushTimer) clearTimeout(pushTimer);
-    pushTimer = setTimeout(function () { pushTimer = null; pushMine(1); }, 200);
+    pushTimer = setTimeout(function () {
+      pushTimer = null;
+      /* 서버에 있는 내 감사를 못 받아 온 상태에서 저장하면 지난 감사가 지워진다.
+         먼저 /api/me 로 받아 와 합친 다음 저장한다. */
+      if (!serverKnown) { syncFirst(); return; }
+      pushMine(1);
+    }, 200);
+  }
+
+  function syncFirst() {
+    fetch('api/me', { cache: 'no-store', headers: apiHeaders() })
+      .then(function (r) {
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        var server = (data.entries || []).map(normalizeEntry).filter(Boolean);
+        if (server.length) {
+          var have = {};
+          server.forEach(function (e) { have[e.id] = 1; });
+          var extra = entries.filter(function (e) { return !have[e.id]; });
+          entries = server.concat(extra);
+          if (!myTitle && data.title) { myTitle = String(data.title).slice(0, 24); paintTitle(myTitle); }
+          if (data.startDate) groupStart = String(data.startDate);
+          refreshAll();
+        }
+        serverKnown = true;
+        pushMine(1);
+      })
+      .catch(function () {
+        toast('지난 감사를 먼저 확인하고 있어요. 잠시 뒤 다시 저장할게요');
+      });
   }
 
   /* ---------------- date ---------------- */
@@ -2606,7 +2680,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function chime() {
     try { sfxOrn.currentTime = 0; sfxOrn.volume = 0.5; var p = sfxOrn.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
   }
-  /* 오너먼트가 달리는 소리를 단 자리(좌/우)와 깊이에 따라 입체로 들려준다. */
+  /* 장식가 달리는 소리를 단 자리(좌/우)와 깊이에 따라 입체로 들려준다. */
   var actx = null, ornNode = null, ornPan = null, ornGain = null;
   function webAudio() {
     if (actx) return actx;
@@ -3140,7 +3214,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var gf = $('gaugeFill');
     if (gf) gf.style.width = Math.max(0, Math.min(100, n / SLOT_TOTAL * 100)).toFixed(2) + '%';
     var gb = $('gauge');
-    if (gb) gb.setAttribute('aria-label', '감사 오너먼트 ' + n + ' / ' + SLOT_TOTAL);
+    if (gb) gb.setAttribute('aria-label', '감사 장식 ' + n + ' / ' + SLOT_TOTAL);
 
     var off = dayOffset();
     var td = $('gaugeToday');
@@ -3148,7 +3222,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var gl = $('gaugeGoal');
     if (gl) gl.innerHTML = dayTag(SLOT_TOTAL - 1) + ' <b>완성</b>';
 
-    /* 바 위에 얹히는 오너먼트 — 채운 자리에, 실제로 단 모양 그대로 */
+    /* 바 위에 얹히는 장식 — 채운 자리에, 실제로 단 모양 그대로 */
     var pins = $('gaugePins');
     if (pins) {
       pins.textContent = '';
@@ -3186,7 +3260,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         days.appendChild(c);
       }
     }
-    $('trayNum').textContent = '오늘 감사 ' + todayLineCount() + ' / 3';
+    $('trayNum').textContent = '오늘 감사 ' + todayLineCount() + ' / 1';
     if (n >= SLOT_TOTAL - 1) prepareSanta();
   }
   /* ---------------- progressive scene ---------------- */
@@ -3238,7 +3312,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     img.style.removeProperty('filter');
     $('frontBranch').style.removeProperty('filter');
 
-    /* 불은 처음부터 살아 있고, 오너먼트가 늘수록 조금 더 밝아진다 */
+    /* 불은 처음부터 살아 있고, 장식가 늘수록 조금 더 밝아진다 */
     $('fireGlow').style.opacity = (0.72 + 0.28 * Math.min(1, n / 12)).toFixed(3);
     $('fireFloor').style.opacity = (0.55 + 0.45 * Math.min(1, n / 12)).toFixed(3);
     $('fireWall').style.opacity = (0.5 + 0.5 * Math.min(1, n / 12)).toFixed(3);
@@ -3287,7 +3361,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (t) t.classList.remove('play');
     if (sc) sc.classList.remove('finale-lit');
     if (box) { box.classList.remove('play', 'fade'); box.textContent = ''; }
-    /* 오너먼트마다 조금씩 다른 박자로 전구가 들어오게 */
+    /* 장식마다 조금씩 다른 박자로 전구가 들어오게 */
     var orns = ornLayer ? ornLayer.children : [];
     for (var i = 0; i < orns.length; i++) {
       orns[i].style.setProperty('--tw', (Math.random() * 0.9).toFixed(2) + 's');
@@ -3488,7 +3562,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       em.className = 'empty';
       em.textContent = viewing
         ? '이 방에는 아직 감사가 없어요.'
-        : '아직 적어 둔 감사가 없어요.\n오너먼트를 하나 달면 여기에 쌓여요.';
+        : '아직 적어 둔 감사가 없어요.\n장식을 하나 달면 여기에 쌓여요.';
       list.appendChild(em);
       return;
     }
@@ -3548,7 +3622,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     });
   }
 
-  /* ---------------- letter: 한 오너먼트의 감사 전부 ---------------- */
+  /* ---------------- letter: 한 장식의 감사 전부 ---------------- */
   var readId = null;
   var menuLine = -1;      /* ⋯ 메뉴를 연 줄 */
   var menuDel = -2;       /* -2 없음, 그 줄 지우기 확인 중 */
@@ -3607,7 +3681,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var del = d.createElement('button');
     del.type = 'button';
     del.className = 'lbtn lbtn-dim';
-    del.textContent = '오너먼트 지우기';
+    del.textContent = '장식 지우기';
     del.addEventListener('click', function () { showOrnConfirm(); });
     acts.appendChild(del);
   }
@@ -3789,11 +3863,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     for (var i = 0; i < entries.length; i++) if (entries[i].id === id) idx = i;
     if (idx < 0) { closeLetter(); return; }
     entries.splice(idx, 1);
-    saveEntries();
+    saveEntries(true);      /* 진짜로 지우는 경우만 서버에 명시한다 */
     closeLetter();
     if (sheetCtx) finishSheet();
     refreshAll();
-    toast('오너먼트를 지웠어요');
+    toast('장식을 지웠어요');
   }
   $('closeRead').addEventListener('click', closeLetter);
   $('readModal').addEventListener('click', function (ev) {
@@ -3802,12 +3876,12 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   $('cancelDelete').addEventListener('click', hideOrnConfirm);
   $('confirmDelete').addEventListener('click', function () { removeEntry(readId); });
 
-  /* ---------------- write sheet: 오너먼트 하나에 감사 세 줄 ---------------- */
+  /* ---------------- write sheet: 장식 하나에 감사 한 줄(200자) ---------------- */
   var sheet = $('sheet');
   var sheetCard = d.querySelector('.sheet-card');
   var sheetCtx = null;                 /* { slot, orn, entryId } */
-  var sheetLines = [null, null, null];
-  var sheetRound = 1;                  /* 지금 쓰는 오너먼트의 회차 */
+  var sheetLines = [null];   /* 하루 한 줄 */
+  var sheetRound = 1;                  /* 지금 쓰는 장식의 회차 */
   var activeLine = -1;
 
   /* 세 칸은 주제 없이 자유 작성 — 칸마다 안내 문구만 다르게 */
@@ -3840,17 +3914,19 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var o = ornOf(sheetCtx.orn);
     $('sheetOrn').src = o.src;
     $('sheetTitle').textContent = o.name;
-    $('sheetSub').textContent = '오늘의 감사 3가지 · ' + sheetLines.filter(Boolean).length + ' / 3';
+    $('sheetSub').textContent = '오늘의 감사 · ' + Math.min(1, sheetLines.filter(Boolean).length) + ' / 1';
     $('sheetRoundNow').textContent = roundTitle(sheetRound);
     $('sheetRoundAll').textContent = SLOT_TOTAL + '회차까지';
     var pn = $('pickName');
     if (pn) pn.textContent = o.name;
+    var kick = $('sheetKicker');
+    if (kick) kick.textContent = sheetCtx.entryId ? '이 장식의 감사 고치기' : '이 장식으로 감사 쓰기';
     var pick = $('ornPick');
-    if (pick) pick.style.display = sheetCtx.entryId ? '' : 'none';   /* 새 오너먼트는 이미 줄에서 골랐다 */
+    if (pick) pick.style.display = sheetCtx.entryId ? '' : 'none';   /* 새 장식는 이미 줄에서 골랐다 */
     paintPick();
   }
 
-  /* ---- 오너먼트 스타일 직접 고르기 ---- */
+  /* ---- 장식 스타일 직접 고르기 ---- */
   function paintPick() {
     var row = $('ornPickRow');
     if (!row || !sheetCtx) return;
@@ -3947,11 +4023,14 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function paintLines() {
     var box = $('lineList');
     box.textContent = '';
-    for (var i = 0; i < LINES_MAX; i++) {
+    /* 새 감사는 한 칸. 예전에 세 줄로 쓴 감사를 고칠 때는 그 줄들을 그대로 보여 준다 */
+    var rows = Math.max(LINES_MAX, sheetLines.length);
+    var single = rows === 1;
+    for (var i = 0; i < rows; i++) {
       (function (idx) {
         var cur = sheetLines[idx];
         var row = d.createElement('div');
-        row.className = 'line' + (idx === activeLine ? ' editing' : '');
+        row.className = 'line' + (single ? ' single' : '') + (idx === activeLine ? ' editing' : '');
         row.setAttribute('data-i', idx);
 
         var n = d.createElement('span');
@@ -3966,24 +4045,24 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         var ta = d.createElement('textarea');
         ta.className = 'line-ta';
         ta.rows = 1;
-        ta.maxLength = 100;
+        ta.maxLength = 200;
         ta.value = cur ? cur.text : '';
         ta.placeholder = sheetPh(idx);
         ta.setAttribute('autocomplete', 'off');
         ta.setAttribute('autocapitalize', 'off');
         ta.setAttribute('spellcheck', 'false');
-        ta.setAttribute('aria-label', '감사 ' + (idx + 1) + ' · ' + sheetPh(idx));
+        ta.setAttribute('aria-label', single ? '오늘의 감사' : ('감사 ' + (idx + 1) + ' · ' + sheetPh(idx)));
         wrap.appendChild(ta);
 
         var cnt = d.createElement('span');
         cnt.className = 'line-count';
-        cnt.textContent = (cur && cur.text) ? cur.text.length + ' / 100' : '';
+        cnt.textContent = (cur && cur.text ? cur.text.length : 0) + ' / 200';
         wrap.appendChild(cnt);
 
         row.appendChild(wrap);
 
         ta.addEventListener('input', function () {
-          if (ta.value.length > 100) ta.value = ta.value.slice(0, 100);
+          if (ta.value.length > 200) ta.value = ta.value.slice(0, 200);
           var v = ta.value.replace(/\s+$/, '');
           if (v) {
             sheetLines[idx] = {
@@ -3994,11 +4073,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           } else {
             sheetLines[idx] = null;
           }
-          cnt.textContent = ta.value.length ? ta.value.length + ' / 100' : '';
+          cnt.textContent = ta.value.length + ' / 200';
           var sub = $('sheetSub');
-          if (sub) sub.textContent = '오늘의 감사 3가지 · ' + filledLines() + ' / 3';
+          if (sub) sub.textContent = '오늘의 감사 · ' + Math.min(1, filledLines()) + ' / 1';
           autosize(ta);
-          /* 이미 트리에 단 오너먼트를 고치는 중이면 바로 저장한다 */
+          /* 이미 트리에 단 장식를 고치는 중이면 바로 저장한다 */
           if (sheetCtx.entryId) {
             var e = findEntry(sheetCtx.entryId);
             if (e) {
@@ -4039,7 +4118,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     editing = null;
     sheetCtx = null;
     activeLine = -1;
-    sheetLines = [null, null, null];
+    sheetLines = [null];
     d.body.classList.remove('sheet-open');
     if (!keepPlacement) {
       pendingNew = null;
@@ -4049,14 +4128,14 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       hidePlaceHints();
     }
   }
-  /* pos 없이 열면 "감사 쓰기부터" — 종류는 아래 오너먼트 줄에서 이미 골랐다 */
+  /* pos 없이 열면 "감사 쓰기부터" — 종류는 아래 장식 줄에서 이미 골랐다 */
   function openSheetNew(pos, ornType, draftLines) {
     sheetCtx = {
       x: pos ? pos.x : null, y: pos ? pos.y : null, d: pos ? pos.d : null,
       orn: ornType, entryId: null
     };
     sheetRound = Math.min(SLOT_TOTAL, ornamentCount() + 1);
-    sheetLines = [null, null, null];
+    sheetLines = [null];
     if (draftLines && draftLines.length) {
       for (var i = 0; i < draftLines.length && i < LINES_MAX; i++) sheetLines[i] = cp(draftLines[i]);
     }
@@ -4077,12 +4156,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (!e) return;
     sheetCtx = { x: e.x, y: e.y, d: e.d, orn: e.orn, entryId: e.id };
     sheetRound = roundNo(e);
-    sheetLines = [null, null, null];
-    e.texts.forEach(function (t, i) {
-      if (i < LINES_MAX) {
-        sheetLines[i] = { id: t.id, text: t.text, createdAt: t.createdAt, q: t.q || '' };
-      }
+    sheetLines = [];
+    e.texts.forEach(function (t) {
+      sheetLines.push({ id: t.id, text: t.text, createdAt: t.createdAt, q: t.q || '' });
     });
+    while (sheetLines.length < LINES_MAX) sheetLines.push(null);
     activeLine = -1;
     $('sheetErr').textContent = '';
     paintSheetHead();
@@ -4093,7 +4171,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     setTimeout(fitKeyboard, 60);
     var idx = (typeof focus === 'number' && focus >= 0) ? focus : -1;
     if (idx < 0) {
-      for (var i = 0; i < LINES_MAX; i++) if (!sheetLines[i]) { idx = i; break; }
+      for (var i = 0; i < sheetLines.length; i++) if (!sheetLines[i]) { idx = i; break; }
     }
     if (idx >= 0) setTimeout(function () { startLine(idx); }, 260);
   }
@@ -4101,7 +4179,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function beginPlacement() {
     if (!sheetCtx) return;
     var lines = sheetLines.filter(Boolean).map(cp);
-    if (lines.length < LINES_MAX) { $('sheetErr').textContent = '감사 세 가지를 모두 적어 주세요.'; return; }
+    if (lines.length < LINES_MAX) { $('sheetErr').textContent = '오늘의 감사를 적어 주세요.'; return; }
     pendingNew = { orn: sheetCtx.orn, lines: lines };
     finishSheet(true);
     placing = true;
@@ -4110,10 +4188,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     d.body.classList.add('picking', 'placing');
     showPlaceHints();
     paintTrayHint();
-    toast('트리에서 달 자리를 눌러 주세요');
   }
 
-  /* 자리를 눌렀을 때 — 그 자리에 오너먼트가 달린다(3D 연출 + 위치에 따른 효과음) */
+  /* 자리를 눌렀을 때 — 그 자리에 장식가 달린다(3D 연출 + 위치에 따른 효과음) */
   function placeOrnament(p) {
     if (!pendingNew || !p) return;
     var pn = pendingNew;
@@ -4153,7 +4230,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         if (!doneSeen() && santaGift && !santaGift.classList.contains('show')) showGift();
       }, 900 + 1300 + 11000);
     } else {
-      toast('오너먼트가 트리에 달렸어요');
+      toast('장식이 트리에 달렸어요');
       if (!inviteSeen()) setTimeout(function () { openInvite('first'); }, 1500);
     }
   }
@@ -4220,7 +4297,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   $('commitBtn').addEventListener('click', function () {
     if (!sheetCtx) return;
     if (sheetCtx.entryId) { closeSheet(false); return; }
-    if (filledLines() < LINES_MAX) { $('sheetErr').textContent = '감사 세 가지를 모두 적어 주세요.'; return; }
+    if (filledLines() < LINES_MAX) { $('sheetErr').textContent = '오늘의 감사를 적어 주세요.'; return; }
     beginPlacement();
   });
 
@@ -4231,20 +4308,27 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var full = ornamentCount() >= SLOT_TOTAL;
     var t = todayOrn();
     var closed = !!t || full;
-    pickList().forEach(function (o) {
+    pickList().forEach(function (o, i) {
       var b = d.createElement('button');
       b.type = 'button';
       b.className = 'chip' + (selectedType === o.id ? ' sel' : '') + (closed ? ' used' : '');
       b.setAttribute('data-type', o.id);
-      b.setAttribute('aria-label', o.name);
+      b.setAttribute('aria-label', o.name + ' 장식으로 감사 쓰기');
+      b.style.setProperty('--pd', (i * 0.18).toFixed(2) + 's');
       var img = d.createElement('img');
       img.src = o.src;
       img.alt = '';
       b.appendChild(img);
+      /* 누르면 글이 쓰인다 — 연필 배지 */
+      var pen = d.createElement('span');
+      pen.className = 'chip-pen';
+      pen.setAttribute('aria-hidden', 'true');
+      pen.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5.4v13.2M5.4 12h13.2"/></svg>';
+      b.appendChild(pen);
       b.addEventListener('click', function (ev) {
         ev.stopPropagation();
         if (viewing) return;
-        if (t) { toast('오늘은 이미 오너먼트를 달았어요'); return; }
+        if (t) { toast('오늘은 이미 장식을 달았어요'); return; }
         if (full) { toast('트리가 다 찼어요'); return; }
         /* 자리를 고르는 중이면 종류만 바꾼다 */
         if (placing && pendingNew) {
@@ -4254,7 +4338,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           paintChipSel();
           return;
         }
-        /* 새 순서: 오너먼트를 누르면 감사 쓰는 창이 먼저 뜬다 */
+        /* 새 순서: 장식를 누르면 감사 쓰는 창이 먼저 뜬다 */
         selectType(o.id);
         openSheetNew(null, o.id);
       });
@@ -4274,18 +4358,28 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (viewing) {
       hint = '읽기만 하는 방이에요';
     } else if (t) {
-      hint = t.texts.length >= LINES_MAX ? '오늘은 세 줄을 다 썼어요' : '오늘의 오너먼트 · 감사 ' + t.texts.length + ' / 3';
+      hint = t.texts.length >= LINES_MAX ? '오늘 감사는 다 썼어요' : '오늘의 장식 · 감사 ' + t.texts.length + ' / 1';
     } else if (full) {
       hint = '트리가 다 찼어요';
     } else if (placing) {
       hint = '트리에서 달 자리를 눌러 주세요';
     } else {
-      hint = '오너먼트를 눌러 오늘의 감사를 써 주세요';
+      hint = '장식을 눌러 오늘의 감사를 써요';
     }
-    $('trayHint').textContent = hint;
-    $('trayNum').textContent = '오늘 감사 ' + todayLineCount() + ' / 3';
+    var th0 = $('trayHint');
+    if (placing) {
+      /* 안내는 한 곳만 — 게이지를 가리지 않는 트레이 줄에서, 고른 장식 이름과 함께 */
+      var pn2 = pendingNew ? ornOf(pendingNew.orn).name : (selectedType ? ornOf(selectedType).name : '');
+      th0.innerHTML = '‘' + pn2 + '’ 달 자리를 눌러 주세요<span class="hint-cancel">그만두기</span>';
+    } else {
+      th0.textContent = hint;
+    }
+    $('trayNum').textContent = '오늘 감사 ' + todayLineCount() + ' / 1';
     var th = $('trayHint');
     if (th) th.classList.toggle('cancel', !!placing);
+    /* 오늘 아직 안 쓴 날에는 장식들이 은은하게 빛난다 */
+    var tr = $('tray');
+    if (tr) tr.classList.toggle('pulse', !viewing && !t && !full && !placing);
   }
 
   function paintChipSel() {
@@ -4321,7 +4415,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     paintTrayHint();
   }
 
-  /* ---------------- 오너먼트 자유 배치 (트리 위 아무 곳이나 톡 누르거나 끌어서) ---------------- */
+  /* ---------------- 장식 자유 배치 (트리 위 아무 곳이나 톡 누르거나 끌어서) ---------------- */
   /* 트리 실루엣 — 사진 속 나무는 위가 좁고 아래가 넓은 원뿔이라 사각 박스가 아니라
      높이마다 허용 폭이 달라진다. 가지 밖으로 나가면 안쪽으로 밀어 넣는다. */
   var TREE = { cx: 50.3, top: 17.5, base: 57.6, half: 24.6, pow: 0.75, inset: 3.2 };
@@ -4329,14 +4423,14 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var t = (Math.min(TREE.base, Math.max(TREE.top, y)) - TREE.top) / (TREE.base - TREE.top);
     return TREE.half * Math.pow(Math.max(0, t), TREE.pow);
   }
-  /* 하단 오너먼트 줄·게이지 띠를 덮지 않는 마지막 높이(%) */
+  /* 하단 장식 줄·게이지 띠를 덮지 않는 마지막 높이(%) */
   function treeMaxY() {
     var maxY = 60;
     var tray = $('tray'), scene = $('scene');
     if (tray && scene) {
       var tb = tray.getBoundingClientRect(), r = scene.getBoundingClientRect();
       if (tb.height && r.height) {
-        /* 오너먼트는 놓인 자리에서 아래로 ~5% 정도 매달려 내려온다 */
+        /* 장식는 놓인 자리에서 아래로 ~5% 정도 매달려 내려온다 */
         var lim = (tb.top - 8 - r.top) / r.height * 100 - 5;
         if (lim < maxY) maxY = lim;
       }
@@ -4395,7 +4489,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   var drag = null;   /* { x, y } 마지막으로 찍은 좌표 */
   function placeStart(ev) {
     if (viewing || !placing || !pendingNew) return;
-    if (todayOrn()) { toast('오늘은 이미 오너먼트를 달았어요'); cancelPlacement(); return; }
+    if (todayOrn()) { toast('오늘은 이미 장식을 달았어요'); cancelPlacement(); return; }
     if (ornamentCount() >= SLOT_TOTAL) { toast('트리가 다 찼어요'); return; }
     if (ev.target.closest && (ev.target.closest('.orn') || ev.target.closest('.hud'))) return;
     drag = scenePct(ev.clientX, ev.clientY);
@@ -4448,7 +4542,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (viewing) return;
     var t = todayOrn();
     if (!t) return;
-    if (t.texts.length >= LINES_MAX) { toast('오늘은 세 줄까지 썼어요'); return; }
+    if (t.texts.length >= LINES_MAX) { toast('오늘 감사는 다 썼어요'); return; }
     selectType(null);
     openSheetEntry(t.id, -1);
   });
@@ -4582,7 +4676,6 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
 
   if ($('inviteCopy')) $('inviteCopy').addEventListener('click', copyInvite);
-  if ($('inviteNew')) $('inviteNew').addEventListener('click', makeNewGroup);
 
   /* ---------------- 친구 초대 카드 (상단 버튼 · 첫 감사 후) ---------------- */
   var INVITE_SEEN_KEY = 'gt_v8_invite_seen';
@@ -4595,7 +4688,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function shareMessage() {
     var who = (myTitle || '').replace(/^\s+|\s+$/g, '');
     return (who && who !== 'My Gratitude' ? who + '님이 초대했어요. ' : '') +
-      '12월의 감사 트리 — 하루 세 가지 감사로 크리스마스까지 트리를 채워요.';
+      '12월의 감사 트리 — 하루 한 가지 감사로 크리스마스까지 트리를 채워요.';
   }
   function openInvite(mode) {
     var modal = $('inviteModal');
@@ -4884,7 +4977,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (viewing) {
       d.body.classList.add('visiting');
       $('visitName').textContent = viewing.title || '이름 없는 방';
-      $('visitSub').textContent = '감사 오너먼트 ' + ornamentCount() + '개';
+      $('visitSub').textContent = '감사 장식 ' + ornamentCount() + '개';
       renderFriendUI();
     } else {
       fvSheetOpen = false;
