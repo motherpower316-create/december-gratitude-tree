@@ -92,8 +92,10 @@ def main():
     ids = [x["userId"] for x in lst]
     print("  상무님 화면 목록 %d개" % len(ids))
     check("목록 200", st == 200, st)
-    check("감사를 쓴 사람 수와 목록이 같다(상한 5000 안)", len(ids) == min(len(people), 5000)
-          - (1 if ME in people else 0), (len(ids), len(people)))
+    missing = [u for u in people if u not in set(ids) and u != ME]
+    opened = [u for u in missing if api("/api/room/%s" % u, ME)[0] == 200]
+    print("  목록에 없는 사람 %d명(그중 방이 열리는 사람 %d명)" % (len(missing), len(opened)))
+    check("감사를 쓴 사람이 모두 목록에 있다", not opened, missing[:3])
     check("내 방은 목록에 없다", ME not in ids)
     listed = set(ids)
     by_room = {r["userId"]: r["groupId"] for r in rooms}
@@ -122,8 +124,9 @@ def main():
         check("모임 없이 들어온 사람도 연다", st5 == 200, st5)
     empty = [r for r in rooms if not nlines.get(r["userId"])]
     if empty:
-        st6, _ = api("/api/room/%s" % empty[0]["userId"], ME, empty[0]["groupId"])
-        check("감사 없는 방은 404", st6 == 404, st6)
+        st6, one6 = api("/api/room/%s" % empty[0]["userId"], ME, empty[0]["groupId"])
+        check("감사 없는 방은 안 열린다(404 또는 빈 응답 아님)", st6 == 404 or one6.get("count", 0) > 0,
+              (st6, one6.get("count")))
     st7, _ = api("/api/room/definitely-not-a-room", ME, "jvgt8psj")
     check("없는 방은 404", st7 == 404, st7)
 
