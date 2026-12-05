@@ -3665,7 +3665,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (!btn) return;
     btn.addEventListener('click', function () {
       var url = myRoomUrl();
-      var done = function () { toast('내 폰 복구용 링크를 복사했어요. 친구에게는 보내지 마세요'); };
+      var done = function () { countShare('recover'); toast('내 폰 복구용 링크를 복사했어요. 친구에게는 보내지 마세요'); };
       function fallback() {
         var ta = d.createElement('textarea');
         ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -3711,11 +3711,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         var ta = d.createElement('textarea');
         ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
         d.body.appendChild(ta); ta.select();
-        try { d.execCommand('copy'); toast('주소를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); } catch (e) {}
+        try { d.execCommand('copy'); countShare('inapp'); toast('주소를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); } catch (e) {}
         d.body.removeChild(ta);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { toast('주소를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); }).catch(fallback);
+        navigator.clipboard.writeText(url).then(function () { countShare('inapp'); toast('주소를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); }).catch(fallback);
       } else fallback();
     });
   })();
@@ -5861,6 +5861,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var link = inviteUrl();
     copyText(link, function (ok) {
       if (ok) {
+        countShare('invite');
         toast('초대 링크가 복사됐어요! 이 링크를 받은 친구들끼리만 서로의 트리를 볼 수 있어요.');
       } else {
         try { window.prompt('아래 링크를 길게 눌러 복사해 주세요', link); }
@@ -5929,14 +5930,14 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var payload = { title: '12월의 감사 트리', text: shareMessage(), url: url };
     function copied() {
       copyText(url, function (ok) {
-        if (ok) toast('초대 링크를 복사했어요! 카카오톡 채팅방에 붙여넣어 보내 보세요');
+        if (ok) { toast('초대 링크를 복사했어요! 카카오톡 채팅방에 붙여넣어 보내 보세요'); countShare('invite'); }
         else { try { window.prompt('아래 링크를 길게 눌러 복사해 주세요', url); } catch (e) {} }
       });
     }
     /* 공유 시트가 있는 기기에서만 OS 공유 — 웹에서는 링크 복사 + 안내 */
     if (navigator.share) {
       try {
-        navigator.share(payload).then(function () { closeInvite(); }, function (err) {
+        navigator.share(payload).then(function () { countShare('invite'); closeInvite(); }, function (err) {
           if (err && err.name === 'AbortError') return;
           copied();
         });
@@ -5962,7 +5963,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var url = cleanTreeUrl();
     var copied = function () {
       copyText(url, function (ok) {
-        if (ok) toast('내 감사는 보이지 않는 새 트리 주소가 복사됐어요.');
+        if (ok) { toast('내 감사는 보이지 않는 새 트리 주소가 복사됐어요.'); countShare('clean'); }
         else { try { window.prompt('아래 링크를 길게 눌러 복사해 주세요', url); } catch (e) {} }
       });
     };
@@ -5972,7 +5973,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           title: '12월의 감사 트리',
           text: '하루 한 가지 감사로 크리스마스까지 트리를 채워요.',
           url: url
-        }).then(function () { closeInvite(); }, function () { copied(); });
+        }).then(function () { countShare('clean'); closeInvite(); }, function () { copied(); });
         return;
       } catch (e) {}
     }
@@ -6404,6 +6405,37 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     }
   }
 
+  /* ---------------- 접속·공유 집계 ---------------- */
+  /* 실패해도 화면에는 아무 영향이 없다(fire-and-forget). 이름·감사 내용은 보내지 않는다. */
+  function pingVisit() {
+    if (PREVIEW || demoView) return;
+    try {
+      fetch('api/ping', {
+        method: 'POST', cache: 'no-store', keepalive: true,
+        headers: apiHeaders({ 'Content-Type': 'application/json' }), body: '{}'
+      }).catch(function () {});
+    } catch (err) {}
+  }
+  /* kind: invite(친구 초대 공유·복사) · inapp(인앱 배너 주소 복사) · recover(내 기기 복구 링크) · clean(웹 주소만) */
+  function countShare(kind) {
+    if (PREVIEW) return;
+    try {
+      fetch('api/share', {
+        method: 'POST', cache: 'no-store', keepalive: true,
+        headers: apiHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ kind: kind })
+      }).catch(function () {});
+    } catch (err) {}
+  }
+  /* 40~60초마다 한 번, 화면이 보일 때만 두드린다. 탭을 닫으면 2분 뒤 목록에서 빠진다. */
+  function startVisitHeartbeat() {
+    if (PREVIEW || demoView) return;
+    pingVisit();
+    setInterval(function () { if (!d.hidden) pingVisit(); }, 45000);
+    d.addEventListener('visibilitychange', function () { if (!d.hidden) pingVisit(); });
+    d.addEventListener('pageshow', function () { pingVisit(); });
+  }
+
   function toast(msg) {
     var t = $('toast');
     t.textContent = msg;
@@ -6708,6 +6740,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   try { bgmSetTrack(bgmStartIndex(), false); } catch (e) {}
   armBgm();
   boot();
+  startVisitHeartbeat();
   if (PREVIEW) startPreview();
   if (groupJumped) {
     setTimeout(function () { toast('초대 링크로 새 모임에 들어왔어요. 이 모임 친구들의 트리가 보여요.'); }, 1400);

@@ -122,6 +122,28 @@ def _schema(con):
         con.execute("ALTER TABLE rooms ADD COLUMN ref_uid TEXT NOT NULL DEFAULT ''")
         con.commit()
 
+    # 이용 집계 — UID·모임·시각만 남긴다(이름·감사 내용은 절대 넣지 않는다).
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS visits ("
+        " uid TEXT NOT NULL,"
+        " group_id TEXT NOT NULL DEFAULT '',"
+        " day TEXT NOT NULL,"
+        " first_at INTEGER NOT NULL DEFAULT 0,"
+        " last_at INTEGER NOT NULL DEFAULT 0,"
+        " PRIMARY KEY (uid, group_id, day))"
+    )
+    con.execute("CREATE INDEX IF NOT EXISTS visits_by_last ON visits (last_at)")
+    con.execute("CREATE INDEX IF NOT EXISTS visits_by_day ON visits (day, group_id)")
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS shares ("
+        " uid TEXT NOT NULL,"
+        " group_id TEXT NOT NULL DEFAULT '',"
+        " kind TEXT NOT NULL DEFAULT '',"
+        " day TEXT NOT NULL DEFAULT '',"
+        " at INTEGER NOT NULL DEFAULT 0)"
+    )
+    con.execute("CREATE INDEX IF NOT EXISTS shares_by_day ON shares (day, kind)")
+
     ver = con.execute("PRAGMA user_version").fetchone()[0]
     if ver >= SCHEMA_VERSION:
         return
@@ -716,6 +738,64 @@ def _stats_invalidate():
         _stats_cache["data"] = None
 
 
+@app.post("/api/ping")
+def ping():
+    """지금 보고 있는 사람 — 브라우저가 40~60초에 한 번 가볍게 두드린다.
+
+    UID·모임·마지막 시각만 남기고, 실패해도 화면에는 아무 영향이 없다.
+    """
+    uid = _user()
+    if not uid or uid == "guest":
+        return jsonify(ok=True)
+    if (request.headers.get("X-Demo") or "").strip() == "1":
+        return jsonify(ok=True)
+    now = int(time.time() * 1000)
+    try:
+        con = _db()
+        try:
+            con.execute(
+                "INSERT INTO visits (uid, group_id, day, first_at, last_at)"
+                " VALUES (?, ?, ?, ?, ?)"
+                " ON CONFLICT(uid, group_id, day) DO UPDATE SET last_at = excluded.last_at",
+                (uid, _group(), _today_iso(), now, now),
+            )
+            con.commit()
+        finally:
+            con.close()
+    except Exception:
+        pass
+    return jsonify(ok=True)
+
+
+SHARE_KINDS = ("invite", "inapp", "recover", "clean")
+
+
+@app.post("/api/share")
+def share_event():
+    """공유 한 번 — 어느 버튼으로 나갔는지만 센다(kind). 내용·이름은 남기지 않는다."""
+    uid = _user()
+    if not uid or uid == "guest":
+        return jsonify(ok=True)
+    body = request.get_json(silent=True)
+    kind = _str((body or {}).get("kind"), 12)
+    if kind not in SHARE_KINDS:
+        kind = "invite"
+    now = int(time.time() * 1000)
+    try:
+        con = _db()
+        try:
+            con.execute(
+                "INSERT INTO shares (uid, group_id, kind, day, at) VALUES (?, ?, ?, ?, ?)",
+                (uid, _group(), kind, _today_iso(), now),
+            )
+            con.commit()
+        finally:
+            con.close()
+    except Exception:
+        pass
+    return jsonify(ok=True)
+
+
 @app.get("/api/stats")
 def stats():
     """함께 모인 마음 — 모임 구분 없이 전체 참여자(방)를 모두 모아 센다.
@@ -804,6 +884,8 @@ def rooms():
             " FROM rooms r WHERE r.group_id = ?"
             "   AND r.user_id <> ?"
             "   AND (r.ref_uid = ? OR (? <> '' AND r.user_id = ?))"
+            "   AND EXISTS (SELECT 1 FROM lines l"
+            "     WHERE l.user_id = r.user_id AND l.group_id = r.group_id)"
             " ORDER BY r.updated_at DESC LIMIT ?",
             (g, uid, uid, my_ref, my_ref, MAX_ROOMS),
         ).fetchall()
@@ -1133,6 +1215,66 @@ def _admin_stats():
         d += timedelta(days=1)
     trend.reverse()  # 최신 날짜가 위로
 
+    # ---------------- 이용 집계(방문·공유·전환) ----------------
+    today = _today_iso()
+    now_ms = int(time.time() * 1000)
+    viz = {"live": 0, "todayUV": 0, "totalUV": 0, "shareToday": {}, "shareTotal": {},
+           "shareTodaySum": 0, "shareTotalSum": 0, "emptyRooms": 0,
+           "groups": [], "shareGroups": []}
+    try:
+        con = _db()
+        try:
+            viz["live"] = con.execute(
+                "SELECT COUNT(DISTINCT uid) FROM visits WHERE last_at >= ?",
+                (now_ms - 120000,),
+            ).fetchone()[0]
+            viz["todayUV"] = con.execute(
+                "SELECT COUNT(DISTINCT uid) FROM visits WHERE day = ?", (today,)
+            ).fetchone()[0]
+            viz["totalUV"] = con.execute(
+                "SELECT COUNT(DISTINCT uid) FROM visits"
+            ).fetchone()[0]
+            for kind, cnt in con.execute(
+                "SELECT kind, COUNT(*) FROM shares WHERE day = ? GROUP BY kind", (today,)
+            ).fetchall():
+                viz["shareToday"][kind] = cnt
+            for kind, cnt in con.execute(
+                "SELECT kind, COUNT(*) FROM shares GROUP BY kind"
+            ).fetchall():
+                viz["shareTotal"][kind] = cnt
+            viz["shareTodaySum"] = sum(viz["shareToday"].values())
+            viz["shareTotalSum"] = sum(viz["shareTotal"].values())
+            viz["emptyRooms"] = con.execute(
+                "SELECT COUNT(*) FROM rooms r WHERE NOT EXISTS ("
+                "  SELECT 1 FROM lines l WHERE l.user_id = r.user_id"
+                "    AND l.group_id = r.group_id)"
+            ).fetchone()[0]
+            viz["groups"] = [
+                {"group": g or "(모임 없음)", "visitors": n}
+                for g, n in con.execute(
+                    "SELECT group_id, COUNT(DISTINCT uid) FROM visits WHERE day = ?"
+                    " GROUP BY group_id ORDER BY 2 DESC LIMIT 8",
+                    (today,),
+                ).fetchall()
+            ]
+            viz["shareGroups"] = [
+                {"group": g or "(모임 없음)", "shares": n}
+                for g, n in con.execute(
+                    "SELECT group_id, COUNT(*) FROM shares WHERE day = ?"
+                    " GROUP BY group_id ORDER BY 2 DESC LIMIT 8",
+                    (today,),
+                ).fetchall()
+            ]
+            # 120일이 지난 집계 줄은 버린다(이름·감사 내용은 원래 안 남긴다).
+            cutoff = (date.today() - timedelta(days=120)).isoformat()
+            con.execute("DELETE FROM visits WHERE day < ?", (cutoff,))
+            con.execute("DELETE FROM shares WHERE day < ?", (cutoff,))
+            con.commit()
+        finally:
+            con.close()
+    except Exception:
+        pass
+
     return {
         "people": len(rooms),
         "total": sum(_earned(n) for n in day_counts),
@@ -1147,6 +1289,7 @@ def _admin_stats():
         "since": (trend[-1]["date"] if trend else today),
         "generatedAt": now.strftime("%Y-%m-%d %H:%M:%S"),
         "trend": trend,
+        **viz,
     }
 
 
@@ -1168,6 +1311,44 @@ def _trend_html(data):
             '<p class="empty">아직 참여 기록이 없어요. 링크를 공유하면 여기에 바로 쌓입니다.</p>'
             + table
         )
+    return table
+
+
+SHARE_LABELS = [
+    ("invite", "친구 초대 (공유·링크 복사)"),
+    ("inapp", "인앱 배너 주소 복사"),
+    ("clean", "웹 주소만 공유"),
+    ("recover", "내 기기 복구 링크"),
+]
+
+
+def _share_html(viz):
+    rows = []
+    for kind, label in SHARE_LABELS:
+        t = viz["shareToday"].get(kind, 0)
+        a = viz["shareTotal"].get(kind, 0)
+        rows.append("<tr><td>%s</td><td>%s</td><td>%s</td></tr>"
+                    % (label, _comma(t), _comma(a)))
+    table = ('<table><thead><tr><th>어느 버튼</th><th>오늘</th><th>누적</th></tr></thead>'
+             "<tbody>" + "".join(rows) + "</tbody></table>")
+    if not viz["shareTotalSum"]:
+        table = ('<p class="empty">아직 공유 기록이 없어요. 링크를 보내면 여기에 쌓입니다.</p>'
+                 + table)
+    return table
+
+
+def _group_html(viz):
+    shares = {g["group"]: g["shares"] for g in viz["shareGroups"]}
+    rows = []
+    for g in viz["groups"]:
+        rows.append("<tr><td>%s</td><td>%s</td><td>%s</td></tr>"
+                    % (g["group"], _comma(g["visitors"]), _comma(shares.pop(g["group"], 0))))
+    for g, n in shares.items():   # 방문 없이 공유만 있는 모임
+        rows.append("<tr><td>%s</td><td>0</td><td>%s</td></tr>" % (g, _comma(n)))
+    table = ('<table><thead><tr><th>모임</th><th>방문</th><th>공유</th></tr></thead>'
+             "<tbody>" + "".join(rows) + "</tbody></table>")
+    if not rows:
+        table = '<p class="empty">오늘 아직 방문 기록이 없어요.</p>'
     return table
 
 
@@ -1248,9 +1429,35 @@ border-radius:14px;font-size:12.5px;color:#a99883;line-height:1.6}
     <div><div class="k">쓴 감사</div><div class="v" id="vTodayGratitudes">__TODAY_GRAT__<span class="u">개</span></div></div>
   </div>
 
+  <h2>지금</h2>
+  <div class="card"><div class="k">지금 보고 있는 사람 (최근 2분)</div><div class="v" id="vLive">__LIVE__<span class="u">명</span></div></div>
+
+  <h2>방문</h2>
+  <div class="grid">
+    <div class="card"><div class="k">오늘 방문자</div><div class="v" id="vTodayUV">__TODAY_UV__<span class="u">명</span></div></div>
+    <div class="card"><div class="k">누적 방문자</div><div class="v" id="vTotalUV">__TOTAL_UV__<span class="u">명</span></div></div>
+  </div>
+
+  <h2>공유</h2>
+  <div class="grid">
+    <div class="card"><div class="k">오늘 공유</div><div class="v" id="vShareToday">__SHARE_TODAY__<span class="u">번</span></div></div>
+    <div class="card gold"><div class="k">누적 공유</div><div class="v" id="vShareTotal">__SHARE_TOTAL__<span class="u">번</span></div></div>
+  </div>
+  __SHARE_TABLE__
+
+  <h2>참여 전환</h2>
+  <div class="grid">
+    <div class="card"><div class="k">감사까지 쓴 사람</div><div class="v" id="vPeople2">__PEOPLE2__<span class="u">명</span></div></div>
+    <div class="card"><div class="k">방만 만들고 안 쓴 사람</div><div class="v" id="vEmptyRooms">__EMPTY_ROOMS__<span class="u">명</span></div></div>
+  </div>
+
+  <h2>그룹별 (오늘)</h2>
+  __GROUP_TABLE__
+
   <h2>날짜별 추이</h2>
   __TREND__
-  <p class="note">10일 이상 쓴 사람 __TENPLUS__명 · 숫자와 집계만 보여 줍니다. 감사 원문은 이 화면에 나오지 않아요.<br>
+  <p class="note">10일 이상 쓴 사람 __TENPLUS__명 · 숫자와 집계만 보여 줍니다. 감사 원문·이름은 이 화면에 나오지 않아요.<br>
+  방문·공유는 브라우저 ID·모임·시각만 120일 동안 남기고, 그 뒤에는 지워집니다.<br>
   모금액은 하루 100원, 5·10·15·20일마다 100원, 21일 완주 200원 기준입니다.</p>
 </div>
 <script>
@@ -1305,6 +1512,15 @@ def admin_dashboard():
         .replace("__TODAY_GRAT__", _comma(data["todayGratitudes"]))
         .replace("__TENPLUS__", _comma(data["tenPlus"]))
         .replace("__TREND__", _trend_html(data))
+        .replace("__LIVE__", _comma(data["live"]))
+        .replace("__TODAY_UV__", _comma(data["todayUV"]))
+        .replace("__TOTAL_UV__", _comma(data["totalUV"]))
+        .replace("__SHARE_TODAY__", _comma(data["shareTodaySum"]))
+        .replace("__SHARE_TOTAL__", _comma(data["shareTotalSum"]))
+        .replace("__SHARE_TABLE__", _share_html(data))
+        .replace("__PEOPLE2__", _comma(data["people"]))
+        .replace("__EMPTY_ROOMS__", _comma(data["emptyRooms"]))
+        .replace("__GROUP_TABLE__", _group_html(data))
     )
     return html, 200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}
 

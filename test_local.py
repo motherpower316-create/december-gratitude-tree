@@ -633,6 +633,62 @@ check("채운 뒤에는 보인다", "oldroom" in ids("me1"), ids("me1"))
 check("다른 모임은 안 건드린다", "oldroom" not in ids("u1"))
 check("옛 방 감사는 그대로", c.get("/api/room/oldroom", headers=H("me1", G)).get_json().get("count") == 1)
 
+print("[17] 친구가 많아도 목록은 '감사를 쓴 방'으로 채운다")
+G17 = "many1"
+names = []
+for i in range(55):
+    uid = "m%02d" % i
+    st = c.post("/api/entries", data=json.dumps({"title": "친구%d" % i,
+          "refUid": "bigme", "entries": [entry("o" + uid, "많은 친구 점검 감사 %d" % i)]} ),
+          headers=H(uid, G17)).status_code
+    if st == 200:
+        names.append(uid)
+check("친구 방 55개 만들기", len(names) == 55, len(names))
+lst = c.get("/api/rooms", headers=H("bigme", G17)).get_json()
+check("목록 상한(50)까지 감사를 쓴 방으로 채운다", len(lst) == 50, len(lst))
+check("빈 방이 섞여 목록이 줄지 않는다", all(x["count"] >= 1 for x in lst))
+
+print("[18] 이용 집계 — 접속·공유·전환")
+check("핑 주소", "api/ping" in html and "startVisitHeartbeat" in html)
+check("40~60초마다·화면이 보일 때만", "}, 45000);" in html and "if (!d.hidden) pingVisit();" in html)
+check("핑은 실패해도 조용히", ".catch(function () {});" in html)
+check("공유 집계 주소", "api/share" in html and "'invite'" in html and "'inapp'" in html
+      and "'recover'" in html and "'clean'" in html)
+before_empty = c.get("/admin/dashboard.json?token=test-token-123").get_json()["emptyRooms"]
+c.post("/api/ping", headers=H("visit-a", "gv"))
+c.post("/api/ping", headers=H("visit-b", "gv"))
+c.post("/api/ping", headers=H("visit-a", "gv"))
+c.post("/api/ping", headers=H("visit-a", "gv2"))
+c.post("/api/ping", headers={"X-Web-User": "visit-demo", "X-Group-Id": "gv", "X-Demo": "1"})
+check("핑은 없어도 200", c.post("/api/ping").status_code == 200)
+check("핑은 방을 만들지 않는다", c.get("/api/rooms", headers=H("visit-a", "gv")).get_json() == [])
+dash = c.get("/admin/dashboard.json?token=test-token-123").get_json()
+check("지금 보고 있는 사람 = 서로 다른 브라우저", dash["live"] >= 2, dash["live"])
+check("데모 보기는 안 센다", dash["todayUV"] >= 2 and "visit-demo" not in json.dumps(dash))
+check("누적 방문자", dash["totalUV"] >= 2, dash["totalUV"])
+check("그룹별 방문에 gv", any(g["group"] == "gv" and g["visitors"] >= 2 for g in dash["groups"]),
+      dash["groups"][:3])
+for kind, uid in (("invite", "visit-a"), ("inapp", "visit-a"), ("recover", "visit-b"),
+                  ("bogus", "visit-b")):
+    c.post("/api/share", data=json.dumps({"kind": kind}), headers=H(uid, "gv"))
+dash = c.get("/admin/dashboard.json?token=test-token-123").get_json()
+check("오늘 공유 합계", dash["shareTodaySum"] >= 4, dash["shareToday"])
+check("이상한 값은 초대 공유로", dash["shareToday"].get("invite", 0) >= 2, dash["shareToday"])
+check("버튼별 구분", dash["shareToday"].get("inapp") == 1 and dash["shareToday"].get("recover") == 1,
+      dash["shareToday"])
+check("누적 공유", dash["shareTotalSum"] >= dash["shareTodaySum"], dash["shareTotalSum"])
+check("그룹별 공유에 gv", any(g["group"] == "gv" and g["shares"] >= 4 for g in dash["shareGroups"]),
+      dash["shareGroups"][:3])
+c.post("/api/entries", data=json.dumps({"title": "이름만"}), headers=H("nameroom", "gv"))
+dash2 = c.get("/admin/dashboard.json?token=test-token-123").get_json()
+check("방만 만들고 안 쓴 사람", dash2["emptyRooms"] >= before_empty + 1, (before_empty, dash2["emptyRooms"]))
+hr = c.get("/admin/dashboard?token=test-token-123").get_data(as_text=True)
+check("대시보드에 지금 보는 사람", "지금 보고 있는 사람" in hr)
+check("대시보드에 방문자·공유", "오늘 방문자" in hr and "누적 공유" in hr and "어느 버튼" in hr)
+check("대시보드에 참여 전환", "방만 만들고 안 쓴 사람" in hr)
+check("대시보드에 그룹별 표", "그룹별" in hr)
+check("대시보드에 이름은 안 나온다", "이름만" not in hr and "방주인A" not in hr)
+
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)
 raise SystemExit(1 if fail else 0)

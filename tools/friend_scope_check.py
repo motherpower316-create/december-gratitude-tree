@@ -89,9 +89,15 @@ def main():
     rooms = {r["userId"]: r for r in (exp.get("rooms") or []) if r["groupId"] == GROUP}
     print("  이 모임 방 %d개" % len(rooms))
     mine = [u for u in rooms if u == ME]
+    nlines = {}
+    for ln in exp.get("lines") or []:
+        if ln.get("groupId") == GROUP:
+            nlines[ln.get("userId")] = nlines.get(ln.get("userId"), 0) + 1
     inviters = [u for u, r in rooms.items() if r.get("refUid") == ME]
+    listed = [u for u in inviters if nlines.get(u)]   # 목록에는 감사를 쓴 방만 나온다
     others = [u for u in rooms if u != ME and u not in inviters]
-    print("  내가 초대한 방 %d개 · 관계없는 방 %d개" % (len(inviters), len(others)))
+    print("  내가 초대한 방 %d개(그중 감사 쓴 방 %d개) · 관계없는 방 %d개"
+          % (len(inviters), len(listed), len(others)))
     print("  내 방: %s" % (mine[0][:13] if mine else "없음"))
 
     print("[1] 내 화면 — 초대한 지인만 보인다")
@@ -99,7 +105,8 @@ def main():
     ids = sorted(x["userId"] for x in lst)
     check("목록은 200", st == 200, st)
     check("내 방은 목록에 없다(화면이 따로 넣는다)", ME not in ids)
-    check("목록 = 내가 초대한 방과 정확히 같다", ids == sorted(inviters), (len(ids), len(inviters)))
+    check("목록 = 내가 초대한 방 중 감사를 쓴 방과 정확히 같다", ids == sorted(listed),
+          (len(ids), len(listed)))
     check("같은 모임의 관계없는 방은 안 보인다", all(u not in ids for u in others), ids)
     stranger = "scopechk-%d" % int(time.time())
     st2, lst2 = api("/api/rooms", stranger, GROUP)
@@ -155,8 +162,8 @@ def main():
             check("초대 링크에 from=내 UID", ("from=%s" % ME) in u, u)
             check("초대 링크에 me= 없음", "me=" not in u, u)
         rows = page.evaluate("Array.from(document.querySelectorAll('#roomList .room-row')).map(function(b){return b.textContent.trim()})")
-        check("화면 목록 = 내 방 + 초대한 지인", len(rows) == len(inviters) + 1,
-              (len(rows), len(inviters)))
+        check("화면 목록 = 내 방 + 초대한 지인", len(rows) == len(listed) + 1,
+              (len(rows), len(listed)))
         check("JS 오류 없음", not errs, errs[:3])
         page.screenshot(path="downloads/friend-scope-mine.png")
         c.close()
