@@ -210,6 +210,28 @@ check("인앱 UA 감지", "function inappNotice" in html and "navigator.userAgen
 check("일반 브라우저는 숨김(기본 hidden)", 'class="inapp-bar" id="inappBar" hidden' in html)
 check("닫기 기억", "gt_inapp_off" in html)
 
+print("[1i] BGM 자동재생 — 아이폰에서 문을 열면 음악이 난다")
+check("audio 태그에 곡 주소가 처음부터 박혀 있다",
+      '<audio id="bgm" src="bgm-jazz.mp3" loop preload="auto" playsinline></audio>' in html)
+check("음악 저장 키 v12 (기본 켜짐으로 한 번 초기화)", "var KEY_MUSIC = 'gt_v12_music';" in html)
+check("같은 곡이면 src 를 다시 대입하지 않는다",
+      "function bgmTrackName()" in html and "if (bgmTrackName() !== want) {" in html)
+check("load() 는 곡이 바뀔 때만", "bgm.load();" in html
+      and html.split("function bgmSetTrack", 1)[1].split("bgm.addEventListener('ended'", 1)[0].count("bgm.load();") == 1)
+check("첫 제스처를 pointerdown·touchstart 부터 듣는다",
+      "['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click', 'keydown']" in html)
+check("재생에 성공해야 리스너를 걷는다",
+      "function disarmBgmRetry()" in html and "paintMusic(); disarmBgmRetry(); fadeBgmUp();" in html)
+check("실패하면 다시 걸어 둔다", "musicOn = false; bgmBlocked = true; paintMusic(); armBgmRetry();" in html
+      and "if (!musicOffByUser) { bgmBlocked = true; armBgmRetry(); }" in html)
+check("시작 볼륨 0.25 (0 에서 올리지 않는다)", "var BGM_START_VOL = 0.25;" in html and "bgm.volume = 0;" not in html)
+check("문 영상 뒤·앱 복귀 때 스스로 다시 켠다", "function ensureBgm()" in html
+      and "setTimeout(ensureBgm, 900);" in html and "d.addEventListener('pageshow'" in html)
+check("사용자가 끈 뒤에는 터치해도 켜지 않는다", "if (musicOffByUser) { disarmBgmRetry(); return; }" in html
+      and "if (musicOffByUser) return;" in html)
+check("검사용 상태 훅", "window.__gtAudio = function ()" in html)
+check("BGM 점검 스크립트", os.path.exists("tools/bgm_check.py"))
+
 print("[2] 저장·불러오기")
 r = c.post("/api/entries", data=json.dumps({"title": "미안이", "entries": [entry("a1", "첫 감사")]}), headers=H("u1", "g1"))
 check("첫 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])

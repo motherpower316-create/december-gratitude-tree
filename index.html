@@ -1971,7 +1971,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   <button type="button" class="inapp-close" id="inappClose" aria-label="안내 닫기">&times;</button>
 </div>
 
-<audio id="bgm" preload="auto"></audio>
+<audio id="bgm" src="bgm-jazz.mp3" loop preload="auto" playsinline></audio>
 <audio id="sfxOrn" src="sfx-ornament.m4a" preload="auto"></audio>
 <audio id="sfxDoor" src="door-creak-soft.m4a" preload="auto"></audio>
 <audio id="sfxComplete" src="sfx-complete-xmas.m4a" preload="auto"></audio>
@@ -2656,7 +2656,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
   var KEY_E = 'gt_v8_entries';   /* 옛 저장소 — 한 번만 서버로 옮기고 다시 쓰지 않는다 */
   var KEY_T = 'gt_v8_title';
-  var KEY_MUSIC = 'gt_v11_music';   /* 이번 배포에서 한 번 초기화(기본 켜짐) */
+  var KEY_MUSIC = 'gt_v12_music';   /* 이번 배포에서 한 번 초기화(기본 켜짐) */
   var DEFAULT_TITLE = 'My Gratitude';
 
   /* 내 장식들: { id, slot, orn, createdAt, texts:[{id,text,createdAt}] } */
@@ -3107,30 +3107,46 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var off = dayOffset();
     return (off > 0 ? off : 0) % BGM_LIST.length;
   }
+  /* 지금 걸려 있는 곡 이름 (주소가 절대경로로 바뀌어도 파일 이름으로 비교한다) */
+  function bgmTrackName() {
+    var s = String(bgm.getAttribute('src') || bgm.currentSrc || '');
+    s = s.split('?')[0].split('#')[0];
+    return s.slice(s.lastIndexOf('/') + 1);
+  }
   function bgmSetTrack(i, autoplay) {
     bgmIdx = ((i % BGM_LIST.length) + BGM_LIST.length) % BGM_LIST.length;
-    try {
-      bgmSwitching = true;
-      bgm.src = BGM_LIST[bgmIdx];
-      bgm.loop = true;              /* 한 곡을 처음부터 다시 — 끝나도 끊기지 않는다 */
-      bgm.load();
-      if (autoplay) {
-        var p = bgm.play();
-        if (p && p.catch) p.catch(function () {});
-      }
-      setTimeout(function () { bgmSwitching = false; }, 400);
-    } catch (e) { bgmSwitching = false; }
+    var want = BGM_LIST[bgmIdx];
+    /* iOS Safari: 첫 제스처 안에서 src 를 갈아 끼우거나 load() 를 부르면 재생이 막힌다.
+       같은 곡이면 손대지 않는다 — <audio> 의 src 는 index.html 에 처음부터 들어 있다. */
+    if (bgmTrackName() !== want) {
+      try {
+        bgmSwitching = true;
+        bgm.src = want;
+        bgm.loop = true;            /* 한 곡이 끝나도 끊기지 않는다 */
+        bgm.load();
+        setTimeout(function () { bgmSwitching = false; }, 400);
+      } catch (e) { bgmSwitching = false; }
+    } else {
+      bgm.loop = true;
+    }
+    if (autoplay) {
+      var p = bgm.play();
+      if (p && p.catch) p.catch(function () {});
+    }
   }
   bgm.addEventListener('ended', function () {
     /* loop 을 무시하는 브라우저의 안전장치 — 같은 곡을 이어서 재생한다 */
     try { bgm.currentTime = 0; bgm.play(); } catch (e) {}
   });
   /* 버튼 표시는 실제 재생 상태를 따른다 */
-  bgm.addEventListener('playing', function () { musicOn = true; paintMusic(); });
+  bgm.addEventListener('playing', function () { musicOn = true; bgmBlocked = false; paintMusic(); });
   bgm.addEventListener('play', function () { musicOn = true; paintMusic(); });
   bgm.addEventListener('pause', function () {
     if (bgmSwitching) return;          /* 곡 넘길 때 잠깐 멈추는 것은 "꺼짐"이 아니다 */
     musicOn = false; paintMusic();
+    /* 사용자가 끈 게 아니라면(문 영상·통화·다른 앱 소리 때문에 잠깐 멈춘 경우까지)
+       다음 터치에 다시 켜지도록 준비해 둔다 */
+    if (!musicOffByUser) { bgmBlocked = true; armBgmRetry(); }
   });
 
   function paintMusic() {
@@ -3143,46 +3159,75 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     try {
       if (bgmFade) clearInterval(bgmFade);
       bgmFade = setInterval(function () {
-        bgm.volume = Math.min(bgmTarget, bgm.volume + 0.03);
+        bgm.volume = Math.min(bgmTarget, bgm.volume + 0.04);
         if (bgm.volume >= bgmTarget) { clearInterval(bgmFade); bgmFade = null; }
-      }, 120);
+      }, 90);
     } catch (e) {}
   }
+  /* 문이 열리자마자 들리도록 시작 볼륨을 낮게 잡아 두고 바로 올린다(iOS 는 volume 조절을 무시한다) */
+  var BGM_START_VOL = 0.25;
+  var bgmStarted = false;
+  /* 재생 시도 — 제스처 안에서 부르면 iOS 에서도 바로 나고, 막히면 다음 터치를 기다린다.
+     성공하면 리스너를 걷고, 실패하면 반드시 다시 걸어 둔다. */
   function startBgm() {
+    if (musicOffByUser) return null;
     try {
-      if (!bgm.src) bgmSetTrack(bgmStartIndex(), false);
-      if (!bgm.paused && musicOn) return;      /* 이미 나고 있으면 그대로 */
-      bgm.volume = 0;
+      bgmSetTrack(bgmStartIndex(), false);
+      if (!bgm.paused) {                       /* 이미 나고 있다 */
+        musicOn = true; bgmBlocked = false; paintMusic(); disarmBgmRetry(); return null;
+      }
+      if (!bgmStarted) { bgm.volume = BGM_START_VOL; bgmStarted = true; }
+      else if (!(bgm.volume > 0.2)) bgm.volume = BGM_START_VOL;
       var p = bgm.play();
-      if (p && p.then) p.then(function () {
-        musicOn = true; bgmBlocked = false; paintMusic(); fadeBgmUp();
-      }).catch(function () {
+      if (p && p.then) return p.then(function () {
+        musicOn = true; bgmBlocked = false; paintMusic(); disarmBgmRetry(); fadeBgmUp();
+        return true;
+      })["catch"](function () {
         musicOn = false; bgmBlocked = true; paintMusic(); armBgmRetry();
+        return false;
       });
-      else { musicOn = true; bgmBlocked = false; paintMusic(); }
-    } catch (e) { armBgmRetry(); }
+      musicOn = true; bgmBlocked = false; paintMusic(); disarmBgmRetry();
+      return null;
+    } catch (e) { armBgmRetry(); return null; }
   }
-  /* 자동 재생이 막힌 브라우저는 첫 터치에서 반드시 다시 시도한다 */
+  /* 지금 음악이 나야 하는 상태인데 멈춰 있으면 다시 켠다 (제스처 없이도 — 이미 한 번 열린 요소는 iOS 에서도 이어진다) */
+  function ensureBgm() {
+    if (musicOffByUser) return;
+    if (!bgm.paused) return;
+    startBgm();
+  }
+  /* 검사용 표시 — 밖에서 실제 재생 상태를 읽는다 */
+  window.__gtAudio = function () {
+    return { paused: bgm.paused, musicOn: musicOn, off: musicOffByUser, blocked: bgmBlocked,
+      armed: bgmArmed, volume: bgm.volume, t: bgm.currentTime, ready: bgm.readyState,
+      track: bgmTrackName() };
+  };
+  /* 자동 재생이 막힌 브라우저는 첫 터치에서 반드시 다시 시도한다.
+     스크롤로 끝난 touchend 는 iOS 가 제스처로 보지 않으므로 pointerdown·touchstart 부터 듣고,
+     play() 가 성공할 때까지 리스너를 걸어 둔다. */
+  var BGM_EVENTS = ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click', 'keydown'];
+  function bgmKick(ev) {
+    if (musicOffByUser) { disarmBgmRetry(); return; }
+    var t = ev && ev.target;
+    if (t && t.closest && t.closest('#musicBtn')) return;   /* 음악 버튼은 toggleMusic 이 맡는다 */
+    if (!bgm.paused) { disarmBgmRetry(); return; }           /* 이미 나고 있다 */
+    startBgm();
+  }
+  function disarmBgmRetry() {
+    if (!bgmArmed) return;
+    bgmArmed = false;
+    for (var i = 0; i < BGM_EVENTS.length; i++) d.removeEventListener(BGM_EVENTS[i], bgmKick, true);
+  }
   function armBgmRetry() {
     if (bgmArmed) return;
     bgmArmed = true;
-    var kick = function () {
-      bgmArmed = false;
-      d.removeEventListener('touchend', kick, true);
-      d.removeEventListener('click', kick, true);
-      d.removeEventListener('keydown', kick, true);
-      if (musicOffByUser) return;
-      startBgm();
-    };
-    d.addEventListener('touchend', kick, true);
-    d.addEventListener('click', kick, true);
-    d.addEventListener('keydown', kick, true);
+    for (var i = 0; i < BGM_EVENTS.length; i++) d.addEventListener(BGM_EVENTS[i], bgmKick, true);
   }
   /* 어느 경로로 들어와도(미리보기 포함) 음악을 켜 본다 */
   function armBgm() {
     var pref = null;
     try { pref = localStorage.getItem(KEY_MUSIC); } catch (e) {}
-    if (pref === 'off') { musicOffByUser = true; musicOn = false; paintMusic(); return; }
+    if (pref === 'off') { musicOffByUser = true; musicOn = false; paintMusic(); disarmBgmRetry(); return; }
     musicOffByUser = false;
     startBgm();
   }
@@ -3277,14 +3322,15 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   sfxComplete.addEventListener('ended', duckBgmUp);
   function toggleMusic() {
-    if (musicOn) {
+    if (musicOn || !bgm.paused) {
       musicOffByUser = true;
       stopBgm();
+      disarmBgmRetry();
       try { localStorage.setItem(KEY_MUSIC, 'off'); } catch (e) {}
     } else {
       musicOffByUser = false;
-      startBgm();
       try { localStorage.setItem(KEY_MUSIC, 'on'); } catch (e) {}
+      startBgm();
     }
   }
   $('musicBtn').addEventListener('click', function (ev) { ev.stopPropagation(); toggleMusic(); });
@@ -3451,6 +3497,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       if (introVideo) { try { introVideo.pause(); } catch (e) {} }
       layout();
       revealGifts(true);
+      /* 문 영상·다른 소리에 밀려 BGM 이 멈췄으면 여기서 다시 켠다 */
+      setTimeout(ensureBgm, 40);
+      setTimeout(ensureBgm, 900);
     }, hideAt);
   }
 
@@ -3506,6 +3555,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         if (introVideo.duration && introVideo.currentTime >= introVideo.duration - 0.08) videoEnded();
       });
       introVideo.addEventListener('error', function () { if (!played) fallback(); });
+      /* 문 영상이 오디오 세션을 가져가 BGM 이 멈추는 경우가 있어, 영상이 돈 뒤 BGM 을 다시 확인한다 */
+      introVideo.addEventListener('ended', function () { setTimeout(ensureBgm, 120); });
       try {
         introVideo.muted = true;
         introVideo.currentTime = 0;
@@ -3514,6 +3565,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         else waitFirstFrame();
         setTimeout(function () { if (!played) fallback(); }, 1200);
         setTimeout(videoEnded, 5200);          // 영상이 도중에 멈춰도 갇히지 않게
+        setTimeout(ensureBgm, 300);            // 영상이 시작된 뒤 BGM 살아 있는지
+        setTimeout(ensureBgm, 1500);
       } catch (e) { fallback(); }
     } else {
       fallback();
@@ -6592,7 +6645,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     layout();
     renderGauge();
     if (corridorPanel.classList.contains('open')) { roomsLoading = false; loadRooms(); }
+    /* 앱을 다녀와도 음악이 꺼져 있으면 다시 켠다(사용자가 끈 경우는 빼고) */
+    setTimeout(ensureBgm, 260);
   });
+  d.addEventListener('pageshow', function () { setTimeout(ensureBgm, 260); });
 
   /* ---------------- init ---------------- */
   paintTip();
