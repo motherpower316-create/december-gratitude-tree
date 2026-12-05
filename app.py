@@ -932,6 +932,72 @@ def rooms():
     return jsonify(out)
 
 
+# 매일 감사 알람 — 아이폰·안드로이드 기본 캘린더에 "모두 추가"로 바로 들어가는 .ics
+ALARM_UNTIL = "20261225T145959Z"          # 12월 25일 23:59:59 (한국시간)까지 매일
+ALARM_LAST_DAY = date(2026, 12, 25)
+
+
+@app.get("/api/alarm.ics")
+def alarm_ics():
+    """매일 저녁 8시 감사 알람.
+
+    iOS Safari 는 text/calendar 를 열면 캘린더 앱으로 넘겨 '모두 추가' 창을 띄운다.
+    시간대는 TZID=Asia/Seoul 로 주고, 반복은 12월 25일까지 매일, 정각에 알린다.
+    """
+    kst = timezone(timedelta(hours=9))
+    day = datetime.now(kst).date()
+    if day > ALARM_LAST_DAY:
+        day = ALARM_LAST_DAY
+    d = day.strftime("%Y%m%d")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    site = "https://december-gratitude-tree.onrender.com/"
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//December Gratitude Tree//Gratitude Alarm//KO",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:12월의 감사 트리",
+        "BEGIN:VTIMEZONE",
+        "TZID:Asia/Seoul",
+        "BEGIN:STANDARD",
+        "DTSTART:19700101T000000",
+        "TZOFFSETFROM:+0900",
+        "TZOFFSETTO:+0900",
+        "TZNAME:KST",
+        "END:STANDARD",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        "UID:gratitude-alarm-%s@december-gratitude-tree" % d,
+        "DTSTAMP:%s" % stamp,
+        "DTSTART;TZID=Asia/Seoul:%sT200000" % d,
+        "DTEND;TZID=Asia/Seoul:%sT201000" % d,
+        "RRULE:FREQ=DAILY;UNTIL=%s" % ALARM_UNTIL,
+        "SUMMARY:오늘의 감사 한 줄 쓰기",
+        "DESCRIPTION:12월의 감사 트리에서 오늘의 감사를 한 줄 적어 보세요. %s" % site,
+        "URL:%s" % site,
+        "TRANSP:OPAQUE",
+        "BEGIN:VALARM",
+        "TRIGGER:PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:오늘의 감사 한 줄 쓰기",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR",
+        "",
+    ]
+    body = "\r\n".join(lines)
+    return (
+        body,
+        200,
+        {
+            "Content-Type": "text/calendar; charset=utf-8",
+            "Content-Disposition": 'inline; filename="gratitude-alarm.ics"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
 @app.get("/api/room/<path:user_id>")
 def room(user_id):
     """방 하나 열기 — 감사가 있는 방이면 모임과 상관없이 누구나 본다.

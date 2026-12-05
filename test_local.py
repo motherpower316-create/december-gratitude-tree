@@ -96,7 +96,7 @@ check("완주 2,700원 = 21일 적립 규칙", (21 * 100) + (100 * min(4, 21 // 
 
 print("[1c] 공유하기 하나 · 공유 창 바 하나('친구와 함께 감사로 기부하기')")
 hud = html.split('<div class="hud-actions">')[1].split("</div>")[0]
-check("상단 알약 3개", hud.count('class="pill') == 3, hud.count('class="pill'))
+check("상단 알약 4개(공유·기록·알람·음악)", hud.count('class="pill') == 4, hud.count('class="pill'))
 check("상단 공유하기 알약", 'id="inviteBtn"' in hud and ">공유하기<" in hud)
 check("친구 초대·웹 공유 알약은 없음", 'id="webShareBtn"' not in html
       and ">친구 초대<" not in html and ">웹 공유<" not in html)
@@ -252,6 +252,26 @@ check("사용자가 끈 뒤에는 터치해도 켜지 않는다", "if (musicOffB
       and "if (musicOffByUser) return;" in html)
 check("검사용 상태 훅", "window.__gtAudio = function ()" in html)
 check("BGM 점검 스크립트", os.path.exists("tools/bgm_check.py"))
+
+print("[1j] 매일 감사 알람 — .ics 캘린더")
+r = c.get("/api/alarm.ics")
+ics = r.get_data(as_text=True)
+ct = r.headers.get("Content-Type", "")
+check(".ics 200", r.status_code == 200, r.status_code)
+check(".ics 는 text/calendar", ct.startswith("text/calendar"), ct)
+check(".ics 파일 이름 헤더", 'filename="gratitude-alarm.ics"' in r.headers.get("Content-Disposition", ""),
+      r.headers.get("Content-Disposition"))
+check("VCALENDAR·VEVENT", ics.startswith("BEGIN:VCALENDAR") and "BEGIN:VEVENT" in ics
+      and ics.strip().endswith("END:VCALENDAR"))
+check("제목", "SUMMARY:오늘의 감사 한 줄 쓰기" in ics)
+check("매일 반복·12월 25일까지", "RRULE:FREQ=DAILY;UNTIL=20261225T145959Z" in ics)
+check("한국시간 20:00~20:10", "DTSTART;TZID=Asia/Seoul:" in ics and "T200000" in ics and "T201000" in ics
+      and "TZID:Asia/Seoul" in ics)
+check("정각 알림", "TRIGGER:PT0M" in ics and "BEGIN:VALARM" in ics)
+check("주소", "https://december-gratitude-tree.onrender.com" in ics)
+check("줄바꿈 CRLF", "\r\n" in ics)
+check("알람 버튼", 'id="alarmBtn"' in html and "매일 알람 받기" in html
+      and 'href="api/alarm.ics"' in html)
 
 print("[2] 저장·불러오기")
 r = c.post("/api/entries", data=json.dumps({"title": "미안이", "entries": [entry("a1", "첫 감사")]}), headers=H("u1", "g1"))
