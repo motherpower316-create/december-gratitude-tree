@@ -303,6 +303,30 @@ print("[8] ?me= 복구는 프런트가 처리 — 서버는 X-Web-User 만 본�
 r = c.get("/api/me", headers=H("u1", "g1"))
 check("복구한 id 그대로 내 방", r.get_json()["count"] == 2, r.get_json()["count"])
 
+print("[8b] 공유 링크 — 남의 방으로 들어가지 않는다(프런트 규칙 + 방 제목 주인)")
+check("?me= 는 이 폰에 주인이 없을 때만",
+      "var meLinkRestored = !!(meFromLink && !savedUid && !demoView);" in html
+      and "} else if (meLinkRestored) {" in html)
+check("이미 주인이 있으면 링크 주인으로 안 바꿈",
+      "var meLinkForeign = !!(meFromLink && savedUid && !demoView && savedUid !== meFromLink);" in html
+      and "} else if (meLinkForeign) {\n      /* 내 방이 이미 있는 폰 — 링크의 주인으로 바꾸지 않는다. */\n      WEB_UID = savedUid;" in html)
+check("남의 링크에 딸린 모임으로도 안 감아탄다", "if (meLinkForeign) groupFromLink = '';" in html)
+check("저장이 막힌 브라우저는 링크 주인을 안 이어받음",
+      "WEB_UID = demoView ? (meFromLink || newWebUid()) : newWebUid();" in html)
+check("주소의 ?me= 는 지운다", "mu.searchParams.delete('me');" in html)
+check("한 줄 안내", "'지인분 트리 링크라 내 트리로 열었어요'" in html)
+check("인앱 배너 복사는 친구 초대 링크",
+      "var url = inviteUrl();" in html.split("$('inappCopy')", 1)[1].split("})();", 1)[0])
+inapp_block = html.split("$('inappCopy')", 1)[1].split("})();", 1)[0]
+check("인앱 배너는 복구 링크를 복사하지 않는다", "myRoomUrl()" not in inapp_block)
+check("인앱 배너 문구", "초대 링크는 받은 사람이 각자 자기 트리로 열려요" in html
+      and ">초대 링크 복사<" in html)
+check("복구 버튼은 내 기기 전용이라고 밝힌다",
+      "내 폰이 바뀌었을 때만 쓰는 링크예요. 친구에게 보내는 링크가 아니에요." in html
+      and "내 폰 복구용 링크를 복사했어요. 친구에게는 보내지 마세요" in html)
+check("친구 초대 링크에는 me= 가 없다", "/[?&]me=/.test(inviteUrl())" in html
+      or "u.searchParams.delete('me');" in html)
+
 print("[9] 1일차 바꾸기(/admin/set-start)")
 check("열쇠 없으면 403", c.get("/admin/set-start?group=g1&date=2026-12-05").status_code == 403)
 check("날짜 형식 틀리면 400",
@@ -533,6 +557,34 @@ check("reset-db 로는 지울 수 없다",
       in (404, 405), c.post("/admin/reset-db").status_code)
 check("데이터는 그대로", c.get("/api/stats?fresh=1").get_json()["people"] == st["people"],
       c.get("/api/stats?fresh=1").get_json())
+
+print("[15] 점검용 방 — 제목 주인 규칙·빈 방 정리(집계 숫자를 흔들지 않게 맨 끝에서)")
+# 방 제목은 그 방 주인 것만 바뀐다(서버는 헤더의 X-Web-User 만 본다).
+c.post("/api/entries", data=json.dumps({"title": "방주인A",
+      "entries": [entry("ta", "방 주인 A 의 감사입니다")]}), headers=H("room-a", "g1"))
+c.post("/api/entries", data=json.dumps({"title": "방주인B",
+      "entries": [entry("tb", "방 주인 B 의 감사입니다")]}), headers=H("room-b", "g1"))
+c.post("/api/entries", data=json.dumps({"title": "침입자", "userId": "room-a",
+      "entries": [entry("tb2", "방 주인 B 의 두번째 감사", days_ago=1)]}), headers=H("room-b", "g1"))
+r = c.get("/api/room/room-a", headers=H("room-a", "g1"))
+check("남의 uid 를 본문에 넣어도 남의 방 제목은 안 바뀐다",
+      r.get_json().get("title") == "방주인A", r.get_json().get("title"))
+r = c.get("/api/room/room-b", headers=H("room-b", "g1"))
+check("내 방 제목만 바뀐다", r.get_json().get("title") == "침입자", r.get_json().get("title"))
+check("남의 방 감사도 그대로", c.get("/api/room/room-a", headers=H("room-a", "g1"))
+      .get_json().get("count") == 1)
+
+print("[15b] 빈 방만 지울 수 있다")
+check("열쇠 없으면 403", c.post("/admin/delete-empty-room?group=g1&user=room-a").status_code == 403)
+c.post("/api/entries", data=json.dumps({"title": "빈방"}), headers=H("empty-1", "chk-room"))
+r = c.post("/admin/delete-empty-room?token=test-token-123&group=g1&user=room-a")
+check("감사 글이 있는 방은 409", r.status_code == 409, r.get_data(as_text=True)[:120])
+check("그 방은 그대로", c.get("/api/room/room-a", headers=H("room-a", "g1")).status_code == 200)
+r = c.post("/admin/delete-empty-room?token=test-token-123&group=chk-room&user=empty-1")
+check("빈 방은 지운다", r.status_code == 200 and r.get_json().get("deleted") == 1,
+      r.get_data(as_text=True)[:120])
+check("지운 방은 사라짐", c.get("/api/me", headers=H("empty-1", "chk-room")).get_json()["title"] == "")
+
 
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)

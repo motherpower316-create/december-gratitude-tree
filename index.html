@@ -1966,8 +1966,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
 <!-- 인앱 브라우저(인스타·카톡 등) 안내 띠 — 그런 앱에서 열렸을 때만 JS가 보여 준다 -->
 <div class="inapp-bar" id="inappBar" hidden>
-  <span class="inapp-txt">인스타·카톡 안에서는 저장이 제한될 수 있어요. 오른쪽 위 <b>···</b> → <b>Safari로 열기</b>를 눌러 주세요.</span>
-  <button type="button" class="inapp-copy" id="inappCopy">링크 복사</button>
+  <span class="inapp-txt">인스타·카톡 안에서는 저장이 제한될 수 있어요. 오른쪽 위 <b>···</b> → <b>Safari로 열기</b>를 눌러 주세요. 초대 링크는 받은 사람이 각자 자기 트리로 열려요.</span>
+  <button type="button" class="inapp-copy" id="inappCopy">초대 링크 복사</button>
   <button type="button" class="inapp-close" id="inappClose" aria-label="안내 닫기">&times;</button>
 </div>
 
@@ -2189,7 +2189,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     </div>
     <p class="me-link">
       <button type="button" id="meLinkBtn">내 감사 복구 링크 복사</button>
-      <span class="me-link-note">브라우저를 지우거나 다른 기기에서 열 때 이 링크로 내 트리를 다시 불러와요.</span>
+      <span class="me-link-note">내 폰이 바뀌었을 때만 쓰는 링크예요. 친구에게 보내는 링크가 아니에요.</span>
     </p>
     <p class="music-credit">완성 사운드 “We Wish You a Merry Christmas” · Kevin MacLeod (incompetech.com) · CC BY 3.0 · Wikimedia Commons</p>
   </div>
@@ -2795,10 +2795,32 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     try { v = decodeURIComponent(v); } catch (err) {}
     return String(v).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32);
   }
+  /* ---------------- 복구 링크(?me=) 먼저 읽는다 ---------------- */
+  /* 일반 웹 브라우저에는 피클 앱의 X-User 헤더가 없으니,
+     이 브라우저만의 ID를 하나 만들어 저장해 두고 모든 요청에 X-Web-User로 보낸다. */
+  var WEB_UID_KEY = 'gt_web_uid';
+  var savedUid = '';
+  try { savedUid = String(localStorage.getItem(WEB_UID_KEY) || ''); } catch (err) {}
+  /* ?me=내ID — 이 폰에 아직 주인이 없을 때만(새 기기 복구) 이어받는다. */
+  var meFromLink = '';
+  try {
+    var mm = /[?&]me=([^&]*)/.exec(location.search || '');
+    if (mm) meFromLink = decodeURIComponent(mm[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  } catch (err) {}
+  /* ?demo=1 — 보러만 가는 방. 이 브라우저의 원래 주인은 그대로 둔다. */
+  var demoView = false;
+  try { demoView = /[?&]demo=1/.test(location.search || ''); } catch (err) {}
+  /* 이미 내 방이 있는 폰에서 지인의 복구 링크를 연 경우 — 주인을 바꾸지 않고 내 방으로 연다. */
+  var meLinkForeign = !!(meFromLink && savedUid && !demoView && savedUid !== meFromLink);
+  /* 이 폰에 주인이 없어 링크의 주인을 이어받는 경우(새 기기 복구) */
+  var meLinkRestored = !!(meFromLink && !savedUid && !demoView);
+
   var GROUP_ID = '';
   var groupFromLink = groupFromUrl();
   var groupSaved = '';
   try { groupSaved = String(localStorage.getItem(GROUP_KEY) || ''); } catch (err) {}
+  /* 지인의 복구 링크에 딸려 온 모임으로 갈아타지 않는다 — 내 모임을 그대로 쓴다. */
+  if (meLinkForeign) groupFromLink = '';
   GROUP_ID = groupFromLink || groupSaved || newGroupId();
   /* 다른 사람의 초대 링크로 들어와 이 브라우저의 모임이 바뀐 경우 */
   var groupJumped = !!(groupFromLink && groupSaved && groupFromLink !== groupSaved);
@@ -2829,9 +2851,6 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   })();
 
   /* ---------------- web identity ---------------- */
-  /* 일반 웹 브라우저에는 피클 앱의 X-User 헤더가 없으니,
-     이 브라우저만의 ID를 하나 만들어 저장해 두고 모든 요청에 X-Web-User로 보낸다. */
-  var WEB_UID_KEY = 'gt_web_uid';
   function newWebUid() {
     try {
       if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
@@ -2842,27 +2861,26 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     });
   }
   var WEB_UID = '';
-  /* 복구 링크(?me=내ID)로 들어오면 이 브라우저의 주인을 그 ID로 바꾼다. */
-  var meFromLink = '';
   try {
-    var mm = /[?&]me=([^&]*)/.exec(location.search || '');
-    if (mm) meFromLink = decodeURIComponent(mm[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
-  } catch (err) {}
-  /* ?demo=1 — 보러만 가는 방. 이 브라우저의 원래 주인은 그대로 둔다. */
-  var demoView = false;
-  try { demoView = /[?&]demo=1/.test(location.search || ''); } catch (err) {}
-  try {
-    WEB_UID = String(localStorage.getItem(WEB_UID_KEY) || '');
-    if (meFromLink) {
+    if (demoView) {
+      /* 보러만 가는 방 — 저장하지 않고 그 방 주인으로 보기만 한다. */
+      WEB_UID = meFromLink || savedUid;
+    } else if (meLinkForeign) {
+      /* 내 방이 이미 있는 폰 — 링크의 주인으로 바꾸지 않는다. */
+      WEB_UID = savedUid;
+    } else if (meLinkRestored) {
+      /* 새 기기 복구 — 이 폰에 주인이 없을 때만 링크의 주인을 이어받는다. */
       WEB_UID = meFromLink;
-      if (!demoView) localStorage.setItem(WEB_UID_KEY, WEB_UID);
+    } else {
+      WEB_UID = savedUid;
     }
-    if (!WEB_UID) {
-      WEB_UID = newWebUid();
-      localStorage.setItem(WEB_UID_KEY, WEB_UID);
-    }
+    if (!WEB_UID) WEB_UID = newWebUid();
+    if (!demoView) localStorage.setItem(WEB_UID_KEY, WEB_UID);
   } catch (err) {
-    WEB_UID = meFromLink || newWebUid();
+    /* 저장이 막힌 브라우저(사생활 보호 모드 등) — 링크의 주인을 이어받지 않는다.
+       저장이 안 되면 다음에도 같은 주인이 될 수 없고, 남의 방을 덮어쓸 위험만 커진다. */
+    WEB_UID = demoView ? (meFromLink || newWebUid()) : newWebUid();
+    meLinkForeign = !!meFromLink && !demoView;
   }
   /* 주소창의 ?me=는 지운다 — 그대로 공유되면 다른 사람이 내 방을 열게 된다.
      보러만 가는 ?demo=1 링크는 새로고쳌해도 그 방을 보게 그대로 둔다. */
@@ -3631,7 +3649,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (!btn) return;
     btn.addEventListener('click', function () {
       var url = myRoomUrl();
-      var done = function () { toast('복구 링크를 복사했어요. 다른 기기에서 열면 내 트리가 나와요'); };
+      var done = function () { toast('내 폰 복구용 링크를 복사했어요. 친구에게는 보내지 마세요'); };
       function fallback() {
         var ta = d.createElement('textarea');
         ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -3669,16 +3687,18 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       try { localStorage.setItem('gt_inapp_off', '1'); } catch (e) {}
     });
     $('inappCopy').addEventListener('click', function () {
-      var url = myRoomUrl();
+      /* 인앱 배너에서 복사하는 건 친구 초대 링크다. 내 복구 링크(?me=)를 복사하면
+         받은 사람이 이 폰 주인의 방으로 들어간다. */
+      var url = inviteUrl();
       function fallback() {
         var ta = d.createElement('textarea');
         ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
         d.body.appendChild(ta); ta.select();
-        try { d.execCommand('copy'); toast('링크를 복사했어요'); } catch (e) {}
+        try { d.execCommand('copy'); toast('초대 링크를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); } catch (e) {}
         d.body.removeChild(ta);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { toast('링크를 복사했어요'); }).catch(fallback);
+        navigator.clipboard.writeText(url).then(function () { toast('초대 링크를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); }).catch(fallback);
       } else fallback();
     });
   })();
@@ -6674,6 +6694,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   if (PREVIEW) startPreview();
   if (groupJumped) {
     setTimeout(function () { toast('초대 링크로 새 모임에 들어왔어요. 이 모임 친구들의 트리가 보여요.'); }, 1400);
+  }
+  /* 이미 내 방이 있는 폰에서 지인의 복구 링크를 열었을 때 — 겁주지 않고 한 줄만 */
+  if (meLinkForeign && savedUid) {
+    setTimeout(function () { toast('지인분 트리 링크라 내 트리로 열었어요'); }, 1600);
   }
 
   setTimeout(layout, 120);

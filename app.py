@@ -951,6 +951,40 @@ def admin_export():
     return resp
 
 
+@app.route("/admin/delete-empty-room", methods=["GET", "POST"])
+def admin_delete_empty_room():
+    """점검용으로 만든 **빈 방** 하나만 지운다(장식·감사 글이 하나라도 있으면 거부).
+
+    참여자 데이터를 지울 수 있는 길을 만들지 않으려고 일부러 조건을 좁혔다.
+    `?token=`(또는 X-Admin-Token 헤더)·`group=`·`user=`가 모두 맞아야 한다.
+    """
+    token = (request.args.get("token") or request.headers.get("X-Admin-Token") or "")
+    if not ADMIN_TOKEN or token != ADMIN_TOKEN:
+        return jsonify(ok=False, error="forbidden"), 403
+    g = "".join(c for c in (request.args.get("group") or "").strip()
+                if c.isalnum() or c in "-_")[:32]
+    uid = (request.args.get("user") or "").strip()[:128]
+    if not g or not uid:
+        return jsonify(ok=False, error="no_room"), 400
+    con = _db()
+    try:
+        orn = con.execute(
+            "SELECT COUNT(*) FROM ornaments WHERE user_id = ? AND group_id = ?", (uid, g)
+        ).fetchone()[0]
+        lines = con.execute(
+            "SELECT COUNT(*) FROM lines WHERE user_id = ? AND group_id = ?", (uid, g)
+        ).fetchone()[0]
+        if orn or lines:
+            return jsonify(ok=False, error="not_empty", ornaments=orn, lines=lines), 409
+        cur = con.execute(
+            "DELETE FROM rooms WHERE user_id = ? AND group_id = ?", (uid, g)
+        )
+        con.commit()
+        return jsonify(ok=True, deleted=cur.rowcount, group=g, user=uid)
+    finally:
+        con.close()
+
+
 # ---------------------------------------------------------------- 관리자 현황
 # 상무님 폰에서 링크 하나로 보는 현황판. 감사 원문·이름은 절대 넣지 않고
 # 숫자와 집계만 보여 준다. 통계 캐시를 쓰지 않고 매번 새로 센다(관리자 한 명용).
