@@ -453,6 +453,75 @@ check("새 감사 저장 200", r.status_code == 200, r.get_data(as_text=True)[:2
 check("저장 직후 캐시를 비운다", gt._stats_cache["data"] is None, gt._stats_cache)
 check("저장한 참여자가 바로 반영", stats_of().get("people") == fresh.get("people") + 1, stats_of())
 
+print("[13] 관리자 현황(/admin/dashboard)")
+import re as _re
+
+
+def dash_val(page, elem):
+    m = _re.search(r'id="%s"[^>]*>([^<]*)<' % elem, page)
+    return (m.group(1) or "").replace(",", "").strip() if m else ""
+
+
+check("열쇠 없으면 403", c.get("/admin/dashboard").status_code == 403)
+check("틀린 열쇠 403", c.get("/admin/dashboard?token=nope").status_code == 403)
+r = c.get("/admin/dashboard?token=test-token-123")
+h = r.get_data(as_text=True)
+check("맞는 열쇠 200", r.status_code == 200, r.status_code)
+check("HTML 로 온다", "text/html" in (r.headers.get("Content-Type") or ""), r.headers.get("Content-Type"))
+check("폰에서 캐시하지 않는다", "no-store" in (r.headers.get("Cache-Control") or ""),
+      r.headers.get("Cache-Control"))
+check("헤더 토큰도 통한다",
+      c.get("/admin/dashboard", headers={"X-Admin-Token": "test-token-123"}).status_code == 200)
+check("모바일 메타", 'name="viewport"' in h and "width=device-width" in h)
+check("카드 네 장", all(t in h for t in ("참여자", "모금액", "21일 완주", "쓴 감사")))
+check("새로고침 버튼", 'id="refreshBtn"' in h and "새로고침" in h)
+check("자동 새로고침 30초", 'id="autoRefresh"' in h and "setInterval(reload,30000)" in h)
+check("마지막 조회 시각", "마지막 조회" in h and "(한국 시간)" in h)
+check("날짜별 추이 표", "날짜별 추이" in h and "<th>새 참여</th>" in h
+      and "<th>누적 모금</th>" in h)
+check("오늘 한국 날짜", "오늘 " + gt._day_label(datetime.now(gt.KST).date()) in h)
+
+st = c.get("/api/stats?fresh=1").get_json()
+exp_lines = len(c.get("/admin/export?token=test-token-123").get_json()["lines"])
+check("참여자 수 = 통계", dash_val(h, "vPeople") == str(st["people"]), (dash_val(h, "vPeople"), st))
+check("모금액 = 통계", dash_val(h, "vTotal") == str(st["total"]), (dash_val(h, "vTotal"), st["total"]))
+check("완주자 = 통계", dash_val(h, "vFinished") == str(st["finished"]), (dash_val(h, "vFinished"), st))
+check("쓴 감사 = 줄 수", dash_val(h, "vGratitudes") == str(exp_lines),
+      (dash_val(h, "vGratitudes"), exp_lines))
+check("오늘 숫자가 나온다", dash_val(h, "vTodayPeople").isdigit()
+      and dash_val(h, "vTodayGratitudes").isdigit(), h[:200])
+check("감사 원문은 안 나온다", "캐시 무효화 감사" not in h and "캐시 확인용 감사" not in h)
+check("방 제목도 안 나온다", "미안이" not in h)
+
+check("JSON 열쇠 없으면 403", c.get("/admin/dashboard.json").status_code == 403)
+rj = c.get("/admin/dashboard.json?token=test-token-123")
+check("JSON 200", rj.status_code == 200, rj.status_code)
+jd = rj.get_json()
+check("JSON 참여자 = 통계", jd.get("people") == st["people"], (jd.get("people"), st))
+check("최신 날짜가 맨 위", jd["trend"][0]["date"] == jd["today"], jd["trend"][0])
+check("누적 모금은 날짜가 갈수록 늘어난다",
+      all(jd["trend"][i + 1]["total"] <= jd["trend"][i]["total"]
+          for i in range(len(jd["trend"]) - 1)), jd["trend"][:3])
+check("최소 일주일치 날짜", len(jd["trend"]) >= 7, len(jd["trend"]))
+check("JSON 에 감사 본문 없음", "캐시 무효화 감사" not in json.dumps(jd, ensure_ascii=False))
+
+print("[14] 임시 초기화(/admin/reset-db)")
+check("열쇠 없으면 403", c.post("/admin/reset-db?confirm=YES_CLEAR_TEST_DATA").status_code == 403)
+check("확인 문구 틀리면 400",
+      c.post("/admin/reset-db?token=test-token-123&confirm=nope").status_code == 400)
+rr = c.post("/admin/reset-db?token=test-token-123&confirm=YES_CLEAR_TEST_DATA")
+check("초기화 200", rr.status_code == 200, rr.get_data(as_text=True)[:200])
+check("무엇을 지웠는지 돌려준다", (rr.get_json() or {}).get("cleared", {}).get("lines", 0) > 0,
+      rr.get_json())
+st2 = c.get("/api/stats?fresh=1").get_json()
+check("0명·0원", st2 == {"finished": 0, "people": 0, "tenPlus": 0, "total": 0}, st2)
+check("캐시도 바로 0", c.get("/api/stats").get_json() == st2, c.get("/api/stats").get_json())
+h2 = c.get("/admin/dashboard?token=test-token-123").get_data(as_text=True)
+check("현황판도 0명·0원", dash_val(h2, "vPeople") == "0" and dash_val(h2, "vTotal") == "0",
+      (dash_val(h2, "vPeople"), dash_val(h2, "vTotal")))
+check("빈 기록 안내", "아직 참여 기록이 없어요" in h2)
+check("빈 DB 백업", c.get("/admin/export?token=test-token-123").get_json()["lines"] == [])
+
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)
 raise SystemExit(1 if fail else 0)

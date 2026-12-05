@@ -951,5 +951,297 @@ def admin_export():
     return resp
 
 
+# ---------------------------------------------------------------- 관리자 현황
+# 상무님 폰에서 링크 하나로 보는 현황판. 감사 원문·이름은 절대 넣지 않고
+# 숫자와 집계만 보여 준다. 통계 캐시를 쓰지 않고 매번 새로 센다(관리자 한 명용).
+
+def _admin_ok():
+    token = (request.args.get("token") or request.headers.get("X-Admin-Token") or "")
+    return bool(ADMIN_TOKEN) and token == ADMIN_TOKEN
+
+
+def _comma(n):
+    return "{:,}".format(int(n or 0))
+
+
+def _day_label(d):
+    return "%d/%d (%s)" % (d.month, d.day, "월화수목금토일"[d.weekday()])
+
+
+def _admin_stats():
+    """현황판 숫자. /api/stats 와 같은 규칙(방=참여자, 감사 줄이 있는 장식 수)으로 센다."""
+    con = _db()
+    try:
+        orn_rows = con.execute(
+            "SELECT o.user_id, o.group_id, o.created_at FROM ornaments o"
+            " WHERE EXISTS (SELECT 1 FROM lines l"
+            "   WHERE l.user_id = o.user_id AND l.group_id = o.group_id"
+            "     AND l.orn_id = o.orn_id)"
+        ).fetchall()
+        line_days = {}
+        for (created,) in con.execute("SELECT created_at FROM lines").fetchall():
+            d = _kst_day(created)
+            if d:
+                line_days[d] = line_days.get(d, 0) + 1
+    finally:
+        con.close()
+
+    # 방마다 '감사를 쓴 날' 묶음 — 그 수가 적립 일수(21일 완주 판정)다.
+    rooms = {}
+    for uid, g, created in orn_rows:
+        d = _kst_day(created)
+        if not d:
+            continue
+        rooms.setdefault((uid, g), set()).add(d)
+
+    now = datetime.now(KST)
+    today_d = now.date()
+    today = today_d.isoformat()
+    day_counts = [len(v) for v in rooms.values()]
+
+    start = today_d - timedelta(days=6)
+    if rooms:
+        try:
+            first = date.fromisoformat(min(min(v) for v in rooms.values()))
+            if first < start:
+                start = first
+        except Exception:
+            pass
+    if (today_d - start).days > 59:
+        start = today_d - timedelta(days=59)
+
+    trend = []
+    d = start
+    while d <= today_d:
+        iso = d.isoformat()
+        trend.append(
+            {
+                "date": iso,
+                "label": _day_label(d),
+                "people": sum(1 for v in rooms.values() if min(v) == iso),
+                "gratitudes": line_days.get(iso, 0),
+                "total": sum(
+                    _earned(sum(1 for x in v if x <= iso)) for v in rooms.values()
+                ),
+            }
+        )
+        d += timedelta(days=1)
+    trend.reverse()  # 최신 날짜가 위로
+
+    return {
+        "people": len(rooms),
+        "total": sum(_earned(n) for n in day_counts),
+        "finished": sum(1 for n in day_counts if n >= SLOT_TOTAL),
+        "tenPlus": sum(1 for n in day_counts if n >= 10),
+        "gratitudes": sum(line_days.values()),
+        "today": today,
+        "todayLabel": _day_label(today_d),
+        "todayPeople": (trend[0]["people"] if trend else 0),
+        "todayGratitudes": line_days.get(today, 0),
+        "days": len(day_counts),
+        "since": (trend[-1]["date"] if trend else today),
+        "generatedAt": now.strftime("%Y-%m-%d %H:%M:%S"),
+        "trend": trend,
+    }
+
+
+def _trend_html(data):
+    rows = []
+    for r in data["trend"]:
+        cls = ' class="now"' if r["date"] == data["today"] else ""
+        rows.append(
+            "<tr%s><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"
+            % (cls, r["label"], _comma(r["people"]), _comma(r["gratitudes"]),
+               _comma(r["total"]))
+        )
+    table = (
+        '<table><thead><tr><th>날짜</th><th>새 참여</th><th>감사</th><th>누적 모금</th></tr>'
+        "</thead><tbody>" + "".join(rows) + "</tbody></table>"
+    )
+    if not data["people"]:
+        table = (
+            '<p class="empty">아직 참여 기록이 없어요. 링크를 공유하면 여기에 바로 쌓입니다.</p>'
+            + table
+        )
+    return table
+
+
+DASHBOARD_TPL = """<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>12월의 감사 트리 · 현황</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px 36px;background-color:#0b080c;
+background-image:radial-gradient(120% 70% at 50% -10%,#241620 0%,#140e14 48%,#0b080c 100%);
+color:#f3e9dc;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
+-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.01em;color:#f6e7cf}
+.sub{margin:5px 0 0;font-size:12px;color:#a99883}
+.btn{flex:0 0 auto;border:1px solid rgba(217,185,138,.42);background:rgba(217,185,138,.10);
+color:#f0d3a4;font-size:12.5px;font-weight:600;padding:9px 13px;border-radius:10px;
+font-family:inherit;cursor:pointer}
+.btn:active{background:rgba(217,185,138,.2)}
+.stamp{margin:14px 0 0;font-size:11.5px;color:#8d8071;font-variant-numeric:tabular-nums}
+.auto{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:11.5px;color:#a99883}
+.auto input{width:15px;height:15px;accent-color:#c9a06a}
+h2{margin:22px 0 9px;font-size:12px;font-weight:600;letter-spacing:.07em;color:#bfa98d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.card{border:1px solid rgba(217,185,138,.20);border-radius:15px;padding:13px 14px 12px;
+background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.028))}
+.k{font-size:11.5px;color:#c2b4a3}
+.v{margin-top:7px;font-size:26px;line-height:1.1;font-weight:700;color:#f8ead2;
+letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.v .u{font-size:12px;font-weight:600;color:#b9a389;margin-left:2px;letter-spacing:0}
+.gold .v{color:#f2d2a0}
+.today{display:grid;grid-template-columns:1fr 1fr;padding:0;overflow:hidden}
+.today>div{padding:14px}
+.today>div+div{border-left:1px solid rgba(217,185,138,.16)}
+.today .v{font-size:22px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:11px;font-weight:600;color:#a2937f;padding:7px 3px 8px;text-align:right;
+border-bottom:1px solid rgba(217,185,138,.22);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:2px}
+td{font-size:13px;padding:9px 3px;text-align:right;color:#e7dccd;
+border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tr.now td{color:#ffe6bd;font-weight:700;background:rgba(217,185,138,.07)}
+.empty{margin:10px 0 12px;padding:14px;border:1px dashed rgba(217,185,138,.25);
+border-radius:14px;font-size:12.5px;color:#a99883;line-height:1.6}
+.note{margin:18px 0 0;font-size:11px;line-height:1.7;color:#7f7365}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>12월의 감사 트리</h1>
+      <p class="sub">관리자 현황</p>
+    </div>
+    <button class="btn" id="refreshBtn" type="button">새로고침</button>
+  </div>
+  <p class="stamp">마지막 조회 __STAMP__ (한국 시간)</p>
+  <label class="auto"><input type="checkbox" id="autoRefresh">30초마다 자동 새로고침</label>
+
+  <h2>전체</h2>
+  <div class="grid">
+    <div class="card"><div class="k">참여자</div><div class="v" id="vPeople">__PEOPLE__<span class="u">명</span></div></div>
+    <div class="card gold"><div class="k">모금액</div><div class="v" id="vTotal">__TOTAL__<span class="u">원</span></div></div>
+    <div class="card"><div class="k">21일 완주</div><div class="v" id="vFinished">__FINISHED__<span class="u">명</span></div></div>
+    <div class="card"><div class="k">쓴 감사</div><div class="v" id="vGratitudes">__GRATITUDES__<span class="u">개</span></div></div>
+  </div>
+
+  <h2>오늘 __TODAY_LABEL__</h2>
+  <div class="card today">
+    <div><div class="k">새 참여</div><div class="v" id="vTodayPeople">__TODAY_PEOPLE__<span class="u">명</span></div></div>
+    <div><div class="k">쓴 감사</div><div class="v" id="vTodayGratitudes">__TODAY_GRAT__<span class="u">개</span></div></div>
+  </div>
+
+  <h2>날짜별 추이</h2>
+  __TREND__
+  <p class="note">10일 이상 쓴 사람 __TENPLUS__명 · 숫자와 집계만 보여 줍니다. 감사 원문은 이 화면에 나오지 않아요.<br>
+  모금액은 하루 100원, 5·10·15·20일마다 100원, 21일 완주 200원 기준입니다.</p>
+</div>
+<script>
+(function(){
+  var KEY='gt_admin_auto';
+  var btn=document.getElementById('refreshBtn');
+  var auto=document.getElementById('autoRefresh');
+  var timer=null;
+  function reload(){ location.replace(location.href); }
+  function setAuto(on){
+    if(timer){ clearInterval(timer); timer=null; }
+    if(on){ timer=setInterval(reload,30000); }
+  }
+  btn.addEventListener('click', reload);
+  try{ if(localStorage.getItem(KEY)==='1'){ auto.checked=true; } }catch(e){}
+  setAuto(auto.checked);
+  auto.addEventListener('change',function(){
+    try{ localStorage.setItem(KEY, auto.checked ? '1' : '0'); }catch(e){}
+    setAuto(auto.checked);
+  });
+})();
+</script>
+</body>
+</html>
+"""
+
+
+@app.get("/admin/dashboard")
+def admin_dashboard():
+    """상무님 전용 현황판. ?token=(또는 X-Admin-Token)이 ADMIN_TOKEN 과 같을 때만 연다."""
+    if not _admin_ok():
+        html = (
+            "<!doctype html><html lang=\"ko\"><meta charset=\"utf-8\">"
+            "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
+            "<title>열쇠가 필요해요</title>"
+            "<body style=\"margin:0;padding:48px 24px;background:#0b080c;color:#e7dccd;"
+            "font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;line-height:1.7\">"
+            "<h1 style=\"font-size:16px;margin:0 0 8px\">열쇠가 필요해요</h1>"
+            "<p style=\"font-size:13px;color:#a99883;margin:0\">주소 뒤에 ?token= 열쇠를 붙여 다시 열어 주세요.</p>"
+            "</body></html>"
+        )
+        return html, 403, {"Cache-Control": "no-store"}
+    data = _admin_stats()
+    html = (
+        DASHBOARD_TPL.replace("__STAMP__", data["generatedAt"])
+        .replace("__PEOPLE__", _comma(data["people"]))
+        .replace("__TOTAL__", _comma(data["total"]))
+        .replace("__FINISHED__", _comma(data["finished"]))
+        .replace("__GRATITUDES__", _comma(data["gratitudes"]))
+        .replace("__TODAY_LABEL__", data["todayLabel"])
+        .replace("__TODAY_PEOPLE__", _comma(data["todayPeople"]))
+        .replace("__TODAY_GRAT__", _comma(data["todayGratitudes"]))
+        .replace("__TENPLUS__", _comma(data["tenPlus"]))
+        .replace("__TREND__", _trend_html(data))
+    )
+    return html, 200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}
+
+
+@app.get("/admin/dashboard.json")
+def admin_dashboard_json():
+    """현황판 숫자만 JSON 으로(자동 새로고침·외부 확인용)."""
+    if not _admin_ok():
+        return jsonify(ok=False, error="forbidden"), 403
+    data = _admin_stats()
+    return jsonify(ok=True, **data)
+
+
+@app.post("/admin/reset-db")
+def admin_reset_db():
+    """임시 — 라이브 DB 의 테스트 기록을 모두 지운다. 확인 뒤 이 라우트는 지운다.
+
+    ?token=ADMIN_TOKEN&confirm=YES_CLEAR_TEST_DATA 일 때만 동작한다.
+    """
+    if not _admin_ok():
+        return jsonify(ok=False, error="forbidden"), 403
+    if (request.args.get("confirm") or "") != "YES_CLEAR_TEST_DATA":
+        return jsonify(ok=False, error="confirm_required"), 400
+    con = _db()
+    try:
+        before = {
+            t: con.execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0]
+            for t in ("groups", "rooms", "ornaments", "lines")
+        }
+        for t in ("lines", "ornaments", "rooms", "groups"):
+            con.execute("DELETE FROM %s" % t)
+        con.commit()
+        # 지운 글자가 파일 빈 페이지에 남지 않도록 한 번 정리한다(작은 DB라 금방 끝난다).
+        try:
+            con.execute("VACUUM")
+        except Exception:
+            pass
+    finally:
+        con.close()
+    _stats_invalidate()
+    return jsonify(ok=True, cleared=before, stats=_stats_payload()), 200
+
+
 if __name__ == "__main__":
     app.run(port=5099, debug=False)
