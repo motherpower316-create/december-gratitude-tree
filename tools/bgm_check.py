@@ -7,9 +7,17 @@
   '사용자 제스처 없이는 소리 있는 재생 금지'를 그대로 만든다.
 - webkit  : iOS 와 같은 엔진 계열(설치돼 있으면).
 """
+import os
 import sys
 
 from playwright.sync_api import sync_playwright
+
+NAME = os.environ.get("GT_TEST_NAME", "미연")
+SCALE = float(os.environ.get("GT_WAIT_SCALE", "1"))   # 느린 라이브 서버에서는 2~3 으로
+
+
+def W(ms):
+    return int(ms * SCALE)
 
 URL = "http://127.0.0.1:5099/"
 ENGINES = ["chromium"]
@@ -91,20 +99,31 @@ def new_page(browser, block_play=False):
     return ctx, page, errors
 
 
+STAGES = os.environ.get("GT_STAGES", "1234")
+
+
 def run(engine, browser):
+    if "1" in STAGES or "3" in STAGES:
+        stage13(engine, browser)
+    if "2" in STAGES:
+        stage2(engine, browser)
+    if "4" in STAGES:
+        stage4(engine, browser)
+
+
+def stage13(engine, browser):
     print("[%s] (1) 첫 방문 — 이름 적고 '감사의 문 열기'" % engine)
     ctx, page, errors = new_page(browser)
     page.goto(URL, wait_until="domcontentloaded")
-    page.wait_for_timeout(2500)
+    page.wait_for_timeout(W(2500))
     s0 = page.evaluate(STATE)
     check("HTML 에 src 가 박혀 있다", (s0["srcAttr"] or "").endswith("bgm-jazz.mp3"), s0["srcAttr"])
     check("곡이 미리 받아져 있다(readyState>=2)", s0["ready"] >= 2, s0)
     check("곡 이름이 bgm-jazz.mp3", s0["track"] == "bgm-jazz.mp3", s0["track"])
     check("문 앞에서는 아직 음악이 안 난다", s0["paused"] is True and s0["btn"] == "음악 켜기", s0)
-
-    page.fill("#introNameInput", "미연")
+    page.fill("#introNameInput", NAME)
     page.click("#guideCta")
-    page.wait_for_timeout(6500)          # 문 영상(약 5.2초)이 끝나고 거실이 뜰 때까지
+    page.wait_for_timeout(W(6500))          # 문 영상(약 5.2초)이 끝나고 거실이 뜰 때까지
     s1 = page.evaluate(STATE)
     check("문을 열면 음악이 난다", s1["paused"] is False, s1)
     check("musicOn = true", bool((s1["audio"] or {}).get("musicOn")), s1["audio"] or {})
@@ -117,7 +136,7 @@ def run(engine, browser):
 
     print("[%s] (3) 사용자가 직접 끄면 꺼진 채로 남는다" % engine)
     page.click("#musicBtn")
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(W(700))
     s2 = page.evaluate(STATE)
     check("음악이 꺼진다", s2["paused"] is True, s2)
     check("저장값이 off", s2["stored"] == "off", s2["stored"])
@@ -125,40 +144,42 @@ def run(engine, browser):
     check("다시 켤 리스너도 걷혔다", (s2["audio"] or {}).get("armed") is False, s2["audio"])
     page.mouse.click(195, 500)
     page.mouse.click(195, 420)
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(W(1500))
     s3 = page.evaluate(STATE)
     check("화면을 더 눌러도 다시 켜지지 않는다", s3["paused"] is True and s3["stored"] == "off", s3)
     check("버튼도 '음악 켜기' 그대로", s3["btn"] == "음악 켜기", s3["btn"])
 
     page.reload(wait_until="domcontentloaded")
-    page.wait_for_timeout(2500)
+    page.wait_for_timeout(W(2500))
     s4 = page.evaluate(STATE)
     check("새로고침해도 꺼진 채 시작", s4["paused"] is True and s4["stored"] == "off", s4)
     page.click("#guideCta")
-    page.wait_for_timeout(2000)
+    page.wait_for_timeout(W(2000))
     s5 = page.evaluate(STATE)
     check("문을 다시 열어도 꺼진 채", s5["paused"] is True and s5["btn"] == "음악 켜기", s5)
     page.click("#musicBtn")
-    page.wait_for_timeout(1200)
+    page.wait_for_timeout(W(1200))
     s6 = page.evaluate(STATE)
     check("버튼으로 다시 켜면 난다", s6["paused"] is False and s6["stored"] == "on", s6)
     check("JS 오류 없음", not errors, errors[:4])
     ctx.close()
 
+
+def stage2(engine, browser):
     print("[%s] (2) 이미 문이 열린 상태 — 막혔던 음악이 한 번 탭에 켜진다" % engine)
     ctx, page, errors = new_page(browser, block_play=True)
     page.goto(URL, wait_until="domcontentloaded")
-    page.wait_for_timeout(2000)
-    page.fill("#introNameInput", "미연")
+    page.wait_for_timeout(W(2000))
+    page.fill("#introNameInput", NAME)
     page.click("#guideCta")
-    page.wait_for_timeout(8500)          # 인트로가 끝난 뒤에도 play() 가 계속 막힌 상태
+    page.wait_for_timeout(W(8500))          # 인트로가 끝난 뒤에도 play() 가 계속 막힌 상태
     b0 = page.evaluate(STATE)
     check("막힌 동안에는 음악이 안 난다", b0["paused"] is True, b0)
     check("다시 켤 리스너가 걸려 있다", (b0["audio"] or {}).get("armed") is True, b0["audio"])
     check("버튼은 '음악 켜기'", b0["btn"] == "음악 켜기", b0["btn"])
     check("문은 이미 열려 있다", b0["entered"] is True, b0["intro"])
     page.mouse.click(195, 500)           # 트리 쪽을 한 번 탭
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(W(1500))
     b1 = page.evaluate(STATE)
     check("트리를 한 번 누르면 음악이 켜진다", b1["paused"] is False, b1)
     check("musicOn = true · 버튼 '음악 끄기'",
@@ -166,18 +187,20 @@ def run(engine, browser):
     check("JS 오류 없음", not errors, errors[:4])
     ctx.close()
 
+
+def stage4(engine, browser):
     print("[%s] (4) 문 영상에 밀려 멈췄어도 스스로 돌아온다" % engine)
     ctx, page, errors = new_page(browser)
     page.goto(URL, wait_until="domcontentloaded")
-    page.wait_for_timeout(2000)
-    page.fill("#introNameInput", "미연")
+    page.wait_for_timeout(W(2000))
+    page.fill("#introNameInput", NAME)
     page.click("#guideCta")
-    page.wait_for_timeout(1300)
+    page.wait_for_timeout(W(1300))
     page.evaluate("document.getElementById('bgm').pause()")   # 영상·통화로 잠깐 멈춘 상황
-    page.wait_for_timeout(400)
+    page.wait_for_timeout(120)          # 멈춘 직후에 읽는다(곧 스스로 돌아오므로)
     m0 = page.evaluate(STATE)
     check("멈췄다", m0["paused"] is True, m0)
-    page.wait_for_timeout(5200)
+    page.wait_for_timeout(W(5200))
     m1 = page.evaluate(STATE)
     check("문이 열린 뒤 스스로 다시 난다", m1["paused"] is False, m1)
     check("버튼도 '음악 끄기'", m1["btn"] == "음악 끄기", m1["btn"])
