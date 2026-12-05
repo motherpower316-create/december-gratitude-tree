@@ -1469,7 +1469,7 @@
     position:relative;width:var(--gw);max-width:100%;max-height:100%;display:flex;}
   .guide-card{position:relative;width:100%;max-height:100%;
     display:flex;flex-direction:column;overflow:hidden;
-    padding:calc(var(--gw) * 0.255) calc(var(--gw) * 0.034) calc(var(--gw) * 0.078);
+    padding:calc(var(--gw) * 0.247) calc(var(--gw) * 0.034) calc(var(--gw) * 0.074);
     border-radius:calc(var(--gw) / 2) calc(var(--gw) / 2) calc(var(--gw) * 0.072) calc(var(--gw) * 0.072);
     background:
       radial-gradient(140% 44% at 50% -6%,rgba(255,234,200,.17) 0%,rgba(255,234,200,0) 60%),
@@ -1505,14 +1505,14 @@
   .guide-kicker{display:block;margin:9px 0 0;text-align:center;font-family:var(--sans);
     font-size:8.6px;font-weight:500;letter-spacing:.36em;text-transform:uppercase;
     color:rgba(240,222,190,.72);}
-  .guide-title{margin:13px 0 0;text-align:center;font-family:var(--sans);font-weight:700;
+  .guide-title{margin:11px 0 0;text-align:center;font-family:var(--sans);font-weight:700;
     font-size:clamp(22px,6.9vw,27px);line-height:1.36;letter-spacing:-.035em;
     color:#FFF8EC;text-shadow:0 2px 14px rgba(0,0,0,.42);word-break:keep-all;}
-  .guide-underline{display:block;width:58%;height:2px;margin:14px auto 0;border-radius:2px;
+  .guide-underline{display:block;width:58%;height:2px;margin:13px auto 0;border-radius:2px;
     background:linear-gradient(90deg,rgba(172,40,48,0),rgba(178,44,50,.78) 16%,rgba(206,116,96,.72) 52%,rgba(230,192,132,.80) 84%,rgba(230,192,132,0));}
 
-  .guide-steps{list-style:none;margin:16px 0 0;padding:0;}
-  .guide-steps li{display:flex;align-items:center;gap:9px;padding:10px 2px;
+  .guide-steps{list-style:none;margin:13px 0 0;padding:0;}
+  .guide-steps li{display:flex;align-items:center;gap:9px;padding:9px 2px;
     border-bottom:1px solid rgba(240,220,185,.13);}
   .guide-steps li:last-child{border-bottom:0;}
   .guide-ico{flex:0 0 auto;width:30px;height:30px;border-radius:50%;
@@ -1529,8 +1529,25 @@
     font-size:11.4px;line-height:1.45;letter-spacing:-.038em;color:rgba(244,232,212,.80);
     word-break:keep-all;white-space:nowrap;}
 
+  /* 감사가 기부로 이어지는 줄 — 목록 아래 한 줄, 금빛 테두리로 살짝 띄운다 */
+  .guide-donate{display:flex;align-items:center;gap:9px;
+    margin:11px 0 0;padding:9px 11px 10px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,228,182,.15) 0%,rgba(255,212,158,.06) 100%);
+    border:1px solid rgba(244,214,166,.40);
+    box-shadow:inset 0 1px 0 rgba(255,246,226,.24),0 6px 16px -12px rgba(0,0,0,.7);}
+  .guide-donate .gd-heart{flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 120% at 34% 24%,rgba(255,226,182,.26) 0%,rgba(255,208,164,.09) 62%,rgba(255,208,164,.04) 100%);
+    border:1px solid rgba(246,206,158,.46);}
+  .guide-donate .gd-heart svg{width:14px;height:14px;fill:none;stroke:#F6D3A0;
+    stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+  .guide-donate .gd-txt{flex:1 1 auto;min-width:0;font-family:var(--sans);font-weight:400;
+    font-size:11.7px;line-height:1.48;letter-spacing:-.032em;color:rgba(250,236,214,.88);
+    word-break:keep-all;}
+  .guide-donate .gd-txt b{font-weight:700;color:#FFD79C;letter-spacing:-.02em;}
+
   /* 아치 카드 안 이름 입력 — 카드에서 가장 먼저 눈에 들어오는 자리 */
-  .guide-name{display:block;margin:19px 0 0;}
+  .guide-name{display:block;margin:15px 0 0;}
   .guide-name-label{display:flex;align-items:center;justify-content:center;gap:6px;
     font-family:var(--sans);font-weight:600;font-size:12.6px;line-height:1.3;letter-spacing:-.004em;
     color:#F8E4BF;text-shadow:0 1px 10px rgba(0,0,0,.42);}
@@ -1620,6 +1637,7 @@
     .guide-title{font-size:21.5px;}
     .guide-txt b{font-size:12.8px;}
     .guide-txt em{font-size:11.1px;}
+    .guide-donate .gd-txt{font-size:11.2px;}
     .guide-name-label{font-size:12px;}
     .guide-cta{font-size:14.6px;padding:13px 16px 14px;}
   }
@@ -1629,7 +1647,10 @@
     .guide-steps li{padding:9px 2px;}
     .guide-ico{width:33px;height:33px;}
     .guide-ico svg{width:17px;height:17px;}
-    .guide-name{margin-top:14px;}
+    .guide-name{margin-top:11px;}
+    .guide-donate{margin-top:8px;padding:8px 10px 9px;}
+    .guide-donate .gd-heart{width:24px;height:24px;}
+    .guide-donate .gd-txt{font-size:11px;line-height:1.42;}
     .guide-name-field{margin-top:7px;}
     .guide-name-input{height:44px;}
     .guide-cta{margin-top:11px;padding:12px 16px 13px;font-size:14px;}
@@ -1977,6 +1998,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
               <span class="guide-txt"><em>친구와 감사트리를 공유하고 서로의 감사를 나눠요.</em></span>
             </li>
           </ol>
+          <p class="guide-donate" id="guideDonate">
+            <span class="gd-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.1S4.9 15.6 3.2 11.7C1.7 8.3 3.5 5.1 6.7 4.6c2-.3 3.9.7 5.3 2.5 1.4-1.8 3.3-2.8 5.3-2.5 3.2.5 5 3.7 3.5 7.1-1.7 3.9-8.8 8.4-8.8 8.4z"/><path d="M8.1 9.6c-.3-1.2.6-2.3 1.8-2.4"/></svg></span>
+            <span class="gd-txt">감사 하나에 <b>100원</b>씩(완주 시 <b>2,700원</b>)<br>아픈 아이들에게 기부돼요.</span>
+          </p>
           <div class="guide-name" id="guideName">
             <label class="guide-name-label" for="introNameInput"><span class="req" aria-hidden="true"></span>내 이름을 적어 주세요</label>
             <div class="guide-name-field" id="guideNameField">

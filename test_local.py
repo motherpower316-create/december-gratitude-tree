@@ -72,6 +72,20 @@ check("상장 그림 자산", c.get("/cert-stamp.png").status_code == 200
 check("쿠폰 티켓 제거", "rebuyforyou" not in html and "20% OFF" not in html)
 check("빼기로 한 문장 없음", "이렇게 좋은 일까지 함께하게" not in html)
 
+print("[1b-2] 문 열기 전 안내창 — 100원 기부 안내")
+# 안내창(#introGuide) 안에만 기부 안내 줄이 있어야 한다.
+guide = html.split('id="introGuide"', 1)[1].split('class="guide-cta', 1)[0]
+check("안내창 배치", "<div class=\"intro-guide\" id=\"introGuide\"" in html)
+check("기부 안내 줄 요소", 'id="guideDonate"' in guide and 'class="guide-donate"' in guide)
+check("감사 하나에 100원", "감사 하나에 <b>100원</b>씩" in guide)
+check("완주 시 2,700원", "완주 시 <b>2,700원</b>" in guide)
+check("기부 문구", "아픈 아이들에게 기부돼요" in guide)
+check("기부 안내 강조 스타일", ".guide-donate .gd-txt b{" in html and "color:#FFD79C" in html)
+check("기부 안내는 목록 바로 아래", guide.index('</ol>') < guide.index('id="guideDonate"')
+      < guide.index('id="guideName"'))
+check("완주 2,700원 = 21일 적립 규칙", (21 * 100) + (100 * min(4, 21 // 5)) + 200 == 2700,
+      21 * 100 + 100 * min(4, 21 // 5) + 200)
+
 print("[1c] 공유하기 하나 · 두 가지 공유 창")
 hud = html.split('<div class="hud-actions">')[1].split("</div>")[0]
 check("상단 알약 3개", hud.count('class="pill') == 3, hud.count('class="pill'))
