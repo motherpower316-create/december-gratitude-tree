@@ -217,9 +217,9 @@ def main():
         wait_ready(page, 3800)
         s = page.evaluate(STATE)
         check("인앱 배너가 보인다", s["inapp"] is True, s["inapp"])
-        check("배너 문구에 초대 취지", "초대 링크는 받은 사람이 각자 자기 트리로 열려요" in s["inappTxt"],
+        check("배너 문구에 '각자 자기 트리' 취지", "복사한 주소로 들어가면 각자 자기 트리가 열려요" in s["inappTxt"],
               s["inappTxt"])
-        check("버튼 이름이 '초대 링크 복사'", s["inappBtn"] == "초대 링크 복사", s["inappBtn"])
+        check("버튼 이름이 '주소 복사'", s["inappBtn"] == "주소 복사", s["inappBtn"])
         page.click("#inappCopy")
         page.wait_for_timeout(600)
         copied = page.evaluate("window.__copied || []")
@@ -227,9 +227,11 @@ def main():
         if copied:
             u = copied[-1]
             check("복사된 URL 에 me= 없음", "me=" not in u, u)
-            check("복사된 URL 에 내 모임", GROUP in u, u)
-            check("복사된 URL 에 지인 UID 없음", UID_B not in u, u)
-        check("안내 토스트", "초대 링크를 복사했어요" in page.evaluate(STATE)["toast"],
+            check("복사된 URL 에 group·from 없음(깨끗한 기본 주소)",
+                  "group=" not in u and "from=" not in u, u)
+            check("복사된 URL = 사이트 기본 주소", u.split("?")[0].rstrip("/") == URL.rstrip("/"), u)
+            check("복사된 URL 에 지인 UID 없음", UID_B not in u and UID_A not in u, u)
+        check("안내 토스트", "주소를 복사했어요" in page.evaluate(STATE)["toast"],
               page.evaluate(STATE)["toast"])
         check("JS 오류 없음", not errs, errs[:3])
         page.screenshot(path="downloads/me-link-d-inapp.png")

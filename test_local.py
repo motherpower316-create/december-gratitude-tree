@@ -205,6 +205,7 @@ check("12/5 + 21일 = 12/26 00:00",
 print("[1f] 인앱 브라우저 안내")
 check("인앱 안내띠 요소", 'id="inappBar"' in html and 'id="inappClose"' in html)
 check("인앱 안내 문구", "인스타·카톡 안에서는 저장이 제한될 수 있어요" in html and "Safari로 열기" in html)
+check("인앱 배너 버튼은 기본 주소 복사", '>주소 복사<' in html)
 check("인앱 UA 감지", "function inappNotice" in html and "navigator.userAgent" in html
       and all(t in html for t in ("KAKAOTALK", "Instagram", "FBAN", "FBAV", "NAVER", "Line\\/", "Twitter")))
 check("일반 브라우저는 숨김(기본 hidden)", 'class="inapp-bar" id="inappBar" hidden' in html)
@@ -316,12 +317,13 @@ check("저장이 막힌 브라우저는 링크 주인을 안 이어받음",
       "WEB_UID = demoView ? (meFromLink || newWebUid()) : newWebUid();" in html)
 check("주소의 ?me= 는 지운다", "mu.searchParams.delete('me');" in html)
 check("한 줄 안내", "'지인분 트리 링크라 내 트리로 열었어요'" in html)
-check("인앱 배너 복사는 친구 초대 링크",
-      "var url = inviteUrl();" in html.split("$('inappCopy')", 1)[1].split("})();", 1)[0])
+check("인앱 배너 복사는 깨끗한 기본 주소",
+      "var url = cleanTreeUrl();" in html.split("$('inappCopy')", 1)[1].split("})();", 1)[0])
 inapp_block = html.split("$('inappCopy')", 1)[1].split("})();", 1)[0]
-check("인앱 배너는 복구 링크를 복사하지 않는다", "myRoomUrl()" not in inapp_block)
-check("인앱 배너 문구", "초대 링크는 받은 사람이 각자 자기 트리로 열려요" in html
-      and ">초대 링크 복사<" in html)
+check("인앱 배너는 복구·초대 링크를 복사하지 않는다",
+      "myRoomUrl()" not in inapp_block and "inviteUrl()" not in inapp_block)
+check("인앱 배너 문구", "복사한 주소로 들어가면 각자 자기 트리가 열려요" in html
+      and ">주소 복사<" in html)
 check("복구 버튼은 내 기기 전용이라고 밝힌다",
       "내 폰이 바뀌었을 때만 쓰는 링크예요. 친구에게 보내는 링크가 아니에요." in html
       and "내 폰 복구용 링크를 복사했어요. 친구에게는 보내지 마세요" in html)

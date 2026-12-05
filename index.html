@@ -1966,8 +1966,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 
 <!-- 인앱 브라우저(인스타·카톡 등) 안내 띠 — 그런 앱에서 열렸을 때만 JS가 보여 준다 -->
 <div class="inapp-bar" id="inappBar" hidden>
-  <span class="inapp-txt">인스타·카톡 안에서는 저장이 제한될 수 있어요. 오른쪽 위 <b>···</b> → <b>Safari로 열기</b>를 눌러 주세요. 초대 링크는 받은 사람이 각자 자기 트리로 열려요.</span>
-  <button type="button" class="inapp-copy" id="inappCopy">초대 링크 복사</button>
+  <span class="inapp-txt">인스타·카톡 안에서는 저장이 제한될 수 있어요. 오른쪽 위 <b>···</b> → <b>Safari로 열기</b>를 눌러 주세요. 복사한 주소로 들어가면 각자 자기 트리가 열려요.</span>
+  <button type="button" class="inapp-copy" id="inappCopy">주소 복사</button>
   <button type="button" class="inapp-close" id="inappClose" aria-label="안내 닫기">&times;</button>
 </div>
 
@@ -3703,18 +3703,19 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       try { localStorage.setItem('gt_inapp_off', '1'); } catch (e) {}
     });
     $('inappCopy').addEventListener('click', function () {
-      /* 인앱 배너에서 복사하는 건 친구 초대 링크다. 내 복구 링크(?me=)를 복사하면
-         받은 사람이 이 폰 주인의 방으로 들어간다. */
-      var url = inviteUrl();
+      /* 인앱 배너에서 복사하는 건 **깨끗한 기본 주소**다.
+         초대(?group=·from=)나 복구 링크(?me=)를 복사하면 받는 사람이 남의 방으로 들어간다.
+         지인 초대는 공유 창의 '내 트리에 친구 초대하기'로만 나간다. */
+      var url = cleanTreeUrl();
       function fallback() {
         var ta = d.createElement('textarea');
         ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
         d.body.appendChild(ta); ta.select();
-        try { d.execCommand('copy'); toast('초대 링크를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); } catch (e) {}
+        try { d.execCommand('copy'); toast('주소를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); } catch (e) {}
         d.body.removeChild(ta);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { toast('초대 링크를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); }).catch(fallback);
+        navigator.clipboard.writeText(url).then(function () { toast('주소를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); }).catch(fallback);
       } else fallback();
     });
   })();
