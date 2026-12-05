@@ -906,7 +906,9 @@ def rooms():
             "   AND EXISTS (SELECT 1 FROM lines l"
             "     WHERE l.user_id = r.user_id AND l.group_id = r.group_id)"
             "   AND r.updated_at = (SELECT MAX(updated_at) FROM rooms r2"
-            "                        WHERE r2.user_id = r.user_id)"
+            "                        WHERE r2.user_id = r.user_id"
+            "                          AND EXISTS (SELECT 1 FROM lines l2"
+            "                            WHERE l2.user_id = r2.user_id AND l2.group_id = r2.group_id))"
             " ORDER BY r.updated_at DESC LIMIT ?",
             (uid or "", MAX_ROOMS),
         ).fetchall()
@@ -938,7 +940,10 @@ def room(user_id):
     con = _db()
     try:
         row = con.execute(
-            "SELECT group_id, title FROM rooms WHERE user_id = ?"
+            "SELECT group_id, title FROM rooms"
+            " WHERE user_id = ?"
+            "   AND EXISTS (SELECT 1 FROM lines l"
+            "     WHERE l.user_id = rooms.user_id AND l.group_id = rooms.group_id)"
             " ORDER BY updated_at DESC LIMIT 1", (uid,)
         ).fetchone()
         if not row:
@@ -954,6 +959,9 @@ def room(user_id):
             " WHERE user_id = ? AND group_id = ? ORDER BY orn_id, pos",
             (uid, g),
         ).fetchall()
+        # 감사가 한 줄도 없는 방(이름만 있는 방)은 볼 것이 없다 — 있는지조차 알려 주지 않는다.
+        if not line_rows:
+            return jsonify(ok=False, error="not_found"), 404
     finally:
         con.close()
 

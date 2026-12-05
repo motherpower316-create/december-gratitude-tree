@@ -637,6 +637,16 @@ check("다른 모임에서도 같은 목록을 본다",
       ids("outsider", "other-group") == ids("outsider"), (len(ids("outsider", "other-group")), len(ids("outsider"))))
 check("모임 없이(기본 주소) 들어와도 같은 목록", ids("nout", "") == ids("nout"), len(ids("nout")))
 check("없는 방은 404", c.get("/api/room/no-such-room", headers=H("me1", G)).status_code == 404)
+c.post("/api/entries", data=json.dumps({"title": "이름만", "entries": []}), headers=H("nameonly", G))
+check("이름만 있는 방은 404", c.get("/api/room/nameonly", headers=H("me1", G)).status_code == 404)
+check("이름만 있는 방은 목록에도 없다", "nameonly" not in ids("me1"))
+_check_multi = c.post("/api/entries", data=json.dumps({"title": "옛방이름", "entries": [entry("mm", "옛 모임 감사입니다")]}), headers=H("multi", "g-old"))
+c.post("/api/entries", data=json.dumps({"title": "새방이름", "entries": []}), headers=H("multi", "g-new"))
+_ids_multi = [x for x in c.get("/api/rooms", headers=H("me1", G)).get_json() if x["userId"] == "multi"]
+check("새 모임에 이름만 남겨도 옛 감사가 보인다", len(_ids_multi) == 1 and _ids_multi[0]["count"] == 1,
+      _ids_multi)
+check("그 방을 열면 옛 모임 감사가 나온다",
+      c.get("/api/room/multi", headers=H("me1", G)).get_json().get("count") == 1)
 check("목록에는 감사 본문이 없다",
       "관계 점검 감사입니다" not in c.get("/api/rooms", headers=H("me1", G))
       .get_data(as_text=True))

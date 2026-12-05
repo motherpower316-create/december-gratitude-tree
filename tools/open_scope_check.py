@@ -92,20 +92,22 @@ def main():
     ids = [x["userId"] for x in lst]
     print("  상무님 화면 목록 %d개" % len(ids))
     check("목록 200", st == 200, st)
-    check("감사를 쓴 방 수와 목록이 같다(상한 5000 안)", len(ids) == min(len(people), 5000)
+    check("감사를 쓴 사람 수와 목록이 같다(상한 5000 안)", len(ids) == min(len(people), 5000)
           - (1 if ME in people else 0), (len(ids), len(people)))
     check("내 방은 목록에 없다", ME not in ids)
     listed = set(ids)
     by_room = {r["userId"]: r["groupId"] for r in rooms}
     gs = {by_room.get(u) for u in ids if by_room.get(u)}
     check("여러 모임의 방이 한 목록에 섞여 있다", len(gs) > 1, len(gs))
-    check("모임 없이 들어온 사람들의 방도 들어 있다", any(not (g or "") for g in gs), len(gs))
+    check("혼자 만든 모임(1개 방)도 들어 있다",
+          any(list(by_room.values()).count(g) == 1 for g in gs), len(gs))
     check("목록 항목은 이름·개수·시각만", all(set(x) == {"userId", "title", "count", "lastAt"} for x in lst))
     check("목록은 최근 활동 순", [x["lastAt"] for x in lst] == sorted([x["lastAt"] for x in lst], reverse=True))
     check("목록에 감사 본문은 없다",
           all(len(x) and "text" not in x for x in lst))
     st2, lst2 = api("/api/rooms", "scope-open-%d" % int(time.time()), "brand-new-group")
-    check("처음 온 사람도 같은 목록", [x["userId"] for x in lst2] == ids, (len(lst2), len(ids)))
+    check("처음 온 사람도 같은 목록(+내 방 1개)",
+          len(lst2) == len(ids) + 1 and ME in [x["userId"] for x in lst2], (len(lst2), len(ids)))
     st3, demo = api("/api/rooms", ME, "jvgt8psj", demo=True)
     check("?demo=1 보기 화면은 목록 없음", demo == [], demo)
 
@@ -121,7 +123,7 @@ def main():
     empty = [r for r in rooms if not nlines.get(r["userId"])]
     if empty:
         st6, _ = api("/api/room/%s" % empty[0]["userId"], ME, empty[0]["groupId"])
-        check("감사 없는 빈 방은 404", st6 == 404, st6)
+        check("감사 없는 방은 404", st6 == 404, st6)
     st7, _ = api("/api/room/definitely-not-a-room", ME, "jvgt8psj")
     check("없는 방은 404", st7 == 404, st7)
 
