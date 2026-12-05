@@ -2208,7 +2208,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   </div>
   <div class="panel-scroll" id="corridorScroll">
     <div class="invite-box">
-      <p class="invite-lead2">초대 링크로 들어온 친구들끼리만 서로의 감사를 볼 수 있어요.</p>
+      <p class="invite-lead2">내가 초대한 친구, 나를 초대한 친구하고만 서로의 감사가 보여요.</p>
       <button type="button" class="invite-copy" id="inviteShare2">공유하기</button>
       <p class="invite-note">카카오톡·메시지로 바로 보내거나, 링크만 복사할 수 있어요.</p>
       <button type="button" class="invite-new" id="inviteCopy">내 초대 링크 복사</button>
@@ -2216,8 +2216,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <p class="corridor-status" id="corridorNote"></p>
     <div id="roomList"></div>
     <div class="corridor-invite" id="corridorInvite" hidden>
-      <p class="ci-lead">아직 함께하는 친구가 없어요.</p>
-      <p class="ci-body">위의 초대 링크를 복사해 친구에게 보내면, 그 링크로 들어온 친구의 감사 트리를 같이 볼 수 있어요.</p>
+      <p class="ci-lead">아직 초대한 친구의 감사가 없어요.</p>
+      <p class="ci-body">위의 초대 링크를 친구에게 보내면, 그 친구의 감사 트리가 여기에 보여요.</p>
     </div>
   </div>
 </section>
@@ -2810,6 +2810,12 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   /* ?demo=1 — 보러만 가는 방. 이 브라우저의 원래 주인은 그대로 둔다. */
   var demoView = false;
   try { demoView = /[?&]demo=1/.test(location.search || ''); } catch (err) {}
+  /* 초대 링크의 from= — 나를 초대한 사람. 이 방이 처음 만들어질 때만 서버에 적는다. */
+  var refFrom = '';
+  try {
+    var fr = /[?&]from=([^&]*)/.exec(location.search || '');
+    if (fr) refFrom = decodeURIComponent(fr[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  } catch (err) {}
   /* 이미 내 방이 있는 폰에서 지인의 복구 링크를 연 경우 — 주인을 바꾸지 않고 내 방으로 연다. */
   var meLinkForeign = !!(meFromLink && savedUid && !demoView && savedUid !== meFromLink);
   /* 이 폰에 주인이 없어 링크의 주인을 이어받는 경우(새 기기 복구) */
@@ -2830,13 +2836,17 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     try {
       var u = new URL(location.href);
       u.searchParams.set('group', GROUP_ID);
+      /* 나를 초대한 사람을 서버가 알 수 있게 내 UID 를 붙인다(친구들 감사는 1촌만 보인다). */
+      if (WEB_UID) u.searchParams.set('from', WEB_UID);
       /* 미리보기·복구 파라미터는 친구에게 보내는 링크에서 뺀다 */
       u.searchParams.delete('preview');
       u.searchParams.delete('me');
+      u.searchParams.delete('demo');
       u.hash = '';
       return u.toString();
     } catch (err) {
-      return location.origin + location.pathname + '?group=' + encodeURIComponent(GROUP_ID);
+      return location.origin + location.pathname + '?group=' + encodeURIComponent(GROUP_ID) +
+        (WEB_UID ? '&from=' + encodeURIComponent(WEB_UID) : '');
     }
   }
   /* 주소창에도 지금 모임이 보이게 해 둔다(그대로 복사해도 초대 링크가 된다). */
@@ -2898,6 +2908,9 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       u.hash = '';
       u.searchParams.set('group', GROUP_ID);
       u.searchParams.set('me', WEB_UID);
+      /* 복구 링크에는 초대 관계(from=)·미리보기를 붙이지 않는다. */
+      u.searchParams.delete('from');
+      u.searchParams.delete('demo');
       return u.toString();
     } catch (err) {
       return location.origin + location.pathname + '?group=' + encodeURIComponent(GROUP_ID) + '&me=' + WEB_UID;
@@ -2905,6 +2918,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   function apiHeaders(extra) {
     var h = { 'X-Web-User': WEB_UID, 'X-Group-Id': GROUP_ID };
+    /* 보러만 가는 화면에서는 친구 목록을 아예 받지 않는다. */
+    if (demoView) h['X-Demo'] = '1';
     if (extra) {
       for (var k in extra) {
         if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
@@ -2919,6 +2934,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   function payloadOf() {
     return JSON.stringify({
       title: myTitle,
+      refUid: refFrom,
       force: forceSave,
       entries: entries.map(function (e) {
         return {
@@ -5894,7 +5910,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var title = $('inviteTitle'), lead = $('inviteLead');
     if (title) title.innerHTML = first ? '첫 감사를<br>달았어요!' : '친구에게<br>감사 트리를 보내요';
     if (lead) lead.textContent = first
-      ? '친구에게 보내면, 초대 링크로 들어온 친구들끼리 서로의 감사를 볼 수 있어요.'
+      ? '친구에게 보내면, 나와 그 친구의 감사가 서로에게 보여요.'
       : '보내는 방식 두 가지 중에 골라 주세요.';
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');

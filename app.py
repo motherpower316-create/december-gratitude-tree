@@ -116,6 +116,12 @@ def _schema(con):
         " created_at INTEGER NOT NULL DEFAULT 0)"
     )
 
+    # 초대 관계(1촌): 이 방을 연 사람(초대한 사람)의 UID. 옛 DB에는 빈 값으로 열만 더한다.
+    # 친구들 감사 목록은 이 값 하나만 보고 "서로 아는 사이"를 가린다.
+    if "rooms" in _tables(con) and "ref_uid" not in _cols(con, "rooms"):
+        con.execute("ALTER TABLE rooms ADD COLUMN ref_uid TEXT NOT NULL DEFAULT ''")
+        con.commit()
+
     ver = con.execute("PRAGMA user_version").fetchone()[0]
     if ver >= SCHEMA_VERSION:
         return
@@ -137,6 +143,7 @@ def _schema(con):
         " user_id TEXT NOT NULL,"
         " group_id TEXT NOT NULL DEFAULT '',"
         " title TEXT NOT NULL DEFAULT '',"
+        " ref_uid TEXT NOT NULL DEFAULT '',"
         " updated_at INTEGER NOT NULL DEFAULT 0,"
         " PRIMARY KEY (user_id, group_id))"
     )
@@ -585,6 +592,11 @@ def save_entries():
     now = int(time.time() * 1000)
     title = _str(body.get("title"), MAX_TITLE)
     items = _clean_entries(body.get("entries"), now)
+    # 이 방을 처음 만들 때만 '나를 초대한 사람'(초대 링크의 from=)을 적는다.
+    # 이미 방이 있으면 건드리지 않는다 — 다른 링크를 열어도 초대 관계가 바뀌지 않게.
+    ref = "".join(c for c in _str(body.get("refUid"), 128) if c.isalnum() or c in "-_")
+    if ref == uid:
+        ref = ""
 
     # ---- 하루 1개 서버 강제 (지난 날짜 소급 허용) ----------------------
     # 앱 화면을 고치거나 다른 기기에서 동시에 써도, 한 날짜에 장식 두 개는 안 된다.
@@ -628,11 +640,11 @@ def save_entries():
     con = _db()
     try:
         con.execute(
-            "INSERT INTO rooms (user_id, group_id, title, updated_at)"
-            " VALUES (?, ?, ?, ?)"
+            "INSERT INTO rooms (user_id, group_id, title, ref_uid, updated_at)"
+            " VALUES (?, ?, ?, ?, ?)"
             " ON CONFLICT(user_id, group_id) DO UPDATE SET"
             " title = excluded.title, updated_at = excluded.updated_at",
-            (uid, g, title, now),
+            (uid, g, title, ref, now),
         )
         con.execute(
             "DELETE FROM ornaments WHERE user_id = ? AND group_id = ?", (uid, g)
@@ -764,12 +776,25 @@ def _stats_payload():
 
 @app.get("/api/rooms")
 def rooms():
-    """복도: 같은 모임의 방 목록. 다른 모임과 감사 본문은 절대 넣지 않는다."""
+    """복도: **나와 1촌인 방만** 돌려준다.
+
+    - 내가 초대한 사람의 방(ref_uid = 나)
+    - 나를 초대한 사람의 방(내 방의 ref_uid)
+    같은 모임이라는 이유만으로 모르는 사람의 방은 절대 나가지 않는다.
+    """
     g = _group()
-    if not g:
+    uid = _user()
+    if not g or not uid:
+        return jsonify([])
+    # 보러만 가는 ?demo=1 화면은 그 방 하나만 본다(친구 목록은 주지 않는다).
+    if (request.headers.get("X-Demo") or "").strip() == "1":
         return jsonify([])
     con = _db()
     try:
+        row = con.execute(
+            "SELECT ref_uid FROM rooms WHERE user_id = ? AND group_id = ?", (uid, g)
+        ).fetchone()
+        my_ref = (row[0] or "") if row else ""
         rows = con.execute(
             "SELECT r.user_id, r.title, r.updated_at,"
             " (SELECT COUNT(*) FROM lines l"
@@ -777,8 +802,10 @@ def rooms():
             " (SELECT COUNT(*) FROM ornaments o"
             "   WHERE o.user_id = r.user_id AND o.group_id = r.group_id)"
             " FROM rooms r WHERE r.group_id = ?"
+            "   AND r.user_id <> ?"
+            "   AND (r.ref_uid = ? OR (? <> '' AND r.user_id = ?))"
             " ORDER BY r.updated_at DESC LIMIT ?",
-            (g, MAX_ROOMS),
+            (g, uid, uid, my_ref, my_ref, MAX_ROOMS),
         ).fetchall()
     finally:
         con.close()
@@ -803,15 +830,24 @@ def rooms():
 def room(user_id):
     uid = (user_id or "").strip()[:128]
     g = _group()
+    me_uid = _user()
     if not g:
         return jsonify(ok=False, error="not_found"), 404
     con = _db()
     try:
         row = con.execute(
-            "SELECT title FROM rooms WHERE user_id = ? AND group_id = ?", (uid, g)
+            "SELECT title, ref_uid FROM rooms WHERE user_id = ? AND group_id = ?", (uid, g)
         ).fetchone()
         if not row:
             return jsonify(ok=False, error="not_found"), 404
+        # 1촌이 아니면 있는지조차 알려 주지 않는다 — 모르는 사람의 감사는 안 보인다.
+        if uid != me_uid:
+            mine = con.execute(
+                "SELECT ref_uid FROM rooms WHERE user_id = ? AND group_id = ?", (me_uid, g)
+            ).fetchone()
+            my_ref = (mine[0] or "") if mine else ""
+            if not ((row[1] or "") == me_uid or (my_ref and my_ref == uid)):
+                return jsonify(ok=False, error="not_found"), 404
         orn_rows = con.execute(
             "SELECT orn_id, slot, orn, created_at, x, y, depth FROM ornaments"
             " WHERE user_id = ? AND group_id = ? ORDER BY pos",
@@ -911,9 +947,10 @@ def admin_export():
             for r in con.execute("SELECT group_key, start_date FROM groups ORDER BY group_key")
         ]
         rooms = [
-            {"userId": r[0], "groupId": r[1], "title": r[2], "updatedAt": r[3]}
+            {"userId": r[0], "groupId": r[1], "title": r[2], "refUid": r[4] or "",
+             "updatedAt": r[3]}
             for r in con.execute(
-                "SELECT user_id, group_id, title, updated_at FROM rooms"
+                "SELECT user_id, group_id, title, updated_at, ref_uid FROM rooms"
                 " ORDER BY group_id, user_id"
             )
         ]
@@ -981,6 +1018,40 @@ def admin_delete_empty_room():
         )
         con.commit()
         return jsonify(ok=True, deleted=cur.rowcount, group=g, user=uid)
+    finally:
+        con.close()
+
+
+@app.route("/admin/backfill-ref", methods=["GET", "POST"])
+def admin_backfill_ref():
+    """모임 하나의 방들에 '초대한 사람'(ref_uid)을 한 번에 채운다.
+
+    초대 관계를 처음 넣기 전에 생긴 방들을 위해 한 번만 쓴다.
+    이미 값이 있는 방과 초대한 사람 자기 방은 건드리지 않고, 감사·이름도 손대지 않는다.
+    `?token=`(또는 X-Admin-Token)·`group=`·`ref=`가 모두 맞아야 한다.
+    """
+    token = (request.args.get("token") or request.headers.get("X-Admin-Token") or "")
+    if not ADMIN_TOKEN or token != ADMIN_TOKEN:
+        return jsonify(ok=False, error="forbidden"), 403
+    g = "".join(c for c in (request.args.get("group") or "").strip()
+                if c.isalnum() or c in "-_")[:32]
+    ref = (request.args.get("ref") or "").strip()[:128]
+    if not g or not ref:
+        return jsonify(ok=False, error="no_group"), 400
+    con = _db()
+    try:
+        cur = con.execute(
+            "UPDATE rooms SET ref_uid = ?"
+            " WHERE group_id = ? AND user_id <> ? AND (ref_uid IS NULL OR ref_uid = '')",
+            (ref, g, ref),
+        )
+        con.commit()
+        left = con.execute(
+            "SELECT COUNT(*) FROM rooms WHERE group_id = ? AND user_id <> ?"
+            " AND (ref_uid IS NULL OR ref_uid = '')",
+            (g, ref),
+        ).fetchone()[0]
+        return jsonify(ok=True, group=g, ref=ref, updated=cur.rowcount, left=left)
     finally:
         con.close()
 

@@ -281,7 +281,8 @@ print("[6] 방 분리·모임 분리")
 c.post("/api/entries", data=json.dumps({"entries": [entry("x1", "다른 모임 감사")]}), headers=H("u2", "g2"))
 r = c.get("/api/rooms", headers=H("u1", "g1"))
 rooms = r.get_json()
-check("g1에는 g1 사람만", all(x["userId"] != "u2" for x in rooms) and any(x["userId"] == "u1" for x in rooms), rooms)
+check("목록에 내 방은 안 들어간다(화면이 따로 넣는다)", all(x["userId"] != "u1" for x in rooms), rooms)
+check("모르는 모임 사람은 안 보인다", all(x["userId"] != "u2" for x in rooms), rooms)
 r = c.get("/api/room/u2", headers=H("u1", "g1"))
 check("남의 모임 방은 404", r.status_code == 404, r.status_code)
 r = c.get("/api/room/u1", headers=H("u1", "g1"))
@@ -585,6 +586,50 @@ check("빈 방은 지운다", r.status_code == 200 and r.get_json().get("deleted
       r.get_data(as_text=True)[:120])
 check("지운 방은 사라짐", c.get("/api/me", headers=H("empty-1", "chk-room")).get_json()["title"] == "")
 
+
+print("[16] 친구들 감사는 1촌만 — 모르는 사람에게는 안 보인다")
+G = "rel1"
+def save_rel(uid, title, ref=None, text="관계 점검 감사입니다"):
+    body = {"title": title, "entries": [entry("r" + uid, text)]}
+    if ref:
+        body["refUid"] = ref
+    return c.post("/api/entries", data=json.dumps(body), headers=H(uid, G)).status_code
+check("상무 방 만들기", save_rel("me1", "나") == 200)
+check("초대한 지인 방 만들기(from=나)", save_rel("friend1", "지인", ref="me1") == 200)
+check("초대한 지인의 또 다른 초대(from=지인)", save_rel("friend2", "지인의친구", ref="friend1") == 200)
+check("관계 없는 제3자 방", save_rel("stranger1", "모르는사람") == 200)
+
+def ids(uid):
+    return sorted(x["userId"] for x in c.get("/api/rooms", headers=H(uid, G)).get_json())
+
+check("내 목록에는 내가 초대한 지인만", ids("me1") == ["friend1"], ids("me1"))
+check("지인 목록에는 나와 그가 초대한 사람", ids("friend1") == ["friend2", "me1"], ids("friend1"))
+check("제3자에게는 아무도 안 보인다", ids("stranger1") == [], ids("stranger1"))
+check("제3자는 나를 목록에서도 못 본다", "me1" not in ids("stranger1"))
+check("제3자는 내 방을 열 수 없다", c.get("/api/room/me1", headers=H("stranger1", G)).status_code == 404)
+check("제3자는 지인 방도 못 연다", c.get("/api/room/friend1", headers=H("stranger1", G)).status_code == 404)
+check("제3자 방은 지인에게도 안 보인다", c.get("/api/room/stranger1", headers=H("friend1", G)).status_code == 404)
+check("초대한 지인은 내 방을 연다", c.get("/api/room/me1", headers=H("friend1", G)).status_code == 200)
+check("나는 지인 방을 연다(1촌 양방향)", c.get("/api/room/friend1", headers=H("me1", G)).status_code == 200)
+check("나는 지인의 친구 방은 못 연다(2촌)", c.get("/api/room/friend2", headers=H("me1", G)).status_code == 404)
+r = c.get("/api/rooms", headers={"X-Web-User": "me1", "X-Group-Id": G, "X-Demo": "1"})
+check("?demo=1 보기 화면은 친구 목록을 안 받는다", r.get_json() == [], r.get_json())
+
+print("[16b] 초대 관계는 처음 만들어질 때만 적힌다")
+save_rel("friend1", "지인", ref="stranger1")
+check("이미 있는 방의 초대 관계는 안 바뀐다", ids("me1") == ["friend1"] and ids("stranger1") == [])
+save_rel("selfref", "나", ref="selfref")
+check("자기 자신을 초대로 적지 않는다", "selfref" not in ids("selfref"))
+
+print("[16c] 옛 방 채우기(/admin/backfill-ref)")
+check("열쇠 없으면 403", c.post("/admin/backfill-ref?group=rel1&ref=me1").status_code == 403)
+c.post("/api/entries", data=json.dumps({"title": "옛방", "entries": [entry("rold", "초대 관계 없이 만든 옛 감사")]}), headers=H("oldroom", G))
+check("옛 방은 초대한 사람에게도 안 보인다", "oldroom" not in ids("me1"))
+r = c.post("/admin/backfill-ref?token=test-token-123&group=rel1&ref=me1")
+check("채우기 성공", r.status_code == 200 and r.get_json().get("updated", 0) >= 1, r.get_data(as_text=True)[:160])
+check("채운 뒤에는 보인다", "oldroom" in ids("me1"), ids("me1"))
+check("다른 모임은 안 건드린다", "oldroom" not in ids("u1"))
+check("옛 방 감사는 그대로", c.get("/api/room/oldroom", headers=H("me1", G)).get_json().get("count") == 1)
 
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)
