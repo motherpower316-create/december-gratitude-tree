@@ -809,10 +809,21 @@
     box-shadow:0 16px 34px -12px rgba(0,0,0,.8);}
   .inapp-bar[hidden]{display:none;}
   body.inapp-on .hud-top{padding-top:calc(var(--inapp-h, 72px) + 14px + env(safe-area-inset-top));}
-  .inapp-txt{flex:1;font-size:10.5px;line-height:1.6;letter-spacing:.01em;color:rgba(246,236,216,.86);word-break:keep-all;}
+  /* 안내 띠가 떠도 문 그림·이름 칸·문 열기 단추를 가리지 않게, 문 화면을 띠 높이만큼 내린다 */
+  body.inapp-on .intro-scene{top:calc(var(--inapp-h, 72px) + env(safe-area-inset-top) + 12px);}
+  body.inapp-on .intro-guide{padding-top:calc(var(--inapp-h, 72px) + env(safe-area-inset-top) + 8px);}
+  /* 열린 화면(기록·감사 목록·쓰기 시트)에서도 안내 띠가 제목줄을 가리지 않게 */
+  body.inapp-on .panel-head{padding-top:calc(var(--inapp-h, 72px) + env(safe-area-inset-top) + 6px);}
+  body.inapp-on #corridorPanel .panel-head{padding-top:calc(var(--inapp-h, 72px) + env(safe-area-inset-top) + 6px);}
+  .inapp-txt{flex:1;min-width:0;font-size:10.5px;line-height:1.6;letter-spacing:.01em;color:rgba(246,236,216,.86);word-break:keep-all;}
+  .inapp-line{display:block;font-size:11px;line-height:1.45;letter-spacing:.005em;color:rgba(247,238,220,.92);}
+  .inapp-sub{display:block;margin-top:3px;font-size:9.5px;line-height:1.5;letter-spacing:.005em;color:rgba(240,226,203,.54);}
+  .inapp-sub[hidden]{display:none;}
+  .inapp-bar.is-home{max-width:420px;padding:8px 10px 8px 13px;background:rgba(18,12,10,.72);}
+  .inapp-bar.is-home .inapp-line{font-size:10.5px;color:rgba(246,236,216,.76);}
   .inapp-txt b{color:#f0dfbe;font-weight:600;}
   .inapp-copy{flex:0 0 auto;padding:7px 11px;border:1px solid rgba(200,164,102,.42);border-radius:8px;
-    font-family:inherit;font-size:10.5px;letter-spacing:.06em;color:#f0dfbe;background:rgba(226,196,150,.14);}
+    font-family:inherit;font-size:10.5px;letter-spacing:.02em;white-space:nowrap;color:#f0dfbe;background:rgba(226,196,150,.14);}
   .inapp-close{flex:0 0 auto;width:24px;height:24px;font-size:16px;line-height:1;color:rgba(246,236,216,.55);}
   .foot::before{content:'';position:absolute;left:16%;right:16%;top:-18px;height:1px;
     background:linear-gradient(90deg,rgba(216,184,120,0),rgba(216,184,120,.18),rgba(216,184,120,0));}
@@ -1826,6 +1837,11 @@
   .room-count{flex:0 0 auto;font-size:12px;letter-spacing:.01em;
     color:rgba(232,204,158,.72);font-variant-numeric:tabular-nums;white-space:nowrap;}
   .room-go{flex:0 0 auto;margin-left:2px;font-size:15px;line-height:1;color:rgba(232,204,158,.42);}
+  /* 목록이 길 때 150개씩 더 그리는 '더 보기' */
+  .room-more{display:block;width:100%;margin:2px 0 0;padding:13px 16px;text-align:center;
+    border:1px dashed rgba(235,206,158,.26);border-radius:14px;background:rgba(255,245,232,.03);
+    font-family:inherit;font-size:12px;letter-spacing:.02em;color:rgba(240,223,190,.72);}
+  .room-more:active{background:rgba(255,245,232,.07);border-color:rgba(235,206,158,.4);}
   /* 초대 안내 — 목록 아래 여백을 의도된 자리로 만드는 딥 버건디 글래스 박스 */
   .corridor-invite{width:100%;max-width:560px;margin:14px auto 0;padding:16px 18px;text-align:left;
     border:1px dashed rgba(235,206,158,.22);border-radius:14px;
@@ -1964,10 +1980,14 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 </head>
 <body class="locked">
 
-<!-- 인앱 브라우저(인스타·카톡 등) 안내 띠 — 그런 앱에서 열렸을 때만 JS가 보여 준다 -->
+<!-- 인앱 브라우저(인스타·카톡 등) 안내 띠 — 그런 앱에서 열렸을 때만 JS가 보여 준다.
+     문(인트로) 화면 맨 위에 붙고, 바 높이만큼 문 화면을 내려 가리지 않게 한다. -->
 <div class="inapp-bar" id="inappBar" hidden>
-  <span class="inapp-txt">인스타·카톡 안에서는 저장이 제한될 수 있어요. 오른쪽 위 <b>···</b> → <b>Safari로 열기</b>를 눌러 주세요. 복사한 주소로 들어가면 각자 자기 트리가 열려요.</span>
-  <button type="button" class="inapp-copy" id="inappCopy">주소 복사</button>
+  <span class="inapp-txt">
+    <span class="inapp-line" id="inappLine">인스타·카톡 안에서는 저장이 안 될 수 있어요.</span>
+    <span class="inapp-sub" id="inappSub">열린 화면에서 '홈 화면에 추가'를 누르면 앱처럼 열려요</span>
+  </span>
+  <button type="button" class="inapp-copy" id="inappCopy">외부 브라우저로 열기</button>
   <button type="button" class="inapp-close" id="inappClose" aria-label="안내 닫기">&times;</button>
 </div>
 
@@ -1977,7 +1997,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
 <audio id="sfxComplete" src="sfx-complete-xmas.m4a" preload="auto"></audio>
 
 <!-- ================= INTRO ================= -->
-<div class="intro guide-on" id="intro">
+<div class="intro" id="intro">
   <div class="intro-fill" id="introFill"><img class="intro-room" src="room-snow.jpg" alt="" /></div>
   <div class="intro-scene" id="introScene">
     <div class="door-stage">
@@ -2208,7 +2228,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   </div>
   <div class="panel-scroll" id="corridorScroll">
     <div class="invite-box">
-      <p class="invite-lead2">내가 초대한 친구, 나를 초대한 친구하고만 서로의 감사가 보여요.</p>
+      <p class="invite-lead2">감사 트리를 함께 쓰는 사람들의 감사가 여기에 모두 보여요.</p>
       <button type="button" class="invite-copy" id="inviteShare2">공유하기</button>
       <p class="invite-note">카카오톡·메시지로 바로 보내거나, 링크만 복사할 수 있어요.</p>
       <button type="button" class="invite-new" id="inviteCopy">내 초대 링크 복사</button>
@@ -2216,8 +2236,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <p class="corridor-status" id="corridorNote"></p>
     <div id="roomList"></div>
     <div class="corridor-invite" id="corridorInvite" hidden>
-      <p class="ci-lead">아직 초대한 친구의 감사가 없어요.</p>
-      <p class="ci-body">위의 초대 링크를 친구에게 보내면, 그 친구의 감사 트리가 여기에 보여요.</p>
+      <p class="ci-lead">아직 다른 사람의 감사가 없어요.</p>
+      <p class="ci-body">다른 사람이 감사를 쓰면, 그 감사가 여기에 함께 보여요.</p>
     </div>
   </div>
 </section>
@@ -2230,20 +2250,13 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     <button type="button" class="invite-x" id="inviteClose" aria-label="공유 창 닫기">&times;</button>
     <span class="invite-kicker">Share the Tree</span>
     <h3 class="invite-title" id="inviteTitle">친구에게<br>감사 트리를 보내요</h3>
-    <p class="invite-lead" id="inviteLead">보내는 방식 두 가지 중에 골라 주세요.</p>
+    <p class="invite-lead" id="inviteLead">감사 한 줄이 아픈 아이들에게 기부가 돼요.</p>
     <div class="invite-choices">
       <button type="button" class="share-choice is-primary" id="inviteShare">
         <span class="sc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.4 13.6a4.2 4.2 0 0 0 5.9 0l2.5-2.5a4.2 4.2 0 0 0-5.9-5.9l-1.3 1.3"/><path d="M13.6 10.4a4.2 4.2 0 0 0-5.9 0l-2.5 2.5a4.2 4.2 0 0 0 5.9 5.9l1.3-1.3"/></svg></span>
         <span class="sc-txt">
-          <span class="sc-title">내 트리에 친구 초대하기</span>
-          <span class="sc-desc">서로 적은 감사를 같이 볼 수 있어요</span>
-        </span>
-      </button>
-      <button type="button" class="share-choice" id="inviteWebShare">
-        <span class="sc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8M12 3.4c2.4 2.3 3.7 5.3 3.7 8.6S14.4 18.3 12 20.6M12 3.4C9.6 5.7 8.3 8.7 8.3 12s1.3 6.3 3.7 8.6"/></svg></span>
-        <span class="sc-txt">
-          <span class="sc-title">내 감사는 숨기고 웹만 추천하기</span>
-          <span class="sc-desc">내 글은 안 보이고 친구만의 새 트리가 열려요</span>
+          <span class="sc-title">친구와 함께 감사로 기부하기</span>
+          <span class="sc-desc">이 링크로 들어온 친구의 감사가 내 트리에 함께 보여요</span>
         </span>
       </button>
     </div>
@@ -3608,7 +3621,29 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   /* ---- 문 열기 전 안내 카드: 인트로 맨 처음, 이름을 적고 버튼을 누르면 문이 열린다 ---- */
   var introGuide = $('introGuide');
-  var guideOn = true;
+  /* 안내 카드는 '이름이 아직 없는 사람'에게만 띄운다(기본은 닫힌 상태).
+     재방문자는 저장된 이름만 보이고 문만 누르면 바로 들어간다. */
+  var guideOn = false;
+  var guideKnown = false;   /* 서버가 이름을 알려 주기 전에는 문을 열지 않는다 */
+  function showGuide() {
+    if (guideOn) return;
+    guideOn = true;
+    intro.classList.add('guide-on');
+    if (introGuide) introGuide.setAttribute('aria-hidden', 'false');
+  }
+  function skipGuide() {
+    if (!guideOn) return;
+    guideOn = false;
+    intro.classList.remove('guide-on');
+    if (introGuide) introGuide.setAttribute('aria-hidden', 'true');
+  }
+  /* 서버가 늦게 답해도 화면이 멈춰 보이지 않게 — 2.5초가 지나면 일단 카드를 띄운다
+     (서버가 이름을 알려 주면 그때 다시 닫힌다). */
+  setTimeout(function () {
+    if (guideKnown) return;
+    guideKnown = true;
+    if (myTitle) skipGuide(); else showGuide();
+  }, 2500);
   function inGuide(ev) {
     var t = ev.target;
     return !!(t && t.closest && t.closest('#introGuide'));
@@ -3637,13 +3672,13 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   });
 
   intro.addEventListener('pointerdown', function (ev) {
-    if (guideOn || inGuide(ev)) return;
+    if (!guideKnown || guideOn || inGuide(ev)) return;
     if (inNameBlock(ev)) return;
     if (ev.target && ev.target.id === 'musicBtn') return;
     beginOpen();
   });
   intro.addEventListener('click', function (ev) {
-    if (guideOn || inGuide(ev)) return;
+    if (!guideKnown || guideOn || inGuide(ev)) return;
     if (inNameBlock(ev)) return;
     if (ev.target && ev.target.id === 'musicBtn') return;
     beginOpen();
@@ -3679,15 +3714,32 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     });
   })();
 
-  /* 카카오톡·인스타 같은 인앱 브라우저 — 저장이 제한될 수 있어 브라우저로 열도록 안내 */
+  /* 카카오톡·인스타 같은 인앱 브라우저 — 저장이 제한될 수 있어 브라우저로 열도록 안내.
+     인앱이면 상단 바 하나(주소 복사), iOS 사파리면 아주 얇은 홈 화면 안내 한 줄만. 둘이 겹치지 않는다. */
   (function inappNotice() {
     var bar = $('inappBar');
     if (!bar || PREVIEW) return;
     var ua = navigator.userAgent || '';
     var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER|Line\/|Twitter|Threads|WhatsApp|DaumApps|everytimeApp/i.test(ua);
+    var standalone = false;
+    try {
+      standalone = (window.navigator.standalone === true) ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    } catch (e) {}
+    var iosSafari = /iPhone|iPad|iPod/i.test(ua) && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+    var mode = '';
+    if (inApp) mode = 'inapp';
+    else if (iosSafari && !standalone) mode = 'home';
+    if (!mode) return;
     var seen = false;
-    try { seen = localStorage.getItem('gt_inapp_off') === '1'; } catch (e) {}
-    if (!inApp || seen) return;
+    try { seen = localStorage.getItem(mode === 'inapp' ? 'gt_inapp_off' : 'gt_home_off') === '1'; } catch (e) {}
+    if (seen) return;
+    if (mode === 'home') {
+      bar.className = 'inapp-bar is-home';
+      $('inappLine').textContent = '홈 화면에 추가하면 앱처럼 열려요';
+      $('inappSub').hidden = true;
+      $('inappCopy').hidden = true;
+    }
     function placeBar() {
       d.body.classList.add('inapp-on');
       d.documentElement.style.setProperty('--inapp-h', bar.offsetHeight + 'px');
@@ -3700,22 +3752,27 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     $('inappClose').addEventListener('click', function () {
       bar.hidden = true;
       d.body.classList.remove('inapp-on');
-      try { localStorage.setItem('gt_inapp_off', '1'); } catch (e) {}
+      try { localStorage.setItem(mode === 'inapp' ? 'gt_inapp_off' : 'gt_home_off', '1'); } catch (e) {}
     });
+    if (!$('inappCopy')) return;
     $('inappCopy').addEventListener('click', function () {
-      /* 인앱 배너에서 복사하는 건 **깨끗한 기본 주소**다.
+      /* 여기서 복사하는 건 **깨끗한 기본 주소**다.
          초대(?group=·from=)나 복구 링크(?me=)를 복사하면 받는 사람이 남의 방으로 들어간다.
-         지인 초대는 공유 창의 '내 트리에 친구 초대하기'로만 나간다. */
+         친구 초대는 공유 창의 '친구와 함께 감사로 기부하기'로만 나간다. */
       var url = cleanTreeUrl();
+      function done() {
+        countShare('inapp');
+        toast('주소를 복사했어요. 사파리·크롬에 붙여 열어 주세요');
+      }
       function fallback() {
         var ta = d.createElement('textarea');
         ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
         d.body.appendChild(ta); ta.select();
-        try { d.execCommand('copy'); countShare('inapp'); toast('주소를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); } catch (e) {}
+        try { d.execCommand('copy'); done(); } catch (e) {}
         d.body.removeChild(ta);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(function () { countShare('inapp'); toast('주소를 복사했어요. 받은 사람은 각자 자기 트리로 열려요'); }).catch(fallback);
+        navigator.clipboard.writeText(url).then(done).catch(fallback);
       } else fallback();
     });
   })();
@@ -5820,6 +5877,16 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (sc) sc.scrollTop = 0;
     loadRooms();
   }
+  /* 끝까지 내리면 다음 150개를 이어서 그린다(5,000개도 부드럽게) */
+  (function () {
+    var sc = $('corridorScroll');
+    if (!sc) return;
+    sc.addEventListener('scroll', function () {
+      if (roomsLoading || roomRowsShown >= roomRowsAll.length) return;
+      if (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 240) return;
+      showMoreRooms();
+    }, { passive: true });
+  })();
   /* 모임이 바뀌었거나 친구가 새로 들어왔을 때 목록이 멈춰 있지 않게 */
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && corridorPanel.classList.contains('open')) loadRooms();
@@ -5862,7 +5929,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     copyText(link, function (ok) {
       if (ok) {
         countShare('invite');
-        toast('초대 링크가 복사됐어요! 이 링크를 받은 친구들끼리만 서로의 트리를 볼 수 있어요.');
+        toast('초대 링크가 복사됐어요. 이 링크로 들어온 친구의 감사가 내 트리에 함께 보여요.');
       } else {
         try { window.prompt('아래 링크를 길게 눌러 복사해 주세요', link); }
         catch (err) { toast('링크 복사가 안 돼요. 주소창의 주소를 복사해 주세요.'); }
@@ -5902,18 +5969,18 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   }
   function shareMessage() {
     var who = (myTitle || '').replace(/^\s+|\s+$/g, '');
-    return (who && who !== 'My Gratitude' ? who + '님이 초대했어요. ' : '') +
-      '12월의 감사 트리 — 하루 한 가지 감사로 크리스마스까지 트리를 채워요.';
+    return (who && who !== 'My Gratitude' ? who + '님이 함께 하자고 해요. ' : '') +
+      '감사 한 줄이 아픈 아이들에게 기부가 돼요. 12월의 감사 트리 — 하루 한 가지 감사로 크리스마스까지 트리를 채워요.';
   }
   function openInvite(mode) {
     var modal = $('inviteModal');
     if (!modal) return;
     var first = mode === 'first';
     var title = $('inviteTitle'), lead = $('inviteLead');
-    if (title) title.innerHTML = first ? '첫 감사를<br>달았어요!' : '친구에게<br>감사 트리를 보내요';
+    if (title) title.innerHTML = first ? '첫 감사를<br>달았어요!' : '친구와 함께<br>감사로 기부해요';
     if (lead) lead.textContent = first
-      ? '친구에게 보내면, 나와 그 친구의 감사가 서로에게 보여요.'
-      : '보내는 방식 두 가지 중에 골라 주세요.';
+      ? '친구에게 보내면, 그 친구의 감사도 내 트리에 함께 보여요.'
+      : '감사 한 줄이 아픈 아이들에게 기부가 돼요.';
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     markInviteSeen();
@@ -5927,7 +5994,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   /* 모바일에서는 OS 공유 시트(카카오톡·메시지)로, 안 되는 환경에서는 링크 복사로 */
   function shareInvite() {
     var url = inviteUrl();
-    var payload = { title: '12월의 감사 트리', text: shareMessage(), url: url };
+    var payload = { title: '친구와 함께 감사로 기부하기', text: shareMessage(), url: url };
     function copied() {
       copyText(url, function (ok) {
         if (ok) { toast('초대 링크를 복사했어요! 카카오톡 채팅방에 붙여넣어 보내 보세요'); countShare('invite'); }
@@ -5952,34 +6019,13 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
   if ($('inviteClose')) $('inviteClose').addEventListener('click', closeInvite);
   if ($('inviteBg')) $('inviteBg').addEventListener('click', closeInvite);
 
-  /* ---------------- 내 감사 안 보이는 깨끗한 주소만 공유 ---------------- */
+  /* ---------------- 내 감사 안 보이는 깨끗한 주소 ---------------- */
   /* group·me·preview 같은 값을 모두 뺀 기본 주소. 이 주소를 연 사람은
-     내 감사를 볼 수 없고, 자기 트리만 새로 시작한다. */
+     내 감사를 볼 수 없고, 자기 트리만 새로 시작한다. 인앱 안내 띠의 '외부 브라우저로 열기'가 복사한다. */
   function cleanTreeUrl() {
     try { return location.origin + location.pathname; }
     catch (e) { return String(location.href).split('?')[0]; }
   }
-  function shareCleanTree() {
-    var url = cleanTreeUrl();
-    var copied = function () {
-      copyText(url, function (ok) {
-        if (ok) { toast('내 감사는 보이지 않는 새 트리 주소가 복사됐어요.'); countShare('clean'); }
-        else { try { window.prompt('아래 링크를 길게 눌러 복사해 주세요', url); } catch (e) {} }
-      });
-    };
-    if (navigator.share) {
-      try {
-        navigator.share({
-          title: '12월의 감사 트리',
-          text: '하루 한 가지 감사로 크리스마스까지 트리를 채워요.',
-          url: url
-        }).then(function () { countShare('clean'); closeInvite(); }, function () { copied(); });
-        return;
-      } catch (e) {}
-    }
-    copied();
-  }
-  if ($('inviteWebShare')) $('inviteWebShare').addEventListener('click', shareCleanTree);
 
   var roomsSeq = 0;
   function loadRooms() {
@@ -6031,40 +6077,71 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     var invite = $('corridorInvite');
     if (invite) invite.hidden = rows.length > 1;
 
-    rows.forEach(function (item) {
-      var isMine = !!(myId && item.userId === myId);
-      var btn = d.createElement('button');
-      btn.type = 'button';
-      btn.className = 'room-row';
-      var main = d.createElement('span');
-      main.className = 'room-main';
-      var nm = d.createElement('span');
-      nm.className = 'room-name';
-      nm.textContent = item.title || '이름 없는 방';
-      main.appendChild(nm);
-      if (isMine) {
-        var dot = d.createElement('span');
-        dot.className = 'room-dot';
-        dot.setAttribute('aria-hidden', 'true');
-        main.appendChild(dot);
-      }
-      btn.appendChild(main);
-      var cnt = d.createElement('span');
-      cnt.className = 'room-count';
-      cnt.textContent = '감사 ' + item.count + '개';
-      btn.appendChild(cnt);
-      var go = d.createElement('span');
-      go.className = 'room-go';
-      go.setAttribute('aria-hidden', 'true');
-      go.textContent = '›';
-      btn.appendChild(go);
-      btn.setAttribute('aria-label', (item.title || '이름 없는 방') + (isMine ? ', 내 방' : '') + ', 감사 ' + item.count + '개, 열기');
-      btn.addEventListener('click', function () {
-        if (isMine) { closeCorridor(); return; }
-        visitRoom(item.userId, item.title);
-      });
-      list.appendChild(btn);
+    /* 5,000개까지 올 수 있으니 한꺼번에 DOM으로 그리지 않는다 — 처음 150개,
+       아래로 내리거나 '더 보기'를 누를 때 150개씩 더 그린다. */
+    roomRowsAll = rows;
+    roomRowsShown = 0;
+    list.textContent = '';
+    showMoreRooms();
+  }
+
+  var ROOMS_PAGE = 150;
+  var roomRowsAll = [];
+  var roomRowsShown = 0;
+
+  function roomRowEl(item) {
+    var isMine = !!(myId && item.userId === myId);
+    var btn = d.createElement('button');
+    btn.type = 'button';
+    btn.className = 'room-row';
+    var main = d.createElement('span');
+    main.className = 'room-main';
+    var nm = d.createElement('span');
+    nm.className = 'room-name';
+    nm.textContent = item.title || '이름 없는 방';
+    main.appendChild(nm);
+    if (isMine) {
+      var dot = d.createElement('span');
+      dot.className = 'room-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      main.appendChild(dot);
+    }
+    btn.appendChild(main);
+    var cnt = d.createElement('span');
+    cnt.className = 'room-count';
+    cnt.textContent = '감사 ' + item.count + '개';
+    btn.appendChild(cnt);
+    var go = d.createElement('span');
+    go.className = 'room-go';
+    go.setAttribute('aria-hidden', 'true');
+    go.textContent = '›';
+    btn.appendChild(go);
+    btn.setAttribute('aria-label', (item.title || '이름 없는 방') + (isMine ? ', 내 방' : '') + ', 감사 ' + item.count + '개, 열기');
+    btn.addEventListener('click', function () {
+      if (isMine) { closeCorridor(); return; }
+      visitRoom(item.userId, item.title);
     });
+    return btn;
+  }
+
+  function showMoreRooms() {
+    var list = $('roomList');
+    if (!list) return;
+    var old = $('roomMore');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var end = Math.min(roomRowsAll.length, roomRowsShown + ROOMS_PAGE);
+    for (var i = roomRowsShown; i < end; i++) list.appendChild(roomRowEl(roomRowsAll[i]));
+    roomRowsShown = end;
+    var rest = roomRowsAll.length - roomRowsShown;
+    if (rest > 0) {
+      var more = d.createElement('button');
+      more.type = 'button';
+      more.className = 'room-more';
+      more.id = 'roomMore';
+      more.textContent = '더 보기 · ' + rest + '개 남음';
+      more.addEventListener('click', showMoreRooms);
+      list.appendChild(more);
+    }
   }
 
   function visitRoom(userId, fallbackTitle) {
@@ -6270,6 +6347,10 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (pendingTitle) myTitle = pendingTitle;
     paintTitle(myTitle);
     revealIntroName();
+    /* 이름이 이미 있는 사람은 안내 카드 없이 — 문만 한 번 누르면 바로 들어간다. */
+    guideKnown = true;
+    if (PREVIEW || demoView || myTitle) skipGuide();
+    else showGuide();
     refreshAll();
     if (!hadServer) migrateLocal();
     else if (pendingTitle) saveEntries();
@@ -6346,6 +6427,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
       serverKnown = false;
       myTitle = PREVIEW_NAME || (PREVIEW === 'ended' ? '미안이' : '하준맘');
       paintTitle(myTitle);
+      guideKnown = true;
       /* 마무리 인사 미리보기는 미완주자처럼 21일 중 일부만 채운 상태 (기본 10일, &days=5 로 일수 테스트) */
       entries = PREVIEW === 'ended' ? previewFill().slice(0, PREVIEW_DAYS) : previewFill();
       refreshAll();
@@ -6367,6 +6449,8 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         introReplay = true;
         paintTitle('');
         revealIntroName();
+        guideKnown = true;
+        showGuide();
         refreshAll();
         armEnded(1600);
       });

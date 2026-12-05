@@ -94,25 +94,45 @@ check("기부 안내는 목록 바로 아래", guide.index('</ol>') < guide.inde
 check("완주 2,700원 = 21일 적립 규칙", (21 * 100) + (100 * min(4, 21 // 5)) + 200 == 2700,
       21 * 100 + 100 * min(4, 21 // 5) + 200)
 
-print("[1c] 공유하기 하나 · 두 가지 공유 창")
+print("[1c] 공유하기 하나 · 공유 창 바 하나('친구와 함께 감사로 기부하기')")
 hud = html.split('<div class="hud-actions">')[1].split("</div>")[0]
 check("상단 알약 3개", hud.count('class="pill') == 3, hud.count('class="pill'))
 check("상단 공유하기 알약", 'id="inviteBtn"' in hud and ">공유하기<" in hud)
 check("친구 초대·웹 공유 알약은 없음", 'id="webShareBtn"' not in html
       and ">친구 초대<" not in html and ">웹 공유<" not in html)
-check("초대 창 버튼 1", "내 트리에 친구 초대하기" in html
-      and "서로 적은 감사를 같이 볼 수 있어요" in html and 'id="inviteShare"' in html)
-check("초대 창 버튼 2", "내 감사는 숨기고 웹만 추천하기" in html
-      and "내 글은 안 보이고 친구만의 새 트리가 열려요" in html and 'id="inviteWebShare"' in html)
-check("두 버튼 모두 바 형태", html.count('class="share-choice') == 2
-      and "invite-webshare" not in html and "invite-copy2" not in html)
-check("버튼 1은 초대 링크 공유", "var url = inviteUrl();" in html and "navigator.share" in html
+check("공유 창은 바 하나", html.count('class="share-choice') == 1 and 'id="inviteShare"' in html)
+check("바 문구는 상무님 표현 그대로", "친구와 함께 감사로 기부하기" in html)
+check("보조 설명 한 줄", "이 링크로 들어온 친구의 감사가 내 트리에 함께 보여요" in html)
+check("웹만 공유 버튼은 사라졌다", "내 감사는 숨기고 웹만 추천하기" not in html
+      and 'id="inviteWebShare"' not in html and "shareCleanTree" not in html)
+check("공유는 초대 링크", "var url = inviteUrl();" in html and "navigator.share" in html
       and "초대 링크를 복사했어요" in html)
-check("버튼 2는 깨끗한 주소 공유", "function cleanTreeUrl" in html
-      and "location.origin + location.pathname" in html and "shareCleanTree" in html)
-check("초대 창 공유 버튼 연결", "$('inviteShare').addEventListener('click', shareInvite)" in html
-      and "$('inviteWebShare').addEventListener('click', shareCleanTree)" in html)
-check("복사 안내 문구", "내 감사는 보이지 않는 새 트리 주소가 복사됐어요" in html)
+check("공유 시트 제목이 기부 취지", "title: '친구와 함께 감사로 기부하기'" in html)
+check("공유 본문에 기부 한 줄", "감사 한 줄이 아픈 아이들에게 기부가 돼요" in html)
+check("공유 버튼 연결", "$('inviteShare').addEventListener('click', shareInvite)" in html)
+
+print("[1c-2] 문 화면 위 '외부 브라우저로 열기' 안내 바")
+check("안내 바는 문 화면 위(본문 맨 앞)", html.index('id="inappBar"') < html.index('id="intro"')
+      and html.index('id="inappBar"') < html.index('id="bgm"'))
+check("문구 그대로", "인스타·카톡 안에서는 저장이 안 될 수 있어요." in html)
+check("버튼 그대로", 'id="inappCopy"' in html and ">외부 브라우저로 열기<" in html)
+check("홈 화면 추가 안내 한 줄", "열린 화면에서 '홈 화면에 추가'를 누르면 앱처럼 열려요" in html)
+check("복사 후 토스트", "주소를 복사했어요. 사파리·크롬에 붙여 열어 주세요" in html)
+check("우회 스킴 없음", "instagram://" not in html and "kakaotalk://" not in html)
+check("문 화면을 바 높이만큼 내린다", "body.inapp-on .intro-scene{" in html
+      and "--inapp-h, 72px" in html)
+check("iOS 사파리 홈 화면 한 줄 모드", "홈 화면에 추가하면 앱처럼 열려요" in html
+      and "(display-mode: standalone)" in html)
+check("닫기 기억(인앱·홈 각각)", "gt_inapp_off" in html and "gt_home_off" in html)
+
+print("[1c-3] 재방문자는 안내 카드 없이 문만 눌러 입장")
+check("안내 카드는 기본이 닫힘", '<div class="intro" id="intro">' in html)
+check("이름이 있으면 카드를 건너뛴다", "if (PREVIEW || demoView || myTitle) skipGuide();" in html
+      and "function showGuide()" in html and "function skipGuide()" in html)
+check("서버 응답 전에는 문을 열지 않는다", "var guideKnown = false;" in html
+      and "if (!guideKnown || guideOn || inGuide(ev)) return;" in html)
+check("서버가 없으면 카드를 보여 준다", "guideKnown = true;\n        showGuide();" in html)
+check("서버가 늦으면 2.5초 뒤 카드", "}, 2500);" in html and "if (guideKnown) return;" in html)
 
 print("[1d] 감사 10자 제한·글자 수 안내")
 check("10자 규칙 상수", "MIN_CHARS = 10" in html)
@@ -202,10 +222,10 @@ check("기록 보기는 잠그지 않는다", "endedRecords').addEventListener('
 check("12/5 + 21일 = 12/26 00:00",
       (datetime(2026, 12, 5, tzinfo=timezone.utc) + timedelta(days=21)).date().isoformat() == "2026-12-26")
 
-print("[1f] 인앱 브라우저 안내")
+print("[1f] 인앱 브라우저 안내 — 상단 바 하나로 통합")
 check("인앱 안내띠 요소", 'id="inappBar"' in html and 'id="inappClose"' in html)
-check("인앱 안내 문구", "인스타·카톡 안에서는 저장이 제한될 수 있어요" in html and "Safari로 열기" in html)
-check("인앱 배너 버튼은 기본 주소 복사", '>주소 복사<' in html)
+check("인앱 안내 문구", "인스타·카톡 안에서는 저장이 안 될 수 있어요." in html)
+check("인앱 바 버튼은 '외부 브라우저로 열기'", '>외부 브라우저로 열기<' in html)
 check("인앱 UA 감지", "function inappNotice" in html and "navigator.userAgent" in html
       and all(t in html for t in ("KAKAOTALK", "Instagram", "FBAN", "FBAV", "NAVER", "Line\\/", "Twitter")))
 check("일반 브라우저는 숨김(기본 hidden)", 'class="inapp-bar" id="inappBar" hidden' in html)
@@ -283,9 +303,9 @@ c.post("/api/entries", data=json.dumps({"entries": [entry("x1", "다른 모임 �
 r = c.get("/api/rooms", headers=H("u1", "g1"))
 rooms = r.get_json()
 check("목록에 내 방은 안 들어간다(화면이 따로 넣는다)", all(x["userId"] != "u1" for x in rooms), rooms)
-check("모르는 모임 사람은 안 보인다", all(x["userId"] != "u2" for x in rooms), rooms)
+check("다른 모임 사람도 목록에 보인다(전체 공개)", any(x["userId"] == "u2" for x in rooms), rooms)
 r = c.get("/api/room/u2", headers=H("u1", "g1"))
-check("남의 모임 방은 404", r.status_code == 404, r.status_code)
+check("다른 모임 방도 열린다(전체 공개)", r.status_code == 200, r.status_code)
 r = c.get("/api/room/u1", headers=H("u1", "g1"))
 check("내 방 isMine", r.get_json().get("isMine") is True, r.get_json().get("isMine"))
 r = c.get("/api/me", headers=H("guest", ""))
@@ -322,8 +342,8 @@ check("인앱 배너 복사는 깨끗한 기본 주소",
 inapp_block = html.split("$('inappCopy')", 1)[1].split("})();", 1)[0]
 check("인앱 배너는 복구·초대 링크를 복사하지 않는다",
       "myRoomUrl()" not in inapp_block and "inviteUrl()" not in inapp_block)
-check("인앱 배너 문구", "복사한 주소로 들어가면 각자 자기 트리가 열려요" in html
-      and ">주소 복사<" in html)
+check("인앱 배너 문구", "열린 화면에서 '홈 화면에 추가'를 누르면 앱처럼 열려요" in html
+      and ">외부 브라우저로 열기<" in html)
 check("복구 버튼은 내 기기 전용이라고 밝힌다",
       "내 폰이 바뀌었을 때만 쓰는 링크예요. 친구에게 보내는 링크가 아니에요." in html
       and "내 폰 복구용 링크를 복사했어요. 친구에게는 보내지 마세요" in html)
@@ -589,9 +609,9 @@ check("빈 방은 지운다", r.status_code == 200 and r.get_json().get("deleted
 check("지운 방은 사라짐", c.get("/api/me", headers=H("empty-1", "chk-room")).get_json()["title"] == "")
 
 
-print("[16] 친구들 감사는 1촌만 — 모르는 사람에게는 안 보인다")
+print("[16] 친구들 감사 — 같은 모임이면 전부 보인다(1촌 제한 없음)")
 G = "rel1"
-def save_rel(uid, title, ref=None, text="관계 점검 감사입니다"):
+def save_rel(uid, title, ref=None, text="\uad00\uacc4 \uc810\uac80 \uac10\uc0ac\uc785\ub2c8\ub2e4"):
     body = {"title": title, "entries": [entry("r" + uid, text)]}
     if ref:
         body["refUid"] = ref
@@ -601,39 +621,67 @@ check("초대한 지인 방 만들기(from=나)", save_rel("friend1", "지인", 
 check("초대한 지인의 또 다른 초대(from=지인)", save_rel("friend2", "지인의친구", ref="friend1") == 200)
 check("관계 없는 제3자 방", save_rel("stranger1", "모르는사람") == 200)
 
-def ids(uid):
-    return sorted(x["userId"] for x in c.get("/api/rooms", headers=H(uid, G)).get_json())
+def ids(uid, group=G):
+    return sorted(x["userId"] for x in c.get("/api/rooms", headers=H(uid, group)).get_json())
 
-check("내 목록에는 내가 초대한 지인만", ids("me1") == ["friend1"], ids("me1"))
-check("지인 목록에는 나와 그가 초대한 사람", ids("friend1") == ["friend2", "me1"], ids("friend1"))
-check("제3자에게는 아무도 안 보인다", ids("stranger1") == [], ids("stranger1"))
-check("제3자는 나를 목록에서도 못 본다", "me1" not in ids("stranger1"))
-check("제3자는 내 방을 열 수 없다", c.get("/api/room/me1", headers=H("stranger1", G)).status_code == 404)
-check("제3자는 지인 방도 못 연다", c.get("/api/room/friend1", headers=H("stranger1", G)).status_code == 404)
-check("제3자 방은 지인에게도 안 보인다", c.get("/api/room/stranger1", headers=H("friend1", G)).status_code == 404)
-check("초대한 지인은 내 방을 연다", c.get("/api/room/me1", headers=H("friend1", G)).status_code == 200)
-check("나는 지인 방을 연다(1촌 양방향)", c.get("/api/room/friend1", headers=H("me1", G)).status_code == 200)
-check("나는 지인의 친구 방은 못 연다(2촌)", c.get("/api/room/friend2", headers=H("me1", G)).status_code == 404)
+check("같은 모임의 방 전부", set(["friend1", "friend2", "stranger1"]) <= set(ids("me1")), ids("me1"))
+check("제3자도 전부 본다", set(["friend1", "friend2", "me1"]) <= set(ids("stranger1")), ids("stranger1"))
+check("초대 관계와 상관없이 보인다(2촌도 포함)", "friend2" in ids("me1"))
+check("내 방은 목록에 안 들어간다(화면이 따로 넣는다)", "me1" not in ids("me1"))
+check("제3자도 내 방을 연다", c.get("/api/room/me1", headers=H("stranger1", G)).status_code == 200)
+check("제3자도 지인 방을 연다", c.get("/api/room/friend1", headers=H("stranger1", G)).status_code == 200)
+check("2촌 방도 열린다", c.get("/api/room/friend2", headers=H("me1", G)).status_code == 200)
+check("다른 모임에서도 내 방을 연다(모임 제한 없음)",
+      c.get("/api/room/me1", headers=H("outsider", "other-group")).status_code == 200)
+check("다른 모임에서도 같은 목록을 본다",
+      ids("outsider", "other-group") == ids("outsider"), (len(ids("outsider", "other-group")), len(ids("outsider"))))
+check("모임 없이(기본 주소) 들어와도 같은 목록", ids("nout", "") == ids("nout"), len(ids("nout")))
+check("없는 방은 404", c.get("/api/room/no-such-room", headers=H("me1", G)).status_code == 404)
+check("목록에는 감사 본문이 없다",
+      "관계 점검 감사입니다" not in c.get("/api/rooms", headers=H("me1", G))
+      .get_data(as_text=True))
+_rooms = c.get("/api/rooms", headers=H("me1", G)).get_json()
+check("목록 항목은 이름·개수·시각만", all(set(x) == {"userId", "title", "count", "lastAt"} for x in _rooms))
+check("목록은 최근 활동 순", [x["lastAt"] for x in _rooms] == sorted([x["lastAt"] for x in _rooms], reverse=True))
 r = c.get("/api/rooms", headers={"X-Web-User": "me1", "X-Group-Id": G, "X-Demo": "1"})
 check("?demo=1 보기 화면은 친구 목록을 안 받는다", r.get_json() == [], r.get_json())
 
-print("[16b] 초대 관계는 처음 만들어질 때만 적힌다")
+print("[16b] 초대 관계(ref_uid)는 적히기만 하고 노출 범위에는 안 쓴다")
+import sqlite3  # noqa: E402
+def refs_of(group):
+    con = sqlite3.connect(os.path.join(TMP, "gratitude.sqlite3"))
+    try:
+        return dict(con.execute("SELECT user_id, ref_uid FROM rooms WHERE group_id = ?", (group,)).fetchall())
+    finally:
+        con.close()
+refs = refs_of(G)
+check("from= 은 그대로 적혀 있다", refs.get("friend1") == "me1" and refs.get("friend2") == "friend1", refs)
 save_rel("friend1", "지인", ref="stranger1")
-check("이미 있는 방의 초대 관계는 안 바뀐다", ids("me1") == ["friend1"] and ids("stranger1") == [])
+check("이미 있는 방의 초대 관계는 안 바뀐다", refs_of(G).get("friend1") == "me1", refs_of(G).get("friend1"))
+check("ref 가 바뀌어도 목록은 그대로(전부 보인다)",
+      set(["friend1", "friend2", "stranger1"]) <= set(ids("me1")), ids("me1"))
 save_rel("selfref", "나", ref="selfref")
-check("자기 자신을 초대로 적지 않는다", "selfref" not in ids("selfref"))
+check("자기 자신을 초대로 적지 않는다", refs_of(G).get("selfref") == "", refs_of(G).get("selfref"))
 
-print("[16c] 옛 방 채우기(/admin/backfill-ref)")
+print("[16c] 옛 방 채우기(/admin/backfill-ref) — 데이터만 채우고 노출은 그대로")
 check("열쇠 없으면 403", c.post("/admin/backfill-ref?group=rel1&ref=me1").status_code == 403)
 c.post("/api/entries", data=json.dumps({"title": "옛방", "entries": [entry("rold", "초대 관계 없이 만든 옛 감사")]}), headers=H("oldroom", G))
-check("옛 방은 초대한 사람에게도 안 보인다", "oldroom" not in ids("me1"))
+check("옛 방도 목록에 보인다", "oldroom" in ids("me1"), ids("me1"))
 r = c.post("/admin/backfill-ref?token=test-token-123&group=rel1&ref=me1")
 check("채우기 성공", r.status_code == 200 and r.get_json().get("updated", 0) >= 1, r.get_data(as_text=True)[:160])
-check("채운 뒤에는 보인다", "oldroom" in ids("me1"), ids("me1"))
-check("다른 모임은 안 건드린다", "oldroom" not in ids("u1"))
+check("채운 뒤에도 목록 그대로", "oldroom" in ids("me1"), ids("me1"))
+con2 = sqlite3.connect(os.path.join(TMP, "gratitude.sqlite3"))
+other_refs = dict(con2.execute("SELECT user_id, ref_uid FROM rooms WHERE group_id <> ?", (G,)).fetchall())
+con2.close()
+check("다른 모임의 초대 관계는 안 건드린다", all(v != "me1" or k == "loadme" for k, v in other_refs.items()
+      ) if other_refs else True, other_refs)
 check("옛 방 감사는 그대로", c.get("/api/room/oldroom", headers=H("me1", G)).get_json().get("count") == 1)
 
-print("[17] 친구가 많아도 목록은 '감사를 쓴 방'으로 채운다")
+print("[17] 목록 상한 5,000 — 감사를 쓴 방으로 채우고, 본문은 안 싣는다")
+check("서버 목록 상한 5,000", gt.MAX_ROOMS == 5000, gt.MAX_ROOMS)
+check("화면은 150개씩 그린다", "var ROOMS_PAGE = 150;" in html and "function showMoreRooms" in html
+      and "more.id = 'roomMore'" in html)
+check("스크롤하면 이어서 그린다", "addEventListener('scroll'" in html and "showMoreRooms();" in html)
 G17 = "many1"
 names = []
 for i in range(55):
@@ -645,15 +693,19 @@ for i in range(55):
         names.append(uid)
 check("친구 방 55개 만들기", len(names) == 55, len(names))
 lst = c.get("/api/rooms", headers=H("bigme", G17)).get_json()
-check("목록 상한(50)까지 감사를 쓴 방으로 채운다", len(lst) == 50, len(lst))
+lst_ids = set(x["userId"] for x in lst)
+check("상한 안이면 전부 나온다(50에서 안 잘림)", set(names) <= lst_ids, (len(names), len(lst_ids)))
 check("빈 방이 섞여 목록이 줄지 않는다", all(x["count"] >= 1 for x in lst))
+check("한 사람이 여러 모임에 있어도 목록엔 한 번만",
+      len(lst_ids) == len(lst), (len(lst), len(lst_ids)))
+
 
 print("[18] 이용 집계 — 접속·공유·전환")
 check("핑 주소", "api/ping" in html and "startVisitHeartbeat" in html)
 check("40~60초마다·화면이 보일 때만", "}, 45000);" in html and "if (!d.hidden) pingVisit();" in html)
 check("핑은 실패해도 조용히", ".catch(function () {});" in html)
 check("공유 집계 주소", "api/share" in html and "'invite'" in html and "'inapp'" in html
-      and "'recover'" in html and "'clean'" in html)
+      and "'recover'" in html and "'clean'" not in html)
 before_empty = c.get("/admin/dashboard.json?token=test-token-123").get_json()["emptyRooms"]
 c.post("/api/ping", headers=H("visit-a", "gv"))
 c.post("/api/ping", headers=H("visit-b", "gv"))
@@ -661,7 +713,8 @@ c.post("/api/ping", headers=H("visit-a", "gv"))
 c.post("/api/ping", headers=H("visit-a", "gv2"))
 c.post("/api/ping", headers={"X-Web-User": "visit-demo", "X-Group-Id": "gv", "X-Demo": "1"})
 check("핑은 없어도 200", c.post("/api/ping").status_code == 200)
-check("핑은 방을 만들지 않는다", c.get("/api/rooms", headers=H("visit-a", "gv")).get_json() == [])
+check("핑은 방을 만들지 않는다",
+      all(x["userId"] != "visit-a" for x in c.get("/api/rooms", headers=H("visit-a", "gv")).get_json()))
 dash = c.get("/admin/dashboard.json?token=test-token-123").get_json()
 check("지금 보고 있는 사람 = 서로 다른 브라우저", dash["live"] >= 2, dash["live"])
 check("데모 보기는 안 센다", dash["todayUV"] >= 2 and "visit-demo" not in json.dumps(dash))

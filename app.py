@@ -7,6 +7,7 @@ Flask + 표준 라이브러리(sqlite3)만 쓴다. 이 앱은 곧 공유되므�
 방 하나 = 사람 한 명(X-User). 방 안의 오너먼트 하나에 감사 1~3줄이 매달린다.
 """
 
+import gzip
 import os
 import sqlite3
 import threading
@@ -49,7 +50,7 @@ MAX_TEXT = 200
 MAX_Q = 60
 MAX_TITLE = 24
 SLOT_TOTAL = 21
-MAX_ROOMS = 50
+MAX_ROOMS = 5000
 
 # 하루 1개(한 날짜에 장식 하나) 서버 강제. 앱을 고쳐도 이 선은 넘지 않는다.
 ONE_A_DAY = True
@@ -143,6 +144,9 @@ def _schema(con):
         " at INTEGER NOT NULL DEFAULT 0)"
     )
     con.execute("CREATE INDEX IF NOT EXISTS shares_by_day ON shares (day, kind)")
+    # 친구들 감사는 모임과 상관없이 '최근 활동 순'으로 읽는다 — 그 정렬을 받쳐 주는 인덱스.
+    if "rooms" in _tables(con):
+        con.execute("CREATE INDEX IF NOT EXISTS rooms_by_updated ON rooms (updated_at)")
 
     ver = con.execute("PRAGMA user_version").fetchone()[0]
     if ver >= SCHEMA_VERSION:
@@ -854,54 +858,72 @@ def _stats_payload():
     return {"total": total, "people": people, "finished": finished, "tenPlus": ten_plus}
 
 
+@app.after_request
+def _gzip_rooms(resp):
+    """방 목록이 5,000개까지 커질 수 있어 JSON 만 gzip 으로 내려 폰에서 가볍게 만든다.
+    (474KB → 약 41KB. 프록시가 이미 압축했으면 건드리지 않는다.)"""
+    try:
+        if request.path != "/api/rooms":
+            return resp
+        if resp.direct_passthrough or resp.headers.get("Content-Encoding"):
+            return resp
+        if "gzip" not in (request.headers.get("Accept-Encoding") or "").lower():
+            return resp
+        data = resp.get_data()
+        if len(data) < 1024:
+            return resp
+        packed = gzip.compress(data, 6)
+        resp.set_data(packed)
+        resp.headers["Content-Encoding"] = "gzip"
+        resp.headers["Content-Length"] = str(len(packed))
+        resp.headers["Vary"] = "Accept-Encoding"
+        return resp
+    except Exception:
+        return resp
+
+
 @app.get("/api/rooms")
 def rooms():
-    """복도: **나와 1촌인 방만** 돌려준다.
+    """복도: **감사를 쓴 모든 방**을 최근 활동 순으로 상한(MAX_ROOMS)까지.
 
-    - 내가 초대한 사람의 방(ref_uid = 나)
-    - 나를 초대한 사람의 방(내 방의 ref_uid)
-    같은 모임이라는 이유만으로 모르는 사람의 방은 절대 나가지 않는다.
+    모임(group)으로 거르지 않는다 — 같은 사이트에 들어온 사람들이 서로의 감사를 모두 본다.
+    한 사람이 모임을 여러 개 오갔으면 가장 최근 방 하나만 보여 준다(중복 방지).
+    - 초대 관계(ref_uid)·`from=` 은 이제 노출 범위에 쓰지 않는다(값은 그대로 보관).
+    - 목록에는 이름·감사 개수·최근 시각만 싣는다(감사 본문 없음).
     """
-    g = _group()
     uid = _user()
-    if not g or not uid:
-        return jsonify([])
     # 보러만 가는 ?demo=1 화면은 그 방 하나만 본다(친구 목록은 주지 않는다).
     if (request.headers.get("X-Demo") or "").strip() == "1":
         return jsonify([])
     con = _db()
     try:
-        row = con.execute(
-            "SELECT ref_uid FROM rooms WHERE user_id = ? AND group_id = ?", (uid, g)
-        ).fetchone()
-        my_ref = (row[0] or "") if row else ""
+        # 감사를 한 줄이라도 쓴 방만, 최근 활동 순으로 상한까지.
         rows = con.execute(
             "SELECT r.user_id, r.title, r.updated_at,"
             " (SELECT COUNT(*) FROM lines l"
-            "   WHERE l.user_id = r.user_id AND l.group_id = r.group_id),"
-            " (SELECT COUNT(*) FROM ornaments o"
-            "   WHERE o.user_id = r.user_id AND o.group_id = r.group_id)"
-            " FROM rooms r WHERE r.group_id = ?"
-            "   AND r.user_id <> ?"
-            "   AND (r.ref_uid = ? OR (? <> '' AND r.user_id = ?))"
+            "   WHERE l.user_id = r.user_id AND l.group_id = r.group_id)"
+            " FROM rooms r WHERE r.user_id <> ?"
             "   AND EXISTS (SELECT 1 FROM lines l"
             "     WHERE l.user_id = r.user_id AND l.group_id = r.group_id)"
+            "   AND r.updated_at = (SELECT MAX(updated_at) FROM rooms r2"
+            "                        WHERE r2.user_id = r.user_id)"
             " ORDER BY r.updated_at DESC LIMIT ?",
-            (g, uid, uid, my_ref, my_ref, MAX_ROOMS),
+            (uid or "", MAX_ROOMS),
         ).fetchall()
     finally:
         con.close()
 
     out = []
-    for user_id, title, updated, lines, ornaments in rows:
-        if not lines:
+    seen = set()
+    for user_id, title, updated, lines in rows:
+        if user_id in seen:
             continue
+        seen.add(user_id)
         out.append(
             {
                 "userId": user_id,
                 "title": title or "",
                 "count": lines,
-                "ornaments": ornaments,
                 "lastAt": updated,
             }
         )
@@ -910,26 +932,18 @@ def rooms():
 
 @app.get("/api/room/<path:user_id>")
 def room(user_id):
+    """방 하나 열기 — 감사가 있는 방이면 모임과 상관없이 누구나 본다.
+    같은 사람이 모임을 여러 개 오갔으면 가장 최근 방을 보여 준다."""
     uid = (user_id or "").strip()[:128]
-    g = _group()
-    me_uid = _user()
-    if not g:
-        return jsonify(ok=False, error="not_found"), 404
     con = _db()
     try:
         row = con.execute(
-            "SELECT title, ref_uid FROM rooms WHERE user_id = ? AND group_id = ?", (uid, g)
+            "SELECT group_id, title FROM rooms WHERE user_id = ?"
+            " ORDER BY updated_at DESC LIMIT 1", (uid,)
         ).fetchone()
         if not row:
             return jsonify(ok=False, error="not_found"), 404
-        # 1촌이 아니면 있는지조차 알려 주지 않는다 — 모르는 사람의 감사는 안 보인다.
-        if uid != me_uid:
-            mine = con.execute(
-                "SELECT ref_uid FROM rooms WHERE user_id = ? AND group_id = ?", (me_uid, g)
-            ).fetchone()
-            my_ref = (mine[0] or "") if mine else ""
-            if not ((row[1] or "") == me_uid or (my_ref and my_ref == uid)):
-                return jsonify(ok=False, error="not_found"), 404
+        g = row[0] or ""
         orn_rows = con.execute(
             "SELECT orn_id, slot, orn, created_at, x, y, depth FROM ornaments"
             " WHERE user_id = ? AND group_id = ? ORDER BY pos",
@@ -968,7 +982,7 @@ def room(user_id):
         userId=uid,
         groupId=g,
         startDate=start,
-        title=row[0] or "",
+        title=row[1] or "",
         isMine=(uid == _user()),
         count=sum(len(e["texts"]) for e in entries),
         ornaments=len(entries),
@@ -1315,9 +1329,9 @@ def _trend_html(data):
 
 
 SHARE_LABELS = [
-    ("invite", "친구 초대 (공유·링크 복사)"),
-    ("inapp", "인앱 배너 주소 복사"),
-    ("clean", "웹 주소만 공유"),
+    ("invite", "친구와 함께 감사로 기부하기 (초대 링크)"),
+    ("inapp", "인앱 안내 띠 주소 복사"),
+    ("clean", "(이전) 웹 주소만 공유"),
     ("recover", "내 기기 복구 링크"),
 ]
 
