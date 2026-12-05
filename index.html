@@ -1471,14 +1471,23 @@
     display:flex;flex-direction:column;overflow:hidden;
     padding:calc(var(--gw) * 0.247) calc(var(--gw) * 0.034) calc(var(--gw) * 0.074);
     border-radius:calc(var(--gw) / 2) calc(var(--gw) / 2) calc(var(--gw) * 0.072) calc(var(--gw) * 0.072);
+    /* 맨 아래 rgba(28,16,10,.45) 는 '블러가 안 먹는 기기'에서도 카드가 읽히게 하는 바탕막.
+       블러가 살아 있으면 유리 너머 문이 은은하게 비치고, 블러가 빠져도 글씨는 진다. */
     background:
       radial-gradient(140% 44% at 50% -6%,rgba(255,234,200,.17) 0%,rgba(255,234,200,0) 60%),
-      linear-gradient(180deg,rgba(88,53,34,.24) 0%,rgba(58,34,24,.24) 46%,rgba(36,21,15,.40) 100%);
+      linear-gradient(180deg,rgba(88,53,34,.24) 0%,rgba(58,34,24,.24) 46%,rgba(36,21,15,.40) 100%),
+      rgba(28,16,10,.45);
     border:1px solid rgba(233,205,160,.32);
     -webkit-backdrop-filter:blur(16px) saturate(1.06);backdrop-filter:blur(16px) saturate(1.06);
     box-shadow:0 28px 64px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,242,218,.24),
       inset 0 0 80px rgba(255,214,160,.05);
     transition:box-shadow .45s ease,border-color .45s ease;}
+  /* 유리 블러를 아예 지원하지 않는 브라우저는 바탕막을 더 진하게 깐다 */
+  @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+    .guide-card{background:
+      radial-gradient(140% 44% at 50% -6%,rgba(255,234,200,.14) 0%,rgba(255,234,200,0) 60%),
+      linear-gradient(180deg,rgba(62,36,23,.95) 0%,rgba(40,22,15,.96) 46%,rgba(24,13,9,.97) 100%);}
+  }
   /* 이름을 적으면 카드 전체가 은은하게 밝아진다 */
   .guide-card.lit{border-color:rgba(250,222,172,.58);
     box-shadow:0 28px 64px rgba(0,0,0,.52),0 0 52px rgba(200,92,68,.32),
@@ -1490,8 +1499,13 @@
   .guide-card::after{content:'';position:absolute;left:0;right:0;bottom:0;height:24%;
     pointer-events:none;border-radius:inherit;
     background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(18,9,6,.20) 100%);}
-  .intro.guide-on .guide-wrap{animation:guideCardIn .78s cubic-bezier(.22,.7,.3,1) both;}
-  @keyframes guideCardIn{from{opacity:0;transform:translateY(18px) scale(.972);}to{opacity:1;transform:none;}}
+  /* 등장 애니메이션은 카드가 아니라 '카드 안 내용'에만 건다.
+     .guide-wrap/.guide-card 조상에 transform·animation 이 하나라도 걸리면 그 조상이 만든
+     그룹 때문에 iOS Safari 는 물론 크로미움에서도 backdrop-filter(유리 블러)가 통째로 무시된다. */
+  .intro.guide-on .guide-body{animation:guideBodyIn .74s cubic-bezier(.22,.7,.3,1) both;}
+  @keyframes guideBodyIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .intro.guide-on .guide-bow{animation:guideBowIn .82s ease .06s both;}
+  @keyframes guideBowIn{from{opacity:0;}to{opacity:1;}}
 
   .guide-bow{position:absolute;z-index:3;left:50%;top:calc(var(--gw) * -0.10);
     width:calc(var(--gw) * 0.315);height:auto;transform:translateX(-50%);
@@ -1531,18 +1545,22 @@
 
   /* 감사가 기부로 이어지는 줄 — 목록 아래 한 줄, 금빛 테두리로 살짝 띄운다 */
   .guide-donate{display:flex;align-items:center;gap:9px;
-    margin:11px 0 0;padding:9px 11px 10px;border-radius:14px;
-    background:linear-gradient(180deg,rgba(255,228,182,.15) 0%,rgba(255,212,158,.06) 100%);
-    border:1px solid rgba(244,214,166,.40);
-    box-shadow:inset 0 1px 0 rgba(255,246,226,.24),0 6px 16px -12px rgba(0,0,0,.7);}
+    margin:10px 0 0;padding:8px 11px 9px;border-radius:14px;
+    background:
+      radial-gradient(132% 150% at 16% -12%,rgba(255,234,190,.34) 0%,rgba(255,214,158,0) 62%),
+      linear-gradient(180deg,rgba(255,224,174,.28) 0%,rgba(255,198,140,.13) 100%);
+    border:1px solid rgba(250,212,158,.66);
+    box-shadow:inset 0 1px 0 rgba(255,248,230,.34),inset 0 0 18px rgba(255,206,150,.10),
+      0 0 22px -8px rgba(242,190,118,.40),0 6px 16px -12px rgba(0,0,0,.7);}
   .guide-donate .gd-heart{flex:0 0 auto;width:26px;height:26px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(120% 120% at 34% 24%,rgba(255,226,182,.26) 0%,rgba(255,208,164,.09) 62%,rgba(255,208,164,.04) 100%);
-    border:1px solid rgba(246,206,158,.46);}
-  .guide-donate .gd-heart svg{width:14px;height:14px;fill:none;stroke:#F6D3A0;
-    stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-  .guide-donate .gd-txt{flex:1 1 auto;min-width:0;font-family:var(--sans);font-weight:400;
-    font-size:11.7px;line-height:1.48;letter-spacing:-.032em;color:rgba(250,236,214,.88);
+    background:radial-gradient(120% 120% at 34% 24%,rgba(255,232,190,.32) 0%,rgba(255,208,164,.12) 62%,rgba(255,208,164,.05) 100%);
+    border:1px solid rgba(248,208,152,.62);}
+  .guide-donate .gd-heart svg{width:14px;height:14px;fill:none;stroke:#FFD79C;
+    stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  /* 기부 줄은 위 목록보다 한 단계 크게, 문장 전체를 금빛으로 — 눈에 바로 들어오게 */
+  .guide-donate .gd-txt{flex:1 1 auto;min-width:0;font-family:var(--sans);font-weight:450;
+    font-size:13.5px;line-height:1.44;letter-spacing:-.036em;color:#FFE2B4;
     word-break:keep-all;}
   .guide-donate .gd-txt b{font-weight:700;color:#FFD79C;letter-spacing:-.02em;}
 
@@ -1637,7 +1655,7 @@
     .guide-title{font-size:21.5px;}
     .guide-txt b{font-size:12.8px;}
     .guide-txt em{font-size:11.1px;}
-    .guide-donate .gd-txt{font-size:11.2px;}
+    .guide-donate .gd-txt{font-size:13px;letter-spacing:-.04em;}
     .guide-name-label{font-size:12px;}
     .guide-cta{font-size:14.6px;padding:13px 16px 14px;}
   }
@@ -1647,16 +1665,18 @@
     .guide-steps li{padding:9px 2px;}
     .guide-ico{width:33px;height:33px;}
     .guide-ico svg{width:17px;height:17px;}
-    .guide-name{margin-top:11px;}
-    .guide-donate{margin-top:8px;padding:8px 10px 9px;}
+    .guide-name{margin-top:10px;}
+    .guide-steps li{padding:8px 2px;}
+    .guide-donate{margin-top:8px;padding:7px 10px 8px;}
     .guide-donate .gd-heart{width:24px;height:24px;}
-    .guide-donate .gd-txt{font-size:11px;line-height:1.42;}
+    .guide-donate .gd-heart svg{width:13px;height:13px;}
+    .guide-donate .gd-txt{font-size:12.4px;line-height:1.4;letter-spacing:-.04em;}
     .guide-name-field{margin-top:7px;}
     .guide-name-input{height:44px;}
     .guide-cta{margin-top:11px;padding:12px 16px 13px;font-size:14px;}
   }
   @media (prefers-reduced-motion:reduce){
-    .intro.guide-on .guide-wrap{animation:none;}
+    .intro.guide-on .guide-body,.intro.guide-on .guide-bow{animation:none;}
     .guide-cta.is-on{animation:none;}
     .guide-cta.is-on::after{display:none;}
     .guide-name-field.shake{animation:none;}

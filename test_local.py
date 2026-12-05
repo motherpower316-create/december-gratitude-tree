@@ -81,6 +81,14 @@ check("감사 하나에 100원", "감사 하나에 <b>100원</b>씩" in guide)
 check("완주 시 2,700원", "완주 시 <b>2,700원</b>" in guide)
 check("기부 문구", "아픈 아이들에게 기부돼요" in guide)
 check("기부 안내 강조 스타일", ".guide-donate .gd-txt b{" in html and "color:#FFD79C" in html)
+check("기부 줄 글씨 확대·금빛 문장", ".guide-donate .gd-txt{flex:1 1 auto;min-width:0;" in html
+      and "font-size:13.5px" in html and "color:#FFE2B4" in html)
+check("기부 띠 금빛 테두리", "border:1px solid rgba(250,212,158,.66)" in html)
+# 유리 블러는 조상에 transform·animation 이 걸리면 통째로 무시된다 — 등장 애니메이션은 카드 안 내용에만
+check("카드 조상에 애니메이션 없음", ".intro.guide-on .guide-wrap{animation" not in html
+      and "guideCardIn" not in html and ".intro.guide-on .guide-body{animation:guideBodyIn" in html)
+check("블러 없는 기기용 바탕막", "rgba(28,16,10,.45)" in html and "@supports not ((-webkit-backdrop-filter" in html)
+check("카드 유리 블러 유지", "backdrop-filter:blur(16px) saturate(1.06)" in html)
 check("기부 안내는 목록 바로 아래", guide.index('</ol>') < guide.index('id="guideDonate"')
       < guide.index('id="guideName"'))
 check("완주 2,700원 = 21일 적립 규칙", (21 * 100) + (100 * min(4, 21 // 5)) + 200 == 2700,
