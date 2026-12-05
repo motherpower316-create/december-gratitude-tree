@@ -1213,35 +1213,5 @@ def admin_dashboard_json():
     return jsonify(ok=True, **data)
 
 
-@app.post("/admin/reset-db")
-def admin_reset_db():
-    """임시 — 라이브 DB 의 테스트 기록을 모두 지운다. 확인 뒤 이 라우트는 지운다.
-
-    ?token=ADMIN_TOKEN&confirm=YES_CLEAR_TEST_DATA 일 때만 동작한다.
-    """
-    if not _admin_ok():
-        return jsonify(ok=False, error="forbidden"), 403
-    if (request.args.get("confirm") or "") != "YES_CLEAR_TEST_DATA":
-        return jsonify(ok=False, error="confirm_required"), 400
-    con = _db()
-    try:
-        before = {
-            t: con.execute("SELECT COUNT(*) FROM %s" % t).fetchone()[0]
-            for t in ("groups", "rooms", "ornaments", "lines")
-        }
-        for t in ("lines", "ornaments", "rooms", "groups"):
-            con.execute("DELETE FROM %s" % t)
-        con.commit()
-        # 지운 글자가 파일 빈 페이지에 남지 않도록 한 번 정리한다(작은 DB라 금방 끝난다).
-        try:
-            con.execute("VACUUM")
-        except Exception:
-            pass
-    finally:
-        con.close()
-    _stats_invalidate()
-    return jsonify(ok=True, cleared=before, stats=_stats_payload()), 200
-
-
 if __name__ == "__main__":
     app.run(port=5099, debug=False)

@@ -505,22 +505,12 @@ check("누적 모금은 날짜가 갈수록 늘어난다",
 check("최소 일주일치 날짜", len(jd["trend"]) >= 7, len(jd["trend"]))
 check("JSON 에 감사 본문 없음", "캐시 무효화 감사" not in json.dumps(jd, ensure_ascii=False))
 
-print("[14] 임시 초기화(/admin/reset-db)")
-check("열쇠 없으면 403", c.post("/admin/reset-db?confirm=YES_CLEAR_TEST_DATA").status_code == 403)
-check("확인 문구 틀리면 400",
-      c.post("/admin/reset-db?token=test-token-123&confirm=nope").status_code == 400)
-rr = c.post("/admin/reset-db?token=test-token-123&confirm=YES_CLEAR_TEST_DATA")
-check("초기화 200", rr.status_code == 200, rr.get_data(as_text=True)[:200])
-check("무엇을 지웠는지 돌려준다", (rr.get_json() or {}).get("cleared", {}).get("lines", 0) > 0,
-      rr.get_json())
-st2 = c.get("/api/stats?fresh=1").get_json()
-check("0명·0원", st2 == {"finished": 0, "people": 0, "tenPlus": 0, "total": 0}, st2)
-check("캐시도 바로 0", c.get("/api/stats").get_json() == st2, c.get("/api/stats").get_json())
-h2 = c.get("/admin/dashboard?token=test-token-123").get_data(as_text=True)
-check("현황판도 0명·0원", dash_val(h2, "vPeople") == "0" and dash_val(h2, "vTotal") == "0",
-      (dash_val(h2, "vPeople"), dash_val(h2, "vTotal")))
-check("빈 기록 안내", "아직 참여 기록이 없어요" in h2)
-check("빈 DB 백업", c.get("/admin/export?token=test-token-123").get_json()["lines"] == [])
+print("[14] 초기화 주소는 없다 — 실수로 지워지지 않게")
+check("reset-db 로는 지울 수 없다",
+      c.post("/admin/reset-db?token=test-token-123&confirm=YES_CLEAR_TEST_DATA").status_code
+      in (404, 405), c.post("/admin/reset-db").status_code)
+check("데이터는 그대로", c.get("/api/stats?fresh=1").get_json()["people"] == st["people"],
+      c.get("/api/stats?fresh=1").get_json())
 
 print("\n%d 통과 / %d 실패" % (ok, fail))
 shutil.rmtree(TMP, ignore_errors=True)
