@@ -96,11 +96,18 @@ check("완주 2,700원 = 21일 적립 규칙", (21 * 100) + (100 * min(4, 21 // 
 
 print("[1c] 공유하기 하나 · 공유 창 바 하나('친구와 함께 감사로 기부하기')")
 hud = html.split('<div class="hud-actions">')[1].split("</div>")[0]
-check("상단 알약 4개(공유·기록·알람·음악)", hud.count('class="pill') == 4, hud.count('class="pill'))
+check("상단 알약 3개(공유·기록·음악)", hud.count('class="pill') == 3, hud.count('class="pill'))
+check("잊지 않게 알림 받기 바 — 🔔 포함", 'class="alarm-bar"' in html and "🔔" in html
+      and "잊지 않게 알림 받기" in html and 'href="api/alarm.ics"' in html)
+hud_block = html.split('<div class="hud hud-top">')[1].split('<div class="visit-bar"')[0]
+check("알림 바는 상단 맨 위·알약 줄 위", hud_block.index('class="alarm-bar"') < hud_block.index('hud-actions'))
+check("알림 바 크림·금빛 스타일", '.alarm-bar{' in html and '#FFF8E8' in html
+      and 'font-size:15px' in html and 'height:42px' in html)
 check("상단 공유하기 알약", 'id="inviteBtn"' in hud and ">공유하기<" in hud)
 check("친구 초대·웹 공유 알약은 없음", 'id="webShareBtn"' not in html
       and ">친구 초대<" not in html and ">웹 공유<" not in html)
-check("공유 창은 바 하나", html.count('class="share-choice') == 1 and 'id="inviteShare"' in html)
+invite_block = html.split('id="inviteModal"')[1].split('id="alarmModal"')[0]
+check("공유 창은 바 하나", invite_block.count('class="share-choice') == 1 and 'id="inviteShare"' in html)
 check("바 문구는 상무님 표현 그대로", "친구와 함께 감사로 기부하기" in html)
 check("보조 설명 한 줄", "이 링크로 들어온 친구의 감사가 내 트리에 함께 보여요" in html)
 check("웹만 공유 버튼은 사라졌다", "내 감사는 숨기고 웹만 추천하기" not in html
@@ -270,7 +277,7 @@ check("한국시간 20:00~20:10", "DTSTART;TZID=Asia/Seoul:" in ics and "T200000
 check("정각 알림", "TRIGGER:PT0M" in ics and "BEGIN:VALARM" in ics)
 check("주소", "https://december-gratitude-tree.onrender.com" in ics)
 check("줄바꿈 CRLF", "\r\n" in ics)
-check("알람 버튼", 'id="alarmBtn"' in html and "매일 알람 받기" in html
+check("알람 버튼", 'id="alarmBtn"' in html and "잊지 않게 알림 받기" in html
       and 'href="api/alarm.ics"' in html)
 
 print("[2] 저장·불러오기")

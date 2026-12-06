@@ -560,9 +560,28 @@
     box-shadow:inset 0 0 0 1px rgba(232,202,152,.06);}
   .pill-accent:active{border-color:rgba(246,226,186,.92);background:rgba(84,17,29,.78);}
   .pill.on{border-color:rgba(226,196,150,.55);color:rgba(232,204,158,.95);}
-  /* 매일 알람 받기 — .ics 를 여는 링크라 알약 생김새만 빌려 쓴다 */
-  .alarm-pill{display:inline-flex;align-items:center;text-decoration:none;}
+  /* ---------- 잊지 않게 알림 받기 — 크림·골드 바. 딥 버건디 화면 위에서 한눈에 보이게 ---------- */
+  .hud-alarm{display:flex;justify-content:center;margin:0 0 9px;}
+  .alarm-bar{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;max-width:420px;height:42px;padding:0 16px;
+    border-radius:999px;text-decoration:none;white-space:nowrap;
+    border:1px solid rgba(255,240,206,.95);
+    background:linear-gradient(180deg,#FFF8E8 0%,#F9E6C4 52%,#EFD2A0 100%);
+    box-shadow:0 10px 24px -12px rgba(0,0,0,.78),0 0 0 1px rgba(96,26,22,.18),
+      inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(184,132,62,.22);
+    font-family:var(--sans);font-weight:700;font-size:15px;line-height:1;
+    letter-spacing:-.01em;color:#5C1522;
+    pointer-events:auto;-webkit-tap-highlight-color:transparent;
+    transition:transform .14s ease,box-shadow .18s ease;}
+  .alarm-bar .alarm-ico{font-size:15px;line-height:1;transform:translateY(-.5px);
+    filter:drop-shadow(0 1px 0 rgba(255,255,255,.6));}
+  .alarm-bar .alarm-txt{display:inline-block;}
+  .alarm-bar:active{transform:translateY(1px);
+    background:linear-gradient(180deg,#FFFDF5 0%,#FBEBD0 52%,#F2D9AC 100%);
+    box-shadow:0 6px 16px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.95);}
+  .alarm-bar:focus-visible{outline:2px solid rgba(255,240,206,.95);outline-offset:3px;}
   @media (max-width:410px){
+    .alarm-bar{font-size:14.5px;gap:7px;}
     .hud-row{gap:6px;}
     .hud-actions{gap:3px;}
     .hud-actions .pill{padding:5px 8px;font-size:8.6px;letter-spacing:.05em;}
@@ -1978,6 +1997,9 @@
   @media (prefers-reduced-motion:reduce){
     .invite-modal,.invite-modal-card{transition-duration:.01ms;}
   }
+  /* 잊지 않게 알림 받기 — 인앱 브라우저 안내 창의 강조 */
+  .alarm-modal .invite-lead b{color:#FFE3B6;font-weight:700;}
+  .alarm-modal .invite-lead{font-size:12.6px;line-height:1.68;}
 
   /* ---------- RECORDS: 장식 한 줄, 감사 세 줄 ---------- */
   .entry-lines{flex:1 1 auto;min-width:0;}
@@ -2143,6 +2165,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     </div>
 
     <div class="hud hud-top">
+      <div class="hud-alarm">
+        <a class="alarm-bar" id="alarmBtn" href="api/alarm.ics" aria-label="잊지 않게 알림 받기 — 매일 저녁 8시 캘린더 알림">
+          <span class="alarm-ico" aria-hidden="true">🔔</span><span class="alarm-txt">잊지 않게 알림 받기</span>
+        </a>
+      </div>
       <div class="hud-stat" id="hudStat" hidden><span class="hud-stat-main" id="hudStatTxt"></span><span class="hud-stat-sub" id="hudStatSub" hidden></span></div>
       <div class="hud-row">
         <span class="hud-date" id="hudDate">DEC 03</span>
@@ -2152,7 +2179,6 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
             <span>공유하기</span>
           </button>
           <button type="button" class="pill" id="recordsBtn">감사 기록</button>
-          <a class="pill alarm-pill" id="alarmBtn" href="api/alarm.ics" aria-label="매일 감사 알람 받기">매일 알람 받기</a>
           <button type="button" class="pill" id="musicBtn">음악 끄기</button>
         </div>
       </div>
@@ -2298,6 +2324,34 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
         <span class="sc-txt">
           <span class="sc-title">친구와 함께 감사로 기부하기</span>
           <span class="sc-desc">이 링크로 들어온 친구의 감사가 내 트리에 함께 보여요</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 인앱 브라우저에서 '잊지 않게 알림 받기'를 눌렀을 때 — 캘린더 추가가 막히는 것을 안내 -->
+<div class="invite-modal alarm-modal" id="alarmModal" role="dialog" aria-modal="true" aria-labelledby="alarmTitle" aria-hidden="true">
+  <div class="invite-modal-bg" id="alarmBg"></div>
+  <div class="invite-modal-card">
+    <span class="invite-handle" aria-hidden="true"></span>
+    <button type="button" class="invite-x" id="alarmClose" aria-label="알림 안내 닫기">&times;</button>
+    <span class="invite-kicker">Calendar Alarm</span>
+    <h3 class="invite-title" id="alarmTitle">인스타·카톡 안에서는<br>캘린더 추가가 막혀요</h3>
+    <p class="invite-lead">위쪽 <b>'외부 브라우저로 열기'</b>를 누른 뒤 다시 <b>알림 받기</b>를 눌러 주세요. 사파리·크롬에서는 바로 캘린더에 등록됩니다.</p>
+    <div class="invite-choices">
+      <button type="button" class="share-choice is-primary" id="alarmCopy">
+        <span class="sc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="11.4" height="11.4" rx="2.2"/><path d="M15.4 8.6V6.2A2.2 2.2 0 0 0 13.2 4H6.2A2.2 2.2 0 0 0 4 6.2v7a2.2 2.2 0 0 0 2.2 2.2h2.4"/></svg></span>
+        <span class="sc-txt">
+          <span class="sc-title">주소 복사하기</span>
+          <span class="sc-desc">사파리·크롬 주소창에 붙여 열어요</span>
+        </span>
+      </button>
+      <button type="button" class="share-choice" id="alarmOpen">
+        <span class="sc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.4" y="5.6" width="17.2" height="14.8" rx="3.2"/><path d="M3.4 10.2h17.2M8.2 3.4v4M15.8 3.4v4"/><path d="M12 12.4v4.6M9.7 14.7h4.6"/></svg></span>
+        <span class="sc-txt">
+          <span class="sc-title">그래도 열어 보기</span>
+          <span class="sc-desc">캘린더 앱이 열리면 '모두 추가'를 누르세요</span>
         </span>
       </button>
     </div>
@@ -3850,15 +3904,48 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     recPanel.setAttribute('aria-hidden', 'true');
   }
   $('recordsBtn').addEventListener('click', openRecords);
-  /* 매일 알람 — .ics 를 열어 캘린더 앱의 '모두 추가'로 넘긴다.
-     카톡·인스타 안에서는 캘린더가 안 열리므로, 새 창으로 넘기고 안내만 띄운다. */
-  $('alarmBtn').addEventListener('click', function (ev) {
-    if (inappKind) {
-      ev.preventDefault();
-      toast('사파리·크롬에서 열면 캘린더에 바로 등록돼요');
-      try { window.open('api/alarm.ics', '_blank'); } catch (e) {}
+  /* 잊지 않게 알림 받기 — .ics 를 열어 캘린더 앱의 '모두 추가'로 넘긴다.
+     일반 브라우저(사파리·크롬)에서는 링크 그대로 .ics 가 열린다.
+     인스타·카톡 같은 인앱 브라우저에서만 캘린더가 안 열리므로 안내 창을 띄운다.
+     (사파리 홈 화면 안내 모드 'home'은 그냥 사파리라서 막지 않는다.) */
+  (function alarm() {
+    var btn = $('alarmBtn');
+    if (!btn) return;
+    var modal = $('alarmModal');
+    function openHelp() {
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
     }
-  });
+    function closeHelp() {
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+    btn.addEventListener('click', function (ev) {
+      if (inappKind !== 'inapp') return;      /* 일반 브라우저 — .ics 그대로 연다 */
+      ev.preventDefault();
+      openHelp();
+    });
+    if ($('alarmClose')) $('alarmClose').addEventListener('click', closeHelp);
+    if ($('alarmBg')) $('alarmBg').addEventListener('click', closeHelp);
+    d.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || !modal) return;
+      if (modal.classList.contains('open')) { ev.stopPropagation(); closeHelp(); }
+    });
+    if ($('alarmCopy')) $('alarmCopy').addEventListener('click', function () {
+      /* 복사하는 주소는 초대·복구 파라미터를 뺀 깨끗한 기본 주소 */
+      var url = cleanTreeUrl();
+      copyText(url, function (ok) {
+        if (ok) { toast('주소를 복사했어요. 사파리·크롬에 붙여 열어 주세요'); closeHelp(); }
+        else { try { window.prompt('아래 주소를 길게 눌러 복사해 주세요', url); } catch (e) {} }
+      });
+    });
+    if ($('alarmOpen')) $('alarmOpen').addEventListener('click', function () {
+      closeHelp();
+      try { window.open('api/alarm.ics', '_blank'); } catch (e) {}
+    });
+  })();
   $('recordsClose').addEventListener('click', closeRecords);
 
   /* ---------------- tree ---------------- */
