@@ -466,7 +466,7 @@ def stats_of(headers=None):
 
 # 지금까지 쌓인 방: u1 2일 · u21 21일 · uold 21일 · u2 1일 · ub 2일 · uc 21일
 st = stats_of()
-check("전체 참여자 6명", st.get("people") == 6, st)
+check("전체 참여자 6명 + 기본 참여자 1,000명", st.get("people") == gt.PEOPLE_BASE + 6, st)
 check("21일 완주 3명", st.get("finished") == 3, st)
 check("10일 이상 3명", st.get("tenPlus") == 3, st)
 check("첫날부터 전액 합산 8,600원 + 기본 후원금 100만 원",
@@ -483,7 +483,7 @@ r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s9_%d" % i, 8
            headers=H("us9", "gstat"))
 check("9일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
 st = stats_of()
-check("참여자 7명으로 늘어난다", st.get("people") == 7, st)
+check("참여자 7명으로 늘어난다(+ 기본 참여자 1,000명)", st.get("people") == gt.PEOPLE_BASE + 7, st)
 check("9일 1,000원을 더한다 → 기본 후원금 + 9,600원",
       st.get("total") == gt.DONATION_BASE + 9600, st)
 check("완주·10일 이상은 그대로", st.get("finished") == 3 and st.get("tenPlus") == 3, st)
@@ -492,11 +492,12 @@ r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s10_%d" % i, 
            headers=H("us10", "gstat"))
 check("10일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
 st = stats_of()
-check("참여자 8명으로 늘어난다", st.get("people") == 8, st)
+check("참여자 8명으로 늘어난다(+ 기본 참여자 1,000명)", st.get("people") == gt.PEOPLE_BASE + 8, st)
 check("10일 이상 4명", st.get("tenPlus") == 4, st)
 check("10일 1,200원을 더한다 → 기본 후원금 + 10,800원",
       st.get("total") == gt.DONATION_BASE + 10800, st)
 check("기본 후원금 100만 원", gt.DONATION_BASE == 1000000, gt.DONATION_BASE)
+check("기본 참여자 1,000명", gt.PEOPLE_BASE == 1000, gt.PEOPLE_BASE)
 check("1일 차부터 기부 합산", gt.MIN_DONATION_DAYS == 1, gt.MIN_DONATION_DAYS)
 check("감사 본문은 응답에 없다", "감사" not in json.dumps(st, ensure_ascii=False), st)
 
@@ -598,6 +599,9 @@ rj = c.get("/admin/dashboard.json?token=test-token-123")
 check("JSON 200", rj.status_code == 200, rj.status_code)
 jd = rj.get_json()
 check("JSON 참여자 = 통계", jd.get("people") == st["people"], (jd.get("people"), st))
+check("추이 '새 참여'는 실제 인원 그대로(기본 1,000명은 누적에만)",
+      sum(r["people"] for r in jd["trend"]) == st["people"] - gt.PEOPLE_BASE,
+      (sum(r["people"] for r in jd["trend"]), st["people"]))
 check("최신 날짜가 맨 위", jd["trend"][0]["date"] == jd["today"], jd["trend"][0])
 check("누적 모금은 날짜가 갈수록 늘어난다",
       all(jd["trend"][i + 1]["total"] <= jd["trend"][i]["total"]

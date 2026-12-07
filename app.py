@@ -729,6 +729,11 @@ def _earned(n):
 # 화면(/api/stats)·현황판(/admin/dashboard·dashboard.json) 모두 이 값을 쓴다.
 DONATION_BASE = 1_000_000
 
+# 함께하는 사람 수에 늘 더해 두는 기본 참여자 — 상무님이 올려 달라고 한 1,000명.
+# 실제 감사 기록·DB는 그대로 두고, 화면(/api/stats)·현황판(people)의 누적 인원에만 더한다.
+# (날짜별 '새 참여'와 방 목록의 인원은 실제 값 그대로다.)
+PEOPLE_BASE = 1_000
+
 # 기부금 합계에 넣는 기준 — 첫날(1일 차, 100원)부터 적립된 금액을 그대로 더한다.
 # (예전 ''10일 이상 감사를 쓴 사람만'' 기준은 없앴다. 모인 금액은 전액 기부에 반영된다.)
 MIN_DONATION_DAYS = 1
@@ -860,7 +865,7 @@ def _stats_payload():
             ten_plus += 1
         if n >= MIN_DONATION_DAYS:
             total += _earned(n)
-    return {"total": DONATION_BASE + total, "people": people,
+    return {"total": DONATION_BASE + total, "people": PEOPLE_BASE + people,
             "finished": finished, "tenPlus": ten_plus}
 
 
@@ -1370,7 +1375,7 @@ def _admin_stats():
         pass
 
     return {
-        "people": len(rooms),
+        "people": PEOPLE_BASE + len(rooms),
         "total": DONATION_BASE + sum(_earned(n) for n in day_counts),
         "finished": sum(1 for n in day_counts if n >= SLOT_TOTAL),
         "tenPlus": sum(1 for n in day_counts if n >= 10),
@@ -1400,7 +1405,7 @@ def _trend_html(data):
         '<table><thead><tr><th>날짜</th><th>새 참여</th><th>감사</th><th>누적 모금</th></tr>'
         "</thead><tbody>" + "".join(rows) + "</tbody></table>"
     )
-    if not data["people"]:
+    if not data["gratitudes"] and not any(r["people"] for r in data["trend"]):
         table = (
             '<p class="empty">아직 참여 기록이 없어요. 링크를 공유하면 여기에 바로 쌓입니다.</p>'
             + table
