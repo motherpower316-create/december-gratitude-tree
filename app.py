@@ -724,6 +724,11 @@ def _earned(n):
     return n * 100 + 100 * min(4, n // 5) + (200 if n >= SLOT_TOTAL else 0)
 
 
+# 함께 모인 금액에 늘 더해 두는 기본 후원금 — 상무님이 직접 내는 100만 원.
+# 참여자 감사 적립금과 별개로, DB·기존 감사 기록은 건드리지 않고 합계에만 더한다.
+# 화면(/api/stats)·현황판(/admin/dashboard·dashboard.json) 모두 이 값을 쓴다.
+DONATION_BASE = 1_000_000
+
 # 기부금 합계에 넣는 기준 — 첫날(1일 차, 100원)부터 적립된 금액을 그대로 더한다.
 # (예전 ''10일 이상 감사를 쓴 사람만'' 기준은 없앴다. 모인 금액은 전액 기부에 반영된다.)
 MIN_DONATION_DAYS = 1
@@ -855,7 +860,8 @@ def _stats_payload():
             ten_plus += 1
         if n >= MIN_DONATION_DAYS:
             total += _earned(n)
-    return {"total": total, "people": people, "finished": finished, "tenPlus": ten_plus}
+    return {"total": DONATION_BASE + total, "people": people,
+            "finished": finished, "tenPlus": ten_plus}
 
 
 @app.after_request
@@ -1295,7 +1301,7 @@ def _admin_stats():
                 "label": _day_label(d),
                 "people": sum(1 for v in rooms.values() if min(v) == iso),
                 "gratitudes": line_days.get(iso, 0),
-                "total": sum(
+                "total": DONATION_BASE + sum(
                     _earned(sum(1 for x in v if x <= iso)) for v in rooms.values()
                 ),
             }
@@ -1365,7 +1371,7 @@ def _admin_stats():
 
     return {
         "people": len(rooms),
-        "total": sum(_earned(n) for n in day_counts),
+        "total": DONATION_BASE + sum(_earned(n) for n in day_counts),
         "finished": sum(1 for n in day_counts if n >= SLOT_TOTAL),
         "tenPlus": sum(1 for n in day_counts if n >= 10),
         "gratitudes": sum(line_days.values()),

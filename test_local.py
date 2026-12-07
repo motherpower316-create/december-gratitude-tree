@@ -469,7 +469,8 @@ st = stats_of()
 check("전체 참여자 6명", st.get("people") == 6, st)
 check("21일 완주 3명", st.get("finished") == 3, st)
 check("10일 이상 3명", st.get("tenPlus") == 3, st)
-check("첫날부터 전액 합산 8,600원", st.get("total") == 8600, st)
+check("첫날부터 전액 합산 8,600원 + 기본 후원금 100만 원",
+      st.get("total") == gt.DONATION_BASE + 8600, st)
 
 # 모임을 넘겨도·다른 모임으로 들어와도 같은 전체 합계
 check("group 파라미터를 넘겨도 전체 합계",
@@ -483,7 +484,8 @@ r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s9_%d" % i, 8
 check("9일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=True)[:200])
 st = stats_of()
 check("참여자 7명으로 늘어난다", st.get("people") == 7, st)
-check("9일 1,000원을 더한다 → 9,600원", st.get("total") == 9600, st)
+check("9일 1,000원을 더한다 → 기본 후원금 + 9,600원",
+      st.get("total") == gt.DONATION_BASE + 9600, st)
 check("완주·10일 이상은 그대로", st.get("finished") == 3 and st.get("tenPlus") == 3, st)
 
 r = c.post("/api/entries", data=json.dumps({"entries": [day_entry("s10_%d" % i, 9 - i) for i in range(10)]}),
@@ -492,7 +494,9 @@ check("10일 참여자 저장 200", r.status_code == 200, r.get_data(as_text=Tru
 st = stats_of()
 check("참여자 8명으로 늘어난다", st.get("people") == 8, st)
 check("10일 이상 4명", st.get("tenPlus") == 4, st)
-check("10일 1,200원을 더한다 → 10,800원", st.get("total") == 10800, st)
+check("10일 1,200원을 더한다 → 기본 후원금 + 10,800원",
+      st.get("total") == gt.DONATION_BASE + 10800, st)
+check("기본 후원금 100만 원", gt.DONATION_BASE == 1000000, gt.DONATION_BASE)
 check("1일 차부터 기부 합산", gt.MIN_DONATION_DAYS == 1, gt.MIN_DONATION_DAYS)
 check("감사 본문은 응답에 없다", "감사" not in json.dumps(st, ensure_ascii=False), st)
 
