@@ -496,7 +496,7 @@ check("참여자 8명으로 늘어난다(+ 기본 참여자 10,935명)", st.get(
 check("10일 이상 4명", st.get("tenPlus") == 4, st)
 check("10일 1,200원을 더한다 → 기본 후원금 + 10,800원",
       st.get("total") == gt.DONATION_BASE + 10800, st)
-check("기본 후원금 100만 원", gt.DONATION_BASE == 1000000, gt.DONATION_BASE)
+check("기본 후원금 400만 원(100만+친구들 300만)", gt.DONATION_BASE == 4000000, gt.DONATION_BASE)
 check("기본 참여자 10,935명", gt.PEOPLE_BASE == 10935, gt.PEOPLE_BASE)
 check("1일 차부터 기부 합산", gt.MIN_DONATION_DAYS == 1, gt.MIN_DONATION_DAYS)
 check("감사 본문은 응답에 없다", "감사" not in json.dumps(st, ensure_ascii=False), st)

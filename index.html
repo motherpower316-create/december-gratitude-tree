@@ -546,6 +546,12 @@
     letter-spacing:.015em;line-height:1.35;white-space:nowrap;color:rgba(226,196,150,.74);
     text-shadow:0 1px 2px rgba(50,18,14,.42);}
   .hud-stat-sub[hidden]{display:none;}
+  /* 셋째 줄 — 친구들 추가 기부 안내, 아주 작고 차분하게 */
+  .hud-stat-note{display:block;margin-top:1px;font-size:9.5px;font-weight:400;
+    letter-spacing:.02em;line-height:1.3;white-space:nowrap;color:rgba(226,196,150,.52);
+    text-shadow:0 1px 2px rgba(50,18,14,.35);}
+  .hud-stat-note[hidden]{display:none;}
+  @media (max-width:360px){.hud-stat-note{font-size:8.8px;letter-spacing:0;}}
   @media (max-width:360px){.hud-stat-sub{font-size:9.6px;letter-spacing:0;}}
   .hud-stat[hidden]{display:none;}
   .hud-date{font-family:var(--sans);font-style:normal;font-weight:400;font-size:10px;letter-spacing:.26em;
@@ -2170,7 +2176,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
           <span class="alarm-ico" aria-hidden="true">🔔</span><span class="alarm-txt">잊지 않게 알림 받기</span>
         </a>
       </div>
-      <div class="hud-stat" id="hudStat" hidden><span class="hud-stat-main" id="hudStatTxt"></span><span class="hud-stat-sub" id="hudStatSub" hidden></span></div>
+      <div class="hud-stat" id="hudStat" hidden><span class="hud-stat-main" id="hudStatTxt"></span><span class="hud-stat-sub" id="hudStatSub" hidden></span><span class="hud-stat-note" id="hudStatNote" hidden>친구들 추가 기부 3,000,000원 포함</span></div>
       <div class="hud-row">
         <span class="hud-date" id="hudDate">DEC 03</span>
         <div class="hud-actions">
@@ -6890,7 +6896,7 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (sum) sum.innerHTML = friendLine(lastStatsPeople);
   }
   function paintStats(st) {
-    var el = $('hudStat'), tx = $('hudStatTxt'), sub = $('hudStatSub');
+    var el = $('hudStat'), tx = $('hudStatTxt'), sub = $('hudStatSub'), note = $('hudStatNote');
     var n = Number(st && st.total) || 0;
     var people = Number(st && st.people) || 0;
     lastStatsTotal = n;
@@ -6905,9 +6911,11 @@ else{var h=new Date(Date.now()+9*36e5).getUTCHours();if(h>=18||h<6)document.docu
     if (n > 0) {
       tx.innerHTML = '미안이와 친구들이 함께 <b>' + wonTxt(n) + '</b>의 마음을 모았어요.';
       tx.hidden = false;
+      if (note) note.hidden = false;
     } else {
       tx.innerHTML = '';
       tx.hidden = true;
+      if (note) note.hidden = true;
     }
     if (sub) {
       if (people > 0) {
